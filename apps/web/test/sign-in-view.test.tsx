@@ -129,6 +129,8 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
   // page came back from a form.
   describe("another code sent", () => {
     const card = (html: string) => /<div[^>]*\bbg-accent-soft\b[^>]*>(.*?)<\/div>/.exec(html)?.[1];
+    // The card's own opening tag, whatever the order of its attributes.
+    const cardTag = (html: string) => /<div[^>]*\bbg-accent-soft\b[^>]*>/.exec(html)?.[0] ?? "";
 
     it("says so in a card with the envelope, which screen readers skip", () => {
       const html = render(lang, { pending: resent });
@@ -136,8 +138,17 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
 
       expect(inside).toMatch(/^<svg[^>]*aria-hidden="true"/);
       expect(inside).toContain(escaped(m.signInCodeResent));
-      expect(html).not.toMatch(/<div[^>]*\bbg-accent-soft\b[^>]*\srole=/);
+      expect(cardTag(html)).not.toMatch(/\srole=/);
       expect(inside).not.toContain("danger");
+    });
+
+    it("carries its movement: the card arrives, the envelope hops, the tick draws late", () => {
+      const html = render(lang, { pending: resent });
+      const inside = card(html) ?? "";
+
+      expect(cardTag(html)).toMatch(/\banimate-arrive\b/);
+      expect(inside).toMatch(/^<svg[^>]*\banimate-hop\b/);
+      expect(inside).toMatch(/<path[^>]*\banimate-draw-late\b/);
     });
 
     it("is named first by the code field, which alone has the focus", () => {
@@ -193,11 +204,12 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(tag).not.toMatch(/\sdisabled=""/);
     });
 
-    it("puts the box above the main button", () => {
+    // The owner's choice, knowing a box below the button is seen less.
+    it("puts the box below the main button", () => {
       const html = render(lang, { pending: sent });
 
-      expect(html.indexOf('name="remember"')).toBeGreaterThan(-1);
-      expect(html.indexOf('name="remember"')).toBeLessThan(
+      expect(html.indexOf(`>${escaped(m.signInEnter)}<`)).toBeGreaterThan(-1);
+      expect(html.indexOf('name="remember"')).toBeGreaterThan(
         html.indexOf(`>${escaped(m.signInEnter)}<`),
       );
     });

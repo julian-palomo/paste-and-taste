@@ -198,12 +198,12 @@ function CodeStep({
           autoFocus={fieldError !== undefined || resent || tooSoon}
           describedBy={resent || tooSoon ? noticeId : undefined}
         />
-        <div className="flex w-full justify-center">
-          <Checkbox label={messages.signInRemember} name="remember" value="on" />
-        </div>
         <Button kind="main" type="submit" wide>
           {messages.signInEnter}
         </Button>
+        <div className="flex w-full justify-center">
+          <Checkbox label={messages.signInRemember} name="remember" value="on" />
+        </div>
       </PostForm>
       {/* Side by side and centred, two lines when the column is too narrow;
           each still its own form, sent with no JavaScript. */}

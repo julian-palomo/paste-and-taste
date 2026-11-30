@@ -139,8 +139,11 @@ asks for dark (`prefers-color-scheme`).
     fill and no border, side by side and centred, and still 48px tall;
   - the steps sit in one centred column as wide as a phone's at every width,
     their headings and the lines under them centred;
-  - "Mantener la sesión iniciada" is centred, above the main button: below it,
-    the page changes before it is seen and a phone's keyboard covers it;
+  - "Mantener la sesión iniciada" is centred, below "Entrar" on the code step.
+    The owner chose below on 28 November 2026, knowing it is seen less there:
+    pressing "Entrar" changes the page, so a box after the button is easy to
+    miss, and a phone's keyboard tends to cover what is under it (not
+    measured on a phone). Above was the recommendation he set aside;
   - the main button is never disabled until something is typed: that needs
     JavaScript and doesn't say why;
   - asking for another code too soon is said on a centred line where the
