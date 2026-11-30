@@ -96,4 +96,6 @@ needs, and a phase gets its issues when it is next.
 7. **What makes the product.** Tags, editing a recipe with a note, a user's
    own photos, the cooking mode that reads aloud, and the social part:
    friends and groups, sending recipes as copies, the conversation on each
-   recipe, and rating.
+   recipe, and rating. Exporting recipes to a file and a file import from
+   other apps would sit here too if the owner wants them; that is not decided
+   ([the spike's report](research/recipe-export-and-import.md), #118).
