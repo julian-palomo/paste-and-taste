@@ -1,3 +1,5 @@
+Superseded in part by `2026-11-30-the-sign-in-code-comes-from-the-root-domain.md`: only the sender's address and domain.
+
 # Resend sends the sign-in code, from the app's own subdomain
 
 - **Status:** Accepted

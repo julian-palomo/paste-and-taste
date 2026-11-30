@@ -2,11 +2,11 @@ import type { CodeSender, Language } from "./code-sender.ts";
 import { CodeNotSentError } from "./login-errors.ts";
 
 // Sends the sign-in code by email through Resend's API, from the app's own
-// subdomain (docs/adr/2026-11-25-resend-for-the-sign-in-code.md). One POST
-// with fetch, so no dependency: https://resend.com/docs/api-reference/emails/send-email
+// domain (docs/adr/2026-11-30-the-sign-in-code-comes-from-the-root-domain.md).
+// One POST with fetch, so no dependency: https://resend.com/docs/api-reference/emails/send-email
 
 const RESEND_EMAILS = "https://api.resend.com/emails";
-const FROM = "Paste & Taste <login@mail.pasteandtaste.app>";
+const FROM = "Paste & Taste <login@pasteandtaste.app>";
 
 // Resend's documented error names: https://resend.com/docs/api-reference/errors.
 // Only these reach the log; anything else is "unknown", so nothing a body

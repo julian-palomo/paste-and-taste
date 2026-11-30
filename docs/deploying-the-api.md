@@ -163,7 +163,7 @@ Once, for the pull request that gives the Workers their Custom Domains:
    `preview`, `api` and `api.preview` have no record: a Custom Domain can't be
    created over an existing CNAME
    ([Cloudflare's page](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)).
-   Leave `mail`'s records and `_dmarc` as they are.
+   Leave the sign-in email's records (section 6) and `_dmarc` as they are.
 3. **The variables, right before the merge.** Change `API_URL` and `WEB_URL`
    in both environments to the values in step 3, then merge that pull request,
    and merge no other one in between: every push to `main` runs the deploy,
@@ -380,17 +380,21 @@ the API's Worker: limit windows that ended, codes and sessions that expired
 ### 6. Sending the sign-in code
 
 The code goes by email through Resend, from `Paste & Taste
-<login@mail.pasteandtaste.app>`
-([the record](adr/2026-11-25-resend-for-the-sign-in-code.md)). Without its key,
+<login@pasteandtaste.app>`
+([the record](adr/2026-11-25-resend-for-the-sign-in-code.md), and
+[the sender's own](adr/2026-11-30-the-sign-in-code-comes-from-the-root-domain.md)).
+Without its key,
 development prints the code instead, so none of this is needed to sign in
 locally. As above, every step is the owner's, and nothing it shows is pasted
 anywhere.
 
 1. **The app's own Resend account**, apart from any other project's: the free
    plan's limits and the bounce rate are per account.
-2. **The domain.** In Resend, **Domains** > **Add Domain**: `mail.pasteandtaste.app`.
-   Resend shows the DNS records it needs for SPF and DKIM; add each, exactly
-   as shown, at the domain's DNS host, then **Verify** in Resend.
+2. **The domain.** In Resend, **Domains** > **Add Domain**: `pasteandtaste.app`,
+   keeping the default return path, `send`. Resend shows the DNS records it
+   needs for SPF and DKIM, on `send` and `resend._domainkey`; add each, exactly
+   as shown, at the domain's DNS host (a CNAME as **DNS only**), then
+   **Verify** in Resend.
 3. **DMARC**, at the same DNS host, as a TXT record:
 
    ```text
@@ -402,7 +406,7 @@ anywhere.
    personal one. Move `p=` to `quarantine`, then `reject`, once the emails
    pass ([Resend's DMARC page](https://resend.com/docs/dashboard/domains/dmarc)).
 4. **The key.** In Resend, **API Keys** > **Create**: **Sending access**,
-   limited to `mail.pasteandtaste.app`. Then add it to `apps/api/.env` without
+   limited to `pasteandtaste.app`. Then add it to `apps/api/.env` without
    showing it, appending so the other lines stay:
 
    ```bash
@@ -429,6 +433,45 @@ anywhere.
 6. **Watching it.** Resend's dashboard, **Metrics**, shows the bounce rate,
    which Resend asks to keep under 4%. An alert by webhook comes with the
    issue that deploys the login: a webhook can't reach a local run.
+
+#### Moving the sender from the `mail` subdomain
+
+Once, for the pull request that moves the sender to `pasteandtaste.app`
+([the record](adr/2026-11-30-the-sign-in-code-comes-from-the-root-domain.md)).
+Until then the account sends from the `mail` subdomain. The order keeps
+sending working at every step: the new domain and key come first, and the old
+ones go only after a code has arrived from the new address.
+
+1. **Note the old records.** In Resend, open the `mail` subdomain's
+   **Records** tab and write down each record's name. Step 5 removes exactly
+   those at the DNS host. `_dmarc` is not one of them and stays.
+2. **The new domain**, as step 2 above. Before adding its records, check that
+   the DNS host has nothing on `send` or `resend._domainkey` at the root: a
+   CNAME can't share its name with any other record
+   ([Resend's MX page](https://resend.com/docs/knowledge-base/how-do-i-avoid-conflicting-with-my-mx-records)).
+3. **The new key**, limited to `pasteandtaste.app`, replacing the old one in
+   `apps/api/.env` without showing it:
+
+   ```bash
+   read -rs RESEND_API_KEY     # paste the key, then Enter; nothing shows
+   grep -v '^RESEND_API_KEY=' apps/api/.env > apps/api/.env.new
+   printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" >> apps/api/.env.new
+   mv apps/api/.env.new apps/api/.env
+   unset RESEND_API_KEY
+   ```
+
+4. **Try it** on the pull request's branch, as step 5 above. The email arrives
+   from `login@pasteandtaste.app`. Open its original headers (in Gmail,
+   **Show original**): `Authentication-Results` says `dmarc=pass`. With
+   `p=none` an email that fails DMARC still arrives, so arriving alone doesn't
+   prove it.
+5. **Remove the old.** In Resend, delete the old key and the `mail`
+   subdomain. At the DNS host, delete the records noted in step 1.
+6. **Try it once more**, as step 4, to see that nothing removed in step 5 was
+   still needed.
+
+The pull request records whether steps 4 and 6 passed, without addresses,
+codes or headers.
 
 ## Reading a run
 
