@@ -6,7 +6,7 @@ const filled =
   "h-control rounded-control px-6 disabled:border-2 disabled:border-dashed disabled:border-border-control disabled:bg-transparent";
 
 const kinds = {
-  main: `${filled} bg-accent text-on-accent enabled:hover:bg-text`,
+  main: `${filled} bg-main-button text-on-main-button enabled:hover:bg-main-button-hover`,
   secondary: `${filled} bg-chip text-text enabled:hover:bg-accent-middle`,
   // An action beside the main one: underlined accent text with no fill and no
   // border, still a touch target. Disabled, it loses the underline.

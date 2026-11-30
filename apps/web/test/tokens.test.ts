@@ -55,8 +55,9 @@ function contrast(mode: Mode, foreground: string, background: string): number {
 }
 
 describe.each(["light", "dark"] as const)("the %s colour tokens", (mode) => {
-  // The pairs DESIGN.md, section 3, says reach 4.5:1, and the error page's
-  // button, whose text stays on-accent when it turns to text on hover.
+  // The pairs DESIGN.md, section 3, says reach 4.5:1; the main button's text
+  // on its fill and on its hover fill; and on-accent on text, which no element
+  // uses now.
   it.each([
     ["text", "surface"],
     ["text", "surface-raised"],
@@ -73,6 +74,8 @@ describe.each(["light", "dark"] as const)("the %s colour tokens", (mode) => {
     ["on-accent-soft", "accent-middle"],
     ["danger", "surface"],
     ["danger", "surface-raised"],
+    ["on-main-button", "main-button"],
+    ["on-main-button", "main-button-hover"],
   ])("%s on %s reaches 4.5:1", (foreground, background) => {
     expect(contrast(mode, foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
@@ -83,13 +86,15 @@ describe.each(["light", "dark"] as const)("the %s colour tokens", (mode) => {
     ["border-control", "surface-raised"],
     ["focus", "surface"],
     ["focus", "surface-raised"],
+    ["main-button", "surface"],
+    ["main-button-hover", "surface"],
   ])("%s on %s reaches 3:1", (foreground, background) => {
     expect(contrast(mode, foreground, background)).toBeGreaterThanOrEqual(3);
   });
 });
 
-// Design round 13's muted greens (issue #121). Every pair above also passes on
-// the fluorescent values they replace, so only the values themselves pin them.
+// The dark values DESIGN.md, section 3, gives. Every pair above would pass on
+// other values too, so only the values themselves pin them.
 it.each([
   ["surface", "#131711"],
   ["surface-raised", "#1c2219"],
@@ -107,6 +112,18 @@ it.each([
   ["focus", "#a9c79a"],
 ])("the dark %s is %s", (name, hex) => {
   expect(color("dark", name)).toBe(hex);
+});
+
+// The main button's own role: in dark its fill is not the colour of links.
+it.each([
+  ["light", "main-button", "#3b7a1e"],
+  ["light", "on-main-button", "#ffffff"],
+  ["light", "main-button-hover", "#1f2a17"],
+  ["dark", "main-button", "#456f37"],
+  ["dark", "on-main-button", "#f4f8ef"],
+  ["dark", "main-button-hover", "#4a7639"],
+] as const)("the %s %s is %s", (mode, name, hex) => {
+  expect(color(mode, name)).toBe(hex);
 });
 
 it("the dark set declares exactly the colours the light set does", () => {

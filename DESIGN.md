@@ -71,7 +71,7 @@ look adds.
 | `surface-raised`        | `#FFFFFF` | `#1C2219` | Cards, inputs, the bottom navigation      |
 | `text`                  | `#1F2A17` | `#E9EFE3` | Text                                      |
 | `text-muted`            | `#52603F` | `#AAB5A0` | Secondary text                            |
-| `accent`                | `#3B7A1E` | `#A9C79A` | Buttons, links, step 3                    |
+| `accent`                | `#3B7A1E` | `#A9C79A` | Links, text buttons, step 3, a ticked box |
 | `on-accent`             | `#FFFFFF` | `#131711` | Text on the accent                        |
 | accent, soft            | `#E6F1D6` | `#232D1E` | Step 1, the active navigation item        |
 | accent, middle          | `#CBE3B0` | `#36452E` | Step 2                                    |
@@ -80,22 +80,39 @@ look adds.
 | `border`                | `#D9E0C8` | `#2B3326` | Hairlines                                 |
 | control border          | `#6C7A5C` | `#879280` | The outline of an input                   |
 | `danger`                | `#B93226` | `#F2A093` | Errors                                    |
+| `main-button`           | `#3B7A1E` | `#456F37` | The main button's fill                    |
+| `on-main-button`        | `#FFFFFF` | `#F4F8EF` | Text on the main button                   |
+| `main-button-hover`     | `#1F2A17` | `#4A7639` | The main button's fill under the pointer  |
 
 Contrast, computed with WCAG 2's formula, in light and in dark: `text` and
 `text-muted` on both surfaces, the accent as text on both surfaces,
 `on-accent` on the accent, `text` on the soft, middle and chip tones, the
 accent text colour on the soft and middle tones, and `danger` on both
-surfaces all reach 4.5:1; the control border reaches 3:1. The tightest in
+surfaces all reach 4.5:1, and so does the main button's text on its fill and
+on its hover fill; the control border, the main button's fill and its hover
+fill reach 3:1 on the page. The tightest in
 light are the accent as text on the page (4.89:1), white on the accent
 (5.27:1) and `#2F6416` on the middle tone (5.13:1); in dark, muted text on the
-middle tone (4.80:1) and on a chip (5.44:1), and `#A9C79A` on the middle tone
-(5.53:1). One pair falls just short and is not used: the accent itself on the
-soft tint in light (4.49:1), which is why green text on a tint uses `#2F6416`.
-The `focus` colour is the accent of each mode, `#3B7A1E` and `#A9C79A`, which
-reaches 3:1 on both surfaces. The dark column applies when the device
+middle tone (4.80:1) and on a chip (5.44:1), `#A9C79A` on the middle tone
+(5.53:1), the main button's text on its hover fill (4.95:1) and on its fill
+(5.45:1), and its fill on the page (3.09:1). Two pairs fall short and are
+avoided: the accent itself on the soft tint in light (4.49:1), which is why
+green text on a tint uses `#2F6416`; and the main button's fill on a raised
+surface in dark (2.77:1, under the 3:1 a shape needs). The one place that has
+it today is the passkey offer on the signed-in page, a main button inside a
+card; its words still read at 5.45:1, and it is left as it is. The `focus`
+colour is the accent of each mode, `#3B7A1E` and `#A9C79A`, which reaches 3:1
+on both surfaces, and on the dark main button's fill (3.16:1). The dark column applies when the device
 asks for dark (`prefers-color-scheme`).
 
 - **Decided:** the app has a dark mode, with the dark column above.
+- **Decided** on 27 November 2026, with the dark column (issue #121): the main
+  button has colours of its own. In light they are the accent's, white text
+  and the text colour on hover, as before. In dark it is filled with a deep
+  green, `#456F37`, with light text, where links and a ticked box keep the
+  sage accent; under the pointer it turns slightly lighter, `#4A7639` (1.10:1
+  against the fill), since the text colour there would leave its text at
+  1.09:1.
 - **Decided:** settings let the user choose how the app looks: "Como el
   móvil" (the default), "Claro" or "Oscuro". It is not built yet; today the
   device decides.

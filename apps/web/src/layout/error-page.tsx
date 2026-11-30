@@ -15,7 +15,7 @@ export function ErrorPage(_props: ErrorComponentProps) {
       <p className="text-text-muted">{messages.errorBody}</p>
       <a
         href={path}
-        className="rounded-control bg-accent px-4 py-2 text-on-accent transition hover:bg-text active:translate-y-px"
+        className="rounded-control bg-main-button px-4 py-2 text-on-main-button transition hover:bg-main-button-hover active:translate-y-px"
       >
         {messages.retry}
       </a>

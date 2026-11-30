@@ -26,6 +26,11 @@
   --color-border-control: #6c7a5c;
   --color-danger: #b93226;
   --color-focus: #3b7a1e;
+  /* The main button's fill, its text and its hover fill: a role of its own,
+     since in dark the fill is a deep green and not the colour of links. */
+  --color-main-button: #3b7a1e;
+  --color-on-main-button: #ffffff;
+  --color-main-button-hover: #1f2a17;
 
   --font-*: initial;
   /* Each first family is one fonts.css declares; the rest is the system's. */
@@ -163,6 +168,9 @@
     --color-border-control: #879280;
     --color-danger: #f2a093;
     --color-focus: #a9c79a;
+    --color-main-button: #456f37;
+    --color-on-main-button: #f4f8ef;
+    --color-main-button-hover: #4a7639;
   }
 }
 
