@@ -26,6 +26,11 @@
   --color-border-control: #6c7a5c;
   --color-danger: #b93226;
   --color-focus: #3b7a1e;
+  /* The main button's fill, its text and its hover fill: a role of its own,
+     since in dark the fill is a deep green and not the colour of links. */
+  --color-main-button: #3b7a1e;
+  --color-on-main-button: #ffffff;
+  --color-main-button-hover: #1f2a17;
 
   --font-*: initial;
   /* Each first family is one fonts.css declares; the rest is the system's. */
@@ -149,20 +154,23 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-surface: #11170d;
-    --color-surface-raised: #1a2314;
-    --color-text: #ecf3e4;
-    --color-text-muted: #aebba0;
-    --color-accent: #8fd46a;
-    --color-on-accent: #11170d;
-    --color-accent-soft: #243319;
-    --color-accent-middle: #35501f;
-    --color-on-accent-soft: #8fd46a;
-    --color-chip: #35501f;
-    --color-border: #2c3823;
-    --color-border-control: #8a987c;
-    --color-danger: #ff8f80;
-    --color-focus: #8fd46a;
+    --color-surface: #131711;
+    --color-surface-raised: #1c2219;
+    --color-text: #e9efe3;
+    --color-text-muted: #aab5a0;
+    --color-accent: #a9c79a;
+    --color-on-accent: #131711;
+    --color-accent-soft: #232d1e;
+    --color-accent-middle: #36452e;
+    --color-on-accent-soft: #a9c79a;
+    --color-chip: #303c2a;
+    --color-border: #2b3326;
+    --color-border-control: #879280;
+    --color-danger: #f2a093;
+    --color-focus: #a9c79a;
+    --color-main-button: #456f37;
+    --color-on-main-button: #f4f8ef;
+    --color-main-button-hover: #4a7639;
   }
 }
 

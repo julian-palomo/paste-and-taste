@@ -54,9 +54,12 @@ personal site uses a nearby forest green (`#2B6F4A`); this one is yellower so
 the two don't read as the same product. Food photos and drawings bring the
 other colours, so the interface doesn't compete with them.
 
-The light values are the ones the owner saw on the mock-ups. The dark column
-was computed, then shown to him on three mock-ups (Añadir, Receta, Cocinar),
-and he likes it, more than the light one. In light, the middle step tone and
+The light values are the ones the owner saw on the mock-ups. **Decided** on 27
+November 2026 (issue #121): the dark column is the muted sage of design round
+13's panel "Botón profundo". On 25 November the owner, using the built sign-in
+page in dark on a laptop, found the first dark column's green fluorescent and
+asked for more muted, more pastel tones, still green; round 13 drew four dark
+palettes and the owner chose that one. In light, the middle step tone and
 `danger` were computed; on 24 November the owner saw both on screenshots of
 the built page and found the samples fine. The
 names are the roles of `apps/web/src/styles/tokens.css`, plus the ones this
@@ -64,34 +67,52 @@ look adds.
 
 | Role                    | Light     | Dark      | Used for                                  |
 | ----------------------- | --------- | --------- | ----------------------------------------- |
-| `surface`               | `#F5F8EC` | `#11170D` | The page                                  |
-| `surface-raised`        | `#FFFFFF` | `#1A2314` | Cards, inputs, the bottom navigation      |
-| `text`                  | `#1F2A17` | `#ECF3E4` | Text                                      |
-| `text-muted`            | `#52603F` | `#AEBBA0` | Secondary text                            |
-| `accent`                | `#3B7A1E` | `#8FD46A` | Buttons, links, step 3                    |
-| `on-accent`             | `#FFFFFF` | `#11170D` | Text on the accent                        |
-| accent, soft            | `#E6F1D6` | `#243319` | Step 1, the active navigation item        |
-| accent, middle          | `#CBE3B0` | `#35501F` | Step 2                                    |
-| accent text on soft     | `#2F6416` | `#8FD46A` | Green text on the two tones above         |
-| chip                    | `#D7E9C2` | `#35501F` | Secondary buttons and filters             |
-| `border`                | `#D9E0C8` | `#2C3823` | Hairlines                                 |
-| control border          | `#6C7A5C` | `#8A987C` | The outline of an input                   |
-| `danger`                | `#B93226` | `#FF8F80` | Errors                                    |
+| `surface`               | `#F5F8EC` | `#131711` | The page                                  |
+| `surface-raised`        | `#FFFFFF` | `#1C2219` | Cards, inputs, the bottom navigation      |
+| `text`                  | `#1F2A17` | `#E9EFE3` | Text                                      |
+| `text-muted`            | `#52603F` | `#AAB5A0` | Secondary text                            |
+| `accent`                | `#3B7A1E` | `#A9C79A` | Links, text buttons, step 3, a ticked box |
+| `on-accent`             | `#FFFFFF` | `#131711` | Text on the accent                        |
+| accent, soft            | `#E6F1D6` | `#232D1E` | Step 1, the active navigation item        |
+| accent, middle          | `#CBE3B0` | `#36452E` | Step 2                                    |
+| accent text on soft     | `#2F6416` | `#A9C79A` | Green text on the two tones above         |
+| chip                    | `#D7E9C2` | `#303C2A` | Secondary buttons and filters             |
+| `border`                | `#D9E0C8` | `#2B3326` | Hairlines                                 |
+| control border          | `#6C7A5C` | `#879280` | The outline of an input                   |
+| `danger`                | `#B93226` | `#F2A093` | Errors                                    |
+| `main-button`           | `#3B7A1E` | `#456F37` | The main button's fill                    |
+| `on-main-button`        | `#FFFFFF` | `#F4F8EF` | Text on the main button                   |
+| `main-button-hover`     | `#1F2A17` | `#4A7639` | The main button's fill under the pointer  |
 
 Contrast, computed with WCAG 2's formula, in light and in dark: `text` and
 `text-muted` on both surfaces, the accent as text on both surfaces,
 `on-accent` on the accent, `text` on the soft, middle and chip tones, the
 accent text colour on the soft and middle tones, and `danger` on both
-surfaces all reach 4.5:1; the control border reaches 3:1. The tightest in
+surfaces all reach 4.5:1, and so does the main button's text on its fill and
+on its hover fill; the control border, the main button's fill and its hover
+fill reach 3:1 on the page. The tightest in
 light are the accent as text on the page (4.89:1), white on the accent
-(5.27:1) and `#2F6416` on the middle tone (5.13:1). Three pairs fall just short
-and are not used: the accent itself on the soft tint in light (4.49:1), which
-is why green text on a tint uses `#2F6416`, and muted text on the middle tone
-and on a chip in dark (4.49:1 each, since the two share `#35501F`). The `focus` colour is the accent of each mode, `#3B7A1E` and `#8FD46A`,
-which reaches 3:1 on both surfaces. The dark column applies when the device
+(5.27:1) and `#2F6416` on the middle tone (5.13:1); in dark, muted text on the
+middle tone (4.80:1) and on a chip (5.44:1), `#A9C79A` on the middle tone
+(5.53:1), the main button's text on its hover fill (4.95:1) and on its fill
+(5.45:1), and its fill on the page (3.09:1). Two pairs fall short and are
+avoided: the accent itself on the soft tint in light (4.49:1), which is why
+green text on a tint uses `#2F6416`; and the main button's fill on a raised
+surface in dark (2.77:1, under the 3:1 a shape needs). The one place that has
+it today is the passkey offer on the signed-in page, a main button inside a
+card; its words still read at 5.45:1, and it is left as it is. The `focus`
+colour is the accent of each mode, `#3B7A1E` and `#A9C79A`, which reaches 3:1
+on both surfaces, and on the dark main button's fill (3.16:1). The dark column applies when the device
 asks for dark (`prefers-color-scheme`).
 
 - **Decided:** the app has a dark mode, with the dark column above.
+- **Decided** on 27 November 2026, with the dark column (issue #121): the main
+  button has colours of its own. In light they are the accent's, white text
+  and the text colour on hover, as before. In dark it is filled with a deep
+  green, `#456F37`, with light text, where links and a ticked box keep the
+  sage accent; under the pointer it turns slightly lighter, `#4A7639` (1.10:1
+  against the fill), since the text colour there would leave its text at
+  1.09:1.
 - **Decided:** settings let the user choose how the app looks: "Como el
   móvil" (the default), "Claro" or "Oscuro". It is not built yet; today the
   device decides.

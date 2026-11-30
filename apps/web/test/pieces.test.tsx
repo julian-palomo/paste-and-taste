@@ -169,6 +169,27 @@ describe("Button", () => {
     expect(html).toMatch(new RegExp(`^<button type="${type}"[^>]*>Continue</button>$`));
   });
 
+  // The main button has a role of its own; accent stays the colour of links.
+  it("of kind main is filled from the main button's tokens, not the accent", () => {
+    const html = renderToString(
+      <Button kind="main" type="submit">
+        Sign in
+      </Button>,
+    );
+    const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "bg-main-button",
+        "text-on-main-button",
+        "enabled:hover:bg-main-button-hover",
+      ]),
+    );
+    for (const old of ["bg-accent", "text-on-accent", "enabled:hover:bg-text"]) {
+      expect(classes).not.toContain(old);
+    }
+  });
+
   it("is disabled as a form control", () => {
     const html = renderToString(
       <Button kind="secondary" type="button" disabled>

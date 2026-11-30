@@ -35,4 +35,25 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     expect(html).toMatch(new RegExp(`href="/${lang}/recipes"[^>]*>${messages.retry}</a>`));
     expect(html).not.toMatch(/provoked failure|7f3a|at Recipes/);
   });
+
+  it("the error page's retry is filled from the main button's tokens, not the accent", () => {
+    const html = render(
+      lang,
+      `/${lang}/recipes`,
+      <ErrorPage error={new Error("x")} reset={() => {}} info={{ componentStack: "" }} />,
+    );
+    const link = new RegExp(`<a href="/${lang}/recipes" class="([^"]*)"`).exec(html);
+    const classes = link?.[1]?.split(" ") ?? [];
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "bg-main-button",
+        "text-on-main-button",
+        "hover:bg-main-button-hover",
+      ]),
+    );
+    for (const old of ["bg-accent", "text-on-accent", "hover:bg-text"]) {
+      expect(classes).not.toContain(old);
+    }
+  });
 });
