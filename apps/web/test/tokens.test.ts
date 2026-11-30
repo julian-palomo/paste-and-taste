@@ -88,6 +88,27 @@ describe.each(["light", "dark"] as const)("the %s colour tokens", (mode) => {
   });
 });
 
+// Design round 13's muted greens (issue #121). Every pair above also passes on
+// the fluorescent values they replace, so only the values themselves pin them.
+it.each([
+  ["surface", "#131711"],
+  ["surface-raised", "#1c2219"],
+  ["text", "#e9efe3"],
+  ["text-muted", "#aab5a0"],
+  ["accent", "#a9c79a"],
+  ["on-accent", "#131711"],
+  ["accent-soft", "#232d1e"],
+  ["accent-middle", "#36452e"],
+  ["on-accent-soft", "#a9c79a"],
+  ["chip", "#303c2a"],
+  ["border", "#2b3326"],
+  ["border-control", "#879280"],
+  ["danger", "#f2a093"],
+  ["focus", "#a9c79a"],
+])("the dark %s is %s", (name, hex) => {
+  expect(color("dark", name)).toBe(hex);
+});
+
 it("the dark set declares exactly the colours the light set does", () => {
   expect([...modes.dark.keys()].sort()).toEqual([...modes.light.keys()].sort());
 });
