@@ -121,4 +121,4 @@ A workspace gets a line here in the PR that creates it.
 - `docs/deploying-the-api.md`: the owner's page for the deploy pipeline, the API's and the web app's: setting up the token and the GitHub environments, reading a run, what to do when a smoke or a check fails, and trying the deployed path locally.
 - `docs/roadmap.md`: the order of the work, in phases, with each phase's state and issues. A plan, not a record: edit it when the order or a phase's state changes.
 - `docs/adr/README.md`: the index of decisions, one file each, and what isn't decided yet. Records are history; a change of mind is a new ADR.
-- `docs/research/*.md`: what a spike measured, each figure with its sample size, date and place. A report stays after its throwaway code is deleted.
+- `docs/research/*.md`: what a spike measured or read, each figure with its sample size, date and place, and each source with its link and the date it was read. A report stays after its throwaway code is deleted.
