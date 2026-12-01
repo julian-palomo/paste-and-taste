@@ -424,7 +424,7 @@ describe("deleteErrorSearch", () => {
 describe("recipesShown", () => {
   it.each([
     ["development", true],
-    ["preview", false],
+    ["preview", true],
     ["production", false],
   ] as const)("in %s is %s", (environment, shown) => {
     expect(recipesShown(environment)).toBe(shown);

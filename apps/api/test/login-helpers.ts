@@ -33,8 +33,11 @@ export function loginApp(
   sender: CodeSender,
   appEnv: "development" | "preview" | "production" = "development",
 ) {
+  // Outside development the API refuses to start without Resend's key, though
+  // the recording sender means it is never used.
+  const resend = appEnv === "development" ? {} : { RESEND_API_KEY: "test-resend-key" };
   return createApp(
-    { APP_ENV: appEnv, ...LOGIN_SETTINGS },
+    { APP_ENV: appEnv, ...LOGIN_SETTINGS, ...resend },
     { connectionString: () => postgres.connectionString },
     // These tests aren't about the daily ceiling: test/sign-up.test.ts is.
     { codeSender: sender, codesPerDay: 1000 },

@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource-variable/nunito-sans": "catalog:",
     "@fontsource-variable/outfit": "catalog:",
+    "@paste-and-taste/api": "workspace:*",
     "@paste-and-taste/api-client": "workspace:*",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
@@ -20,7 +21,6 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "catalog:",
-    "@paste-and-taste/api": "workspace:*",
     "@paste-and-taste/tsconfig": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",

@@ -19,7 +19,9 @@ const configSchema = z.object({
   PASSKEY_RP_ID: z
     .string()
     .optional()
-    .describe("The site a passkey belongs to: localhost in development, the app's domain later."),
+    .describe(
+      "The site a passkey belongs to, the web app's host: localhost in development, preview.pasteandtaste.app in preview.",
+    ),
   RESEND_API_KEY: z
     .string()
     .min(1)

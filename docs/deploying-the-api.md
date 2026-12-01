@@ -14,7 +14,8 @@ green:
    reusable workflow).
 2. **Deploy to preview**: the API. `wrangler deploy --env preview`, then the
    smoke script against the preview Worker, which must also answer that it is
-   `preview` and reach its database through `/wake`.
+   `preview`, reach its database through `/wake`, and answer `/login/session`
+   with no cookie with 401, since the login runs there.
 3. **Deploy web to preview**: the web app built for preview
    (`CLOUDFLARE_ENV=preview pnpm build`), `wrangler deploy --env preview`, then
    its check against the preview web Worker: the health pages, `/en/health`
@@ -24,7 +25,8 @@ green:
    ([the record](adr/2026-11-25-production-home-is-the-building-page.md)), so
    the check reads the health on its own page in every environment. Its server reaches the preview API through a Service binding.
 4. **Deploy to production**: the API, the same as step 2, with `--env
-   production`, and the Worker must answer that it is `production`.
+   production`, and the Worker must answer that it is `production`, and
+   `/login/session` with 404, since the login doesn't run there.
 5. **Deploy web to production**: the same as step 3, for production.
 
 Nothing reaches production until both services passed on preview.
@@ -249,11 +251,14 @@ awake, and nothing in the API refuses that yet. If more than half of the 100
 are spent by the middle of the month, something is keeping it awake: that is
 the sign to look at who calls `/wake`, or at the plan.
 
-### 5. The login and the recipes, in development only
+### 5. The login and the recipes, in development
 
-The API's login (`/login/*`) and a user's recipes (`/recipes/*`) run only
-when `APP_ENV` is `development`; in preview and production those routes
-answer 404 until the issue that deploys the login. They need their tables in
+The API's login (`/login/*`) and a user's recipes (`/recipes/*`) run in
+development and preview, where `loginRunsIn`
+(`apps/api/src/login/login-environments.ts`) says; in production those routes
+answer 404 until launch
+([the record](adr/2026-12-01-the-login-runs-in-preview.md)). This section is
+development, and section 7 is preview. Locally they need their tables in
 the development database, and Better Auth's secret in `apps/api/.env`. As above, every command runs in your own
 terminal, and nothing it prints is pasted anywhere.
 
@@ -268,9 +273,8 @@ terminal, and nothing it prints is pasted anywhere.
    ```
 
    Run it again after every merge that adds a migration; it applies only the
-   new ones. An agent never runs this. Preview and production get the same
-   migrations, with their own string pasted through `read -rs DATABASE_URL &&
-   export DATABASE_URL`, before the merge that deploys the login there.
+   new ones. An agent never runs this. Preview gets the same migrations, with
+   its own string pasted, as section 7 says.
 2. **The secret**, generated and **appended**, so the line from section 4
    stays:
 
@@ -363,8 +367,9 @@ the API's Worker: limit windows that ended, codes and sessions that expired
 ([the record](adr/2026-11-25-how-long-login-rows-live.md)).
 
 - **Where the cron runs:** preview and production inherit the trigger from
-  `apps/api/wrangler.jsonc`, but there the run returns at once, without
-  opening a database client, until the login is mounted.
+  `apps/api/wrangler.jsonc`. Preview deletes its own expired rows, as
+  development does; production, where the login doesn't run, returns at once,
+  without opening a database client.
 - **Locally:** `pnpm -C apps/api dev` never fires it on its own. To run it
   once, while the dev server runs:
 
@@ -378,10 +383,12 @@ the API's Worker: limit windows that ended, codes and sessions that expired
 - **Changing the schedule:** a change takes up to 15 minutes to reach
   Cloudflare's network after its deploy
   ([Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)).
-- **The account's limit:** each environment is one of the account's 5 Cron
-  Triggers on Workers Free, shared with every other Worker in the account. With
-  no room left, `wrangler deploy` fails at the preview API step and changes
-  nothing.
+- **The account's limit:** each environment is one of the account's Cron
+  Triggers, shared with every other Worker in the account: 5 on Workers Free,
+  more on Workers Paid, which the account moves to for the login (section 7;
+  [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)).
+  With no room left, `wrangler deploy` fails at the preview API step and
+  changes nothing.
 
 ### 6. Sending the sign-in code
 
@@ -421,8 +428,7 @@ anywhere.
    unset RESEND_API_KEY
    ```
 
-   For preview and production, in the issue that deploys the login there:
-   `pnpm -C apps/api exec wrangler secret put RESEND_API_KEY --env <env>`
+   For preview, a key of its own, set as section 7 says
    ([Cloudflare's secrets page](https://developers.cloudflare.com/workers/configuration/secrets/)).
    Without it there, the Worker refuses to start, naming the key.
 5. **Try it**, as in section 5, with `"language":"es"` and then `"en"` in the
@@ -437,8 +443,9 @@ anywhere.
    isn't in spam. A 502 means Resend refused it: the terminal shows one line
    with Resend's status and error name.
 6. **Watching it.** Resend's dashboard, **Metrics**, shows the bounce rate,
-   which Resend asks to keep under 4%. An alert by webhook comes with the
-   issue that deploys the login: a webhook can't reach a local run.
+   which Resend asks to keep under 4%. An alert by webhook is an issue of its
+   own, not part of the login's deploy
+   ([the record](adr/2026-12-01-the-login-runs-in-preview.md)).
 
 #### Moving the sender from the `mail` subdomain
 
@@ -479,6 +486,73 @@ ones go only after a code has arrived from the new address.
 The pull request records whether steps 4 and 6 passed, without addresses,
 codes or headers.
 
+### 7. The login on preview
+
+The login and a user's recipes run in preview as in development; production
+keeps them off until launch
+([the record](adr/2026-12-01-the-login-runs-in-preview.md)). Do these before
+the merge that brings them, in this order. As above, every step is yours, in
+your own terminal or the dashboard, and nothing it prints is pasted anywhere.
+
+1. **Workers Paid.** Move the account to it in the Cloudflare dashboard
+   ([the record](adr/2026-11-25-workers-free-until-login-ships.md)).
+2. **The tables and your invitation**, in preview's database, with its string
+   pasted and never shown:
+
+   ```bash
+   read -rs DATABASE_URL && export DATABASE_URL     # paste preview's string, then Enter; nothing shows
+   pnpm -C apps/api db:migrate
+   pnpm -C apps/api invite add                     # your own address
+   unset DATABASE_URL
+   ```
+
+   `db:migrate` applies every migration in `apps/api/drizzle/`: the login's
+   tables, the recipes' and the invited list. `invite add` prints `Invited.`
+   Preview's `SIGN_UP` is `invited` (`apps/api/wrangler.jsonc`), so only an
+   invited address, or one with an account, gets a code. Later, migrate preview
+   before merging any pull request that adds a migration.
+3. **The secrets**, on preview's API Worker:
+
+   ```bash
+   openssl rand -hex 32 | pnpm -C apps/api exec wrangler secret put BETTER_AUTH_SECRET --env preview
+   pnpm -C apps/api exec wrangler secret put RESEND_API_KEY --env preview     # paste preview's key when asked
+   pnpm -C apps/api exec wrangler secret list --env preview
+   ```
+
+   - **`BETTER_AUTH_SECRET`:** the first command generates preview's own,
+     never development's, and never shows it.
+   - **`RESEND_API_KEY`:** a new key in Resend, made as section 6, step 4
+     says (**Sending access**, limited to `pasteandtaste.app`), apart from
+     development's, so either can be revoked alone.
+   - **The check:** the list shows both names, never their values.
+
+   Each `secret put` deploys a new version of the Worker at once, with the
+   code already there, which doesn't use them yet
+   ([wrangler's commands](https://developers.cloudflare.com/workers/wrangler/commands/workers/)).
+   `PASSKEY_RP_ID` and `PASSKEY_ORIGIN` are not secrets. They are in
+   `apps/api/wrangler.jsonc`'s preview block, `preview.pasteandtaste.app`, so
+   a passkey made on preview belongs to preview only.
+4. **Merge.** The Deploy run deploys the login with preview's API, and its
+   smoke expects 401 from `/login/session`. If a setting is missing, the API
+   Worker refuses to start, naming it, and the run stops before production.
+
+**Trying it**, in Chrome, at `https://preview.pasteandtaste.app/es/sign-in`
+(or `/en/sign-in`):
+
+1. Sign in with a code: it arrives by email, in the page's language.
+2. Add a passkey.
+3. Sign out.
+4. Sign in with the passkey.
+5. **Check the logs, once.** Right after the first sign-in, open one logged
+   request to `/login/` in Workers Logs, for the preview API Worker, then for
+   the preview web Worker. Read only its field names: `cookie` and
+   `set-cookie` must show as REDACTED
+   ([the logs record](adr/2026-11-25-logs-in-workers-logs.md)). If either
+   shows a value, sign out at once, which ends that session, and open an
+   issue to turn preview's per-request logs off.
+
+Record the result on the pull request, with no address, code or value.
+
 ## Reading a run
 
 The **Actions** tab, workflow **Deploy**. A run's graph has five boxes:
@@ -488,7 +562,7 @@ The **Actions** tab, workflow **Deploy**. A run's graph has five boxes:
 
 - **Green through the end:** all four Workers are deployed, and each answered
   its check. The last line of each API job is
-  `OK <address> (<environment>): /health, /wake and an unknown route answer as specified`,
+  `OK <address> (<environment>): /health, /wake, an unknown route and /login/session answer as specified`,
   and of each web job
   `OK <address> (<environment>): /en, /es, their health pages and / answer as specified`.
 - **Red in `Checks`:** nothing was deployed. Every deploy job shows as
@@ -521,15 +595,18 @@ Each deployed Worker keeps what it logs in Workers Logs, set by the
   until its window ends.` It holds no address.
 - **The daily cron.** Where the login runs, its one line is
   `Deleted expired login rows: request limits <n>, codes <n>, sessions <n>`,
-  or `Deleting expired login rows failed:` with the error. Until then it logs
-  nothing. Preview still shows one line per run, written by Cloudflare like
-  the line per request: that is the run happening, not the deletion.
+  or `Deleting expired login rows failed:` with the error. Where it doesn't,
+  production for now, it logs nothing. Preview also shows one line per run,
+  written by Cloudflare like the line per request: that is the run happening,
+  not the deletion.
 - **How long, and how much.** Until 30 November 2026, on Workers Free,
   200,000 lines a day, each kept 3 days. From 1 December 2026 the account's
   Free allowance is 0.5 GB a day of logs and traces together, each kept seven
   days. Once the day's allowance is used, nothing more is kept until 00:00 UTC
   ([Cloudflare's pricing](https://developers.cloudflare.com/observability/pricing/)).
-  Both can change: check the pages before relying on them.
+  Those are Workers Free's; on Workers Paid, which the account moves to for
+  the login (section 7), the same page gives Paid's. Both can change: check
+  the pages before relying on them.
 
 Logs aren't read live here: for that, `wrangler tail` still works, run by the
 owner.
@@ -562,6 +639,12 @@ If `/wake` answers 503, the Worker is up but didn't reach its database:
   check whether the project's compute is suspended because the month's
   CU-hours ran out. A database waking from sleep takes about a second, well
   inside the limit.
+
+If `/login/session` answers 404 on preview, the login didn't mount there:
+check `loginRunsIn` in `apps/api/src/login/login-environments.ts`. If it
+answers 401 on production, the login is on where it shouldn't be: roll back as
+above. If the API Worker didn't start at all, its error names the missing
+setting: set it as section 7 says, then re-run the job.
 
 If the smoke can't reach the address at all, check `API_URL` in that
 environment first. A new Custom Domain's DNS record and certificate can take
@@ -607,6 +690,12 @@ it too:
 ```bash
 cp apps/api/.env apps/api/.env.preview
 ```
+
+The login runs there as on preview, so the API refuses to start unless
+`.env.preview` holds `BETTER_AUTH_SECRET` and `RESEND_API_KEY`. The copy
+brings both when `.env` has them, and then a code asked for there goes by
+real email. The passkey belongs to `preview.pasteandtaste.app`, so it can't
+be tried on `localhost`; the code can.
 
 Then:
 

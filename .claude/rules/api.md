@@ -112,6 +112,15 @@ puts the code in the request's outbox (`src/login/outbox.ts`); `POST
 closed, through the `CodeSender` that `chooseCodeSender` picked. A failure
 answers 502.
 
+**Where the login runs** is `loginRunsIn` (`src/login/login-environments.ts`),
+the one list of environments: development and preview. `loginIsMounted`
+asks it for the routes and the cron, and the web app imports it through the
+package's `./login-environments` export, so that file imports nothing.
+Outside development, where it runs, `createApp` refuses to start without
+`BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `PASSKEY_RP_ID` and
+`PASSKEY_ORIGIN`, naming each one missing. The smoke
+(`src/smoke/check-api.ts`) asks `/login/session` by the same rule.
+
 **Work on a schedule.** The Worker's Cron Trigger (`wrangler.jsonc`) runs
 `createScheduledWork`, built in `src/app.ts` beside `createApp` from the same
 variables and database, so it follows the same composition rules: it reads

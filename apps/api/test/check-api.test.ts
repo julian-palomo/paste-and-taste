@@ -12,17 +12,31 @@ const notFoundProblem = () =>
     "application/problem+json; charset=utf-8",
   );
 
+// What /login/session answers with no cookie where the login runs.
+const noSession = () =>
+  json(
+    401,
+    { type: "about:blank", title: "Unauthorized", status: 401, detail: "There is no session." },
+    "application/problem+json",
+  );
+
 function json(status: number, body: unknown, contentType = "application/json; charset=utf-8") {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": contentType } });
 }
 
-// Answers /health with `health`, /wake with `wake` and every other path with
-// `other`.
-function fakeFetch(health: () => Response, other: () => Response, wake: () => Response = awake) {
+// Answers /health with `health`, /wake with `wake`, /login/session with
+// `session` and every other path with `other`.
+function fakeFetch(
+  health: () => Response,
+  other: () => Response,
+  wake: () => Response = awake,
+  session: () => Response = noSession,
+) {
   return async (url: string) => {
     const path = new URL(url).pathname;
     if (path === "/health") return health();
     if (path === "/wake") return wake();
+    if (path === "/login/session") return session();
     return other();
   };
 }
@@ -92,5 +106,32 @@ describe("checkApi", () => {
     const wrongBody = () => json(200, { status: "ok" });
     const failures = await checkApi(BASE, fakeFetch(healthy, notFoundProblem, wrongBody));
     expect(failures).toEqual([expect.stringContaining("/wake")]);
+  });
+
+  it("finds nothing wrong when /login/session answers 401 in preview, where the login runs", async () => {
+    expect(await checkApi(BASE, fakeFetch(healthy, notFoundProblem), "preview")).toEqual([]);
+  });
+
+  it("reports /login/session answering 404 in preview, where the login runs", async () => {
+    const fetch = fakeFetch(healthy, notFoundProblem, awake, notFoundProblem);
+    const failures = await checkApi(BASE, fetch, "preview");
+    expect(failures).toEqual([expect.stringContaining("/login/session")]);
+  });
+
+  it("finds nothing wrong when /login/session answers 404 in production", async () => {
+    const production = () => json(200, { status: "ok", environment: "production" });
+    const fetch = fakeFetch(production, notFoundProblem, awake, notFoundProblem);
+    expect(await checkApi(BASE, fetch, "production")).toEqual([]);
+  });
+
+  it("reports /login/session answering 401 in production, where the login doesn't run", async () => {
+    const production = () => json(200, { status: "ok", environment: "production" });
+    const failures = await checkApi(BASE, fakeFetch(production, notFoundProblem), "production");
+    expect(failures).toEqual([expect.stringContaining("/login/session")]);
+  });
+
+  it("doesn't ask /login/session when no environment is expected", async () => {
+    const fetch = fakeFetch(healthy, notFoundProblem, awake, () => json(500, {}));
+    expect(await checkApi(BASE, fetch)).toEqual([]);
   });
 });

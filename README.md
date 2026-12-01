@@ -29,7 +29,7 @@ and its two typefaces, served by the app
 pieces the screens will be built from, a button, a text field, a checkbox
 and a card, are built, with a page that shows them in development and
 preview. The first screens, the sign-in and a user's recipes, exist in
-development only. The same pipeline deploys it after the API, to a
+development and preview. The same pipeline deploys it after the API, to a
 preview and a production Worker, each checked after its deploy; its server
 reaches that environment's API through a Service binding
 ([the record](docs/adr/2026-11-23-how-the-web-app-deploys.md)). Neither is
@@ -58,11 +58,11 @@ passkey; those figures are in
 [`docs/research/passwordless-login.md`](docs/research/passwordless-login.md).
 The database and the login are decided from them, below. The API reaches its
 Postgres on Neon through Hyperdrive and answers the wake request, which the
-web app's server sends on every page load. In development only, it has the
+web app's server sends on every page load. In development and preview, it has the
 login, a code by email (sent through Resend, or printed in its terminal
 without Resend's key) and an optional passkey, by invitation until launch, and a user's recipes, which it
 lists, opens, adds, edits and deletes. The web app has the pages that go with
-them, also in development only: the sign-in at `/en/sign-in` and `/es/sign-in`,
+them, in the same two: the sign-in at `/en/sign-in` and `/es/sign-in`,
 and the recipes at `/en/recipes` and `/es/recipes`, where a user lists, opens,
 adds by hand, edits and deletes their recipes.
 
@@ -78,8 +78,8 @@ Each decision has its record, with the options that lost, in
 - Web: TanStack Start.
 - API: Hono on Cloudflare Workers, organised the way NestJS taught: one module per feature and one function that wires the dependencies. NestJS on Workers was deployed first and held, and was replaced for what it needed on Workers.
 - The API's contract: an OpenAPI document generated from the routes' zod schemas, and a typed client generated from that document.
-- Login: Better Auth, with no password: a code sent by email, and a passkey for the next times if the user wants one. A session lasts while the app is open unless the user ticks "Mantener la sesión iniciada".
-- Database: Postgres on Neon's Free plan, reached through Hyperdrive with Drizzle, with the apps waking it when they open. Workers stays on the free plan until the login is deployed.
+- Login: Better Auth, with no password: a code sent by email, and a passkey for the next times if the user wants one. A session lasts while the app is open unless the user ticks "Mantener la sesión iniciada". It runs in development and preview; production keeps it off until launch.
+- Database: Postgres on Neon's Free plan, reached through Hyperdrive with Drizzle, with the apps waking it when they open. Workers moves from the free plan to the paid one when the login is deployed to preview.
 - Background work, such as importing a recipe: Cloudflare Workflows.
 - People: mutual friends and groups, with no followers. Whoever keeps a recipe gets their own copy, nobody signs one, and its conversation hangs from the recipe.
 - Recipes are organised with tags, fixed and the user's own, not with folders.
