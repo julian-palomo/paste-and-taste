@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./app": "./src/app.ts"
+    "./app": "./src/app.ts",
+    "./login-environments": "./src/login/login-environments.ts"
   },
   "scripts": {
     "build": "wrangler deploy --dry-run --outdir dist --env=\"\"",

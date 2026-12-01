@@ -7,6 +7,7 @@ import { healthRoutes } from "./health/health.routes.ts";
 import { type CodeSender, chooseCodeSender } from "./login/code-sender.ts";
 import { deleteExpiredLoginRows } from "./login/expired-rows.repository.ts";
 import { loginRoutes } from "./login/login.routes.ts";
+import { loginRunsIn } from "./login/login-environments.ts";
 import { createRequestLimiter, LIMITS } from "./login/request-limiter.ts";
 import { createSessionReader } from "./login/session-reader.ts";
 import { createWithAuth } from "./login/with-auth.ts";
@@ -15,8 +16,9 @@ import { recipesRoutes } from "./recipes/recipes.routes.ts";
 import { createRecipesService } from "./recipes/recipes.service.ts";
 import { wakeRoutes } from "./wake/wake.routes.ts";
 
-// The only path other workspaces import (package.json, "./app"), so what
-// they need to call createApp is exported from here.
+// The path other workspaces import to build the app (package.json, "./app"),
+// so what they need to call createApp is exported from here. The other,
+// "./login-environments", is only where the login runs.
 export { type DatabaseSource, noDatabase } from "./database/database.ts";
 
 // What a caller may choose instead of the default. Tests pass a sender that
@@ -76,10 +78,10 @@ export function createApp(
   return app;
 }
 
-// Login runs only in development until the issue that deploys it. The routes
+// Where the login runs is one rule, which the web app reads too. The routes
 // and the scheduled run both ask here, so they can't drift apart.
 function loginIsMounted(config: AppConfig): boolean {
-  return config.APP_ENV === "development";
+  return loginRunsIn(config.APP_ENV);
 }
 
 // What the Worker's daily Cron Trigger runs: deletes the login's expired rows
