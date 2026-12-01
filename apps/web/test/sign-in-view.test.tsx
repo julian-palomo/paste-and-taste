@@ -120,6 +120,35 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     ])("doesn't repeat it on %s", (_, props) => {
       expect(render(lang, { ...props, byInvitation: true })).not.toContain(line);
     });
+
+    // The page can't know a code reached the address, so the code step and
+    // its notice say only what it knows; with sign-up open they say it went out.
+    it.each([
+      [true, m.signInCodeSentToIfInvited, m.signInCodeSentTo],
+      [false, m.signInCodeSentTo, m.signInCodeSentToIfInvited],
+    ])(
+      "with byInvitation %s, the code step says where the code went in its own words",
+      (byInvitation, shown, hidden) => {
+        // React writes <!-- --> between two text nodes; neither a reader nor the eye sees it.
+        const html = render(lang, { pending: sent, byInvitation }).replaceAll("<!-- -->", "");
+
+        expect(html).toContain(`${escaped(shown)} <strong>ana@example.com</strong>`);
+        expect(html).not.toContain(escaped(hidden));
+      },
+    );
+
+    it.each([
+      [true, m.signInCodeResentIfInvited, m.signInCodeResent],
+      [false, m.signInCodeResent, m.signInCodeResentIfInvited],
+    ])(
+      "with byInvitation %s, the notice says another code was asked for in its own words",
+      (byInvitation, shown, hidden) => {
+        const html = render(lang, { pending: resent, byInvitation });
+
+        expect(html).toContain(escaped(shown));
+        expect(html).not.toContain(escaped(hidden));
+      },
+    );
   });
 
   describe("the code step", () => {

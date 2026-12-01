@@ -170,6 +170,7 @@ function CodeStep({
   messages,
   pending,
   error,
+  byInvitation,
   actions,
   email,
   next,
@@ -187,11 +188,17 @@ function CodeStep({
       <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInCodeHeading}</h1>
         <p className="text-body">
-          {messages.signInCodeSentTo} <strong>{email}</strong>
+          {byInvitation ? messages.signInCodeSentToIfInvited : messages.signInCodeSentTo}{" "}
+          <strong>{email}</strong>
         </p>
         <p className="text-body text-text-muted">{messages.signInSpam}</p>
       </div>
-      {resent && <Notice id={noticeId} text={messages.signInCodeResent} />}
+      {resent && (
+        <Notice
+          id={noticeId}
+          text={byInvitation ? messages.signInCodeResentIfInvited : messages.signInCodeResent}
+        />
+      )}
       {tooSoon && (
         <p id={noticeId} className="text-center text-body text-text">
           {errorText(messages, "too-soon")}

@@ -330,7 +330,8 @@ The web app's sign-in page says to everyone, above the form, that the app is
 by invitation for now, while `signUpByInvitation` in
 `apps/web/src/sign-in/sign-up.ts` is `true`. `apps/web/test/sign-up.test.ts`
 fails when that differs from production's `SIGN_UP`, so opening sign-up in
-production sets it to `false` in the same pull request.
+production sets it to `false` in the same pull request, which also brings
+back the code step's texts that say a code was sent.
 
 - **Inviting an address**, or removing one, for the database `DATABASE_URL`
   names. The command asks for the address and prints only `Invited.`,

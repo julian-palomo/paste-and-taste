@@ -94,7 +94,10 @@ address of its own, so each checks it, and a form answers 404 elsewhere.
 While sign-up is by invitation, the address step says so to everyone, under
 its heading and before the form: the API answers an address that isn't
 invited as it answers one that is, so the page never says it of one address.
-`signUpByInvitation` (`src/sign-in/sign-up.ts`) decides it, and
+The code step then says only what the page knows: the line above the
+address and the notice take their `…IfInvited` texts, and the ones that say a
+code went out return with open sign-up.
+`signUpByInvitation` (`src/sign-in/sign-up.ts`) decides both, and
 `test/sign-up.test.ts` fails when it differs from production's `SIGN_UP` in
 `apps/api/wrangler.jsonc`.
 

@@ -130,8 +130,9 @@ asks for dark (`prefers-color-scheme`).
   the envelope drawing and the words, bold, in the text colour, centred. It
   arrives once with the page (section 7). It is not an alert and never
   `danger`, and a screen reader skips the drawing and reads the words with the
-  field that has the focus. The first is "Te hemos enviado otro código." on
-  the sign-in page. A notice about anything else has no look decided yet, and
+  field that has the focus. The first is "Has pedido otro código." on the
+  sign-in page, which says "Te hemos enviado otro código." once sign-up is
+  open (issue #116). A notice about anything else has no look decided yet, and
   none is ever a toast that floats or closes itself.
 - Drawing colours (tomato red, wood, yolk) are not tokens. They live in the
   drawings.
