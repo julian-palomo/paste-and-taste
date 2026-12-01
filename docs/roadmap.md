@@ -13,7 +13,7 @@ needs, and a phase gets its issues when it is next.
 | --- | ----------------------------- | ----------- | ---------------------------------------------------------------------- |
 | 1   | The API's base                | Done        | [#35](https://github.com/julian-palomo/paste-and-taste/issues/35)      |
 | 2   | The Instagram prototype       | In progress | [#22](https://github.com/julian-palomo/paste-and-taste/issues/22)      |
-| 3   | Database and login            | In progress | [#42](https://github.com/julian-palomo/paste-and-taste/issues/42), [#58](https://github.com/julian-palomo/paste-and-taste/issues/58), [#66](https://github.com/julian-palomo/paste-and-taste/issues/66), [#69](https://github.com/julian-palomo/paste-and-taste/issues/69), [#80](https://github.com/julian-palomo/paste-and-taste/issues/80), [#77](https://github.com/julian-palomo/paste-and-taste/issues/77), [#90](https://github.com/julian-palomo/paste-and-taste/issues/90), [#93](https://github.com/julian-palomo/paste-and-taste/issues/93) |
+| 3   | Database and login            | In progress | [#42](https://github.com/julian-palomo/paste-and-taste/issues/42), [#58](https://github.com/julian-palomo/paste-and-taste/issues/58), [#66](https://github.com/julian-palomo/paste-and-taste/issues/66), [#69](https://github.com/julian-palomo/paste-and-taste/issues/69), [#80](https://github.com/julian-palomo/paste-and-taste/issues/80), [#77](https://github.com/julian-palomo/paste-and-taste/issues/77), [#90](https://github.com/julian-palomo/paste-and-taste/issues/90), [#93](https://github.com/julian-palomo/paste-and-taste/issues/93), [#94](https://github.com/julian-palomo/paste-and-taste/issues/94) |
 | 4   | The first recipe, end to end  | Done        | [#46](https://github.com/julian-palomo/paste-and-taste/issues/46), [#73](https://github.com/julian-palomo/paste-and-taste/issues/73), [#98](https://github.com/julian-palomo/paste-and-taste/issues/98), [#85](https://github.com/julian-palomo/paste-and-taste/issues/85), [#96](https://github.com/julian-palomo/paste-and-taste/issues/96) |
 | 5   | The real import               | Not started |                                                                        |
 | 6   | The native app                | Not started |                                                                        |
@@ -59,9 +59,10 @@ needs, and a phase gets its issues when it is next.
    the login's expired rows once a day, on a Cron Trigger. #88 puts both
    Workers on `pasteandtaste.app`, the domain the login is deployed on. #105
    closes sign-up to invited addresses until launch and caps the codes sent
-   in a day. Next comes
-   the login in preview and production, with Workers Paid and a Resend
-   webhook that alerts on failed and bounced emails.
+   in a day. #94 deploys the login to preview, with Workers Paid, from one
+   rule for where it runs; production keeps it off until launch
+   ([the record](adr/2026-12-01-the-login-runs-in-preview.md)). The Resend
+   webhook that alerts on failed and bounced emails is an issue of its own.
    The first table, a user's recipes, holds each recipe's copy owner; who
    else may see a recipe comes with sending and sharing, in their own issue
    ([the record](adr/2026-11-24-friends-groups-and-copies.md)).

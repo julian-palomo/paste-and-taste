@@ -69,6 +69,7 @@ is here, written down at the time instead of remembered afterwards.
 | 2026-11-26 | [The app's name is Paste & Taste](2026-11-26-the-name-is-paste-and-taste.md) |
 | 2026-11-26 | [Sign-up by invitation until launch, and a daily ceiling on codes](2026-11-26-sign-up-by-invitation.md) |
 | 2026-11-30 | [The sign-in code comes from the root domain](2026-11-30-the-sign-in-code-comes-from-the-root-domain.md) |
+| 2026-12-01 | [The login runs in preview, from one rule, and production waits for launch](2026-12-01-the-login-runs-in-preview.md) |
 
 ## Not decided yet
 

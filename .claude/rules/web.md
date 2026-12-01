@@ -88,8 +88,8 @@ options and answers cross the server functions as JSON text;
 `src/sign-in/passkey-flow.ts` holds both ceremonies with the browser's calls
 passed in, so tests run them on Node. A passkey that couldn't be created
 (`passkey-not-created`) and one that couldn't sign in (`passkey-failed`) have
-their own words. The page answers only in development, where the API mounts
-`/login` (`signInShown`), and so does every sign-in server function: each is an
+their own words. The page answers only where the API mounts `/login`,
+development and preview (`signInShown`), and so does every sign-in server function: each is an
 address of its own, so each checks it, and a form answers 404 elsewhere.
 While sign-up is by invitation, the address step says so to everyone, under
 its heading and before the form: the API answers an address that isn't
@@ -104,7 +104,7 @@ code went out return with open sign-up.
 **Recipes, in `src/recipes/`.** The list, a recipe, one form for a new
 recipe and an edited one, and the page that asks before a delete, at
 `/<lang>/recipes`, `/new`, `/<id>`, `/<id>/edit` and `/<id>/delete`, answer
-only in development, where the API mounts `/recipes`
+only where the API mounts `/recipes`, development and preview
 (`recipesShown`); every page and server function there checks it, and a GET
 function answers 404 elsewhere with `setResponseStatus`. What the sign-in and
 the recipes share sits in `src/session/`: `relayHeaders`, which passes the
@@ -136,6 +136,13 @@ preloading or a crawler could follow. It answers a 303 to the list; a 404
 goes to the recipe's page, not found; a 401 goes to the sign-in and back to
 the question, never to a delete; any other failure goes back to it with
 `?error=`.
+
+**Where the login runs is the API's rule.** `signInShown` and `recipesShown`
+call `loginRunsIn` from `@paste-and-taste/api/login-environments`, the same
+function the API mounts `/login` and `/recipes` by, never a list of their own;
+`test/login-environments.test.ts` fails when the web app and the API
+disagree. That export is the only API code the server bundles: never import
+`@paste-and-taste/api/app` outside tests, which would bundle the whole API.
 
 **The home depends on the environment.** `homeOf` (`src/home/home-of.ts`)
 picks it: the API's health in development and preview, the building page in
