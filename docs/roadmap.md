@@ -98,5 +98,6 @@ needs, and a phase gets its issues when it is next.
    own photos, the cooking mode that reads aloud, and the social part:
    friends and groups, sending recipes as copies, the conversation on each
    recipe, and rating. Exporting recipes to a file and a file import from
-   other apps would sit here too if the owner wants them; that is not decided
-   ([the spike's report](research/recipe-export-and-import.md), #118).
+   other apps come here too: the owner wants them once the app works, so
+   that users of other recipe apps can move to it. The formats are not
+   decided ([the spike's report](research/recipe-export-and-import.md), #118).
