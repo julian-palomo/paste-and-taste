@@ -27,6 +27,7 @@ function render(
     error?: SignInErrorKind;
     step?: "passkey" | "passkey-added";
     next?: string;
+    byInvitation?: boolean;
   } = {},
 ) {
   return renderToString(
@@ -38,6 +39,7 @@ function render(
       error={props.error}
       step={props.step}
       next={props.next}
+      byInvitation={props.byInvitation ?? false}
       actions={actions}
       passkeySignIn={null}
       passkeyRegister={null}
@@ -92,6 +94,61 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
 
       expect(attribute(email, "value")).toBe("ana@");
     });
+  });
+
+  // The API answers an address that isn't invited as it answers one that is,
+  // so the line is for everyone, on the address step, before the form.
+  describe("while sign-up is by invitation", () => {
+    const line = escaped(m.signInInvitedOnly);
+
+    it("says so on the address step, before the form", () => {
+      const html = render(lang, { byInvitation: true });
+
+      expect(html).toMatch(new RegExp(`<p[^>]*>${escapeRegExp(line)}</p>`));
+      expect(html.indexOf(line)).toBeLessThan(html.indexOf("<form"));
+    });
+
+    it("says nothing of it when sign-up is open", () => {
+      expect(render(lang, { byInvitation: false })).not.toContain(line);
+    });
+
+    it.each([
+      ["the code step", { pending: sent }],
+      ["the code step with the notice", { pending: resent }],
+      ["the signed-in page", { session: signedIn }],
+      ["the passkey offer", { session: signedIn, step: "passkey" as const }],
+    ])("doesn't repeat it on %s", (_, props) => {
+      expect(render(lang, { ...props, byInvitation: true })).not.toContain(line);
+    });
+
+    // The page can't know a code reached the address, so the code step and
+    // its notice say only what it knows; with sign-up open they say it went out.
+    it.each([
+      [true, m.signInCodeSentToIfInvited, m.signInCodeSentTo],
+      [false, m.signInCodeSentTo, m.signInCodeSentToIfInvited],
+    ])(
+      "with byInvitation %s, the code step says where the code went in its own words",
+      (byInvitation, shown, hidden) => {
+        // React writes <!-- --> between two text nodes; neither a reader nor the eye sees it.
+        const html = render(lang, { pending: sent, byInvitation }).replaceAll("<!-- -->", "");
+
+        expect(html).toContain(`${escaped(shown)} <strong>ana@example.com</strong>`);
+        expect(html).not.toContain(escaped(hidden));
+      },
+    );
+
+    it.each([
+      [true, m.signInCodeResentIfInvited, m.signInCodeResent],
+      [false, m.signInCodeResent, m.signInCodeResentIfInvited],
+    ])(
+      "with byInvitation %s, the notice says another code was asked for in its own words",
+      (byInvitation, shown, hidden) => {
+        const html = render(lang, { pending: resent, byInvitation });
+
+        expect(html).toContain(escaped(shown));
+        expect(html).not.toContain(escaped(hidden));
+      },
+    );
   });
 
   describe("the code step", () => {

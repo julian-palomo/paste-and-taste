@@ -21,6 +21,8 @@ type Props = {
   step: "passkey" | "passkey-added" | undefined;
   // The page to go back to after signing in, sent back by every form.
   next: string | undefined;
+  // Only invited addresses get a code: the address step says so.
+  byInvitation: boolean;
   actions: Actions;
   // The passkey buttons, which need JavaScript; null when rendered without.
   passkeySignIn: ReactNode;
@@ -120,14 +122,24 @@ function Notice({ id, text }: { id: string; text: string }) {
 // every width, with its heading and the lines under it centred.
 const column = "mx-auto flex w-full max-w-sm flex-col gap-8";
 
-function AddressStep({ lang, messages, pending, error, actions, passkeySignIn, next }: Props) {
+function AddressStep({
+  lang,
+  messages,
+  pending,
+  error,
+  byInvitation,
+  actions,
+  passkeySignIn,
+  next,
+}: Props) {
   // A failed passkey is said next to the passkey; creating one happens only
   // from the offer, so passkey-not-created shows nothing here.
   const fieldError = fieldErrorOf(error, ADDRESS_FIELD_KINDS);
   return (
     <section className={column}>
-      <div className="text-center">
+      <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInHeading}</h1>
+        {byInvitation && <p className="text-body text-text-muted">{messages.signInInvitedOnly}</p>}
       </div>
       <PostForm action={actions.sendCode} lang={lang} next={next}>
         <TextField
@@ -158,6 +170,7 @@ function CodeStep({
   messages,
   pending,
   error,
+  byInvitation,
   actions,
   email,
   next,
@@ -175,11 +188,17 @@ function CodeStep({
       <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInCodeHeading}</h1>
         <p className="text-body">
-          {messages.signInCodeSentTo} <strong>{email}</strong>
+          {byInvitation ? messages.signInCodeSentToIfInvited : messages.signInCodeSentTo}{" "}
+          <strong>{email}</strong>
         </p>
         <p className="text-body text-text-muted">{messages.signInSpam}</p>
       </div>
-      {resent && <Notice id={noticeId} text={messages.signInCodeResent} />}
+      {resent && (
+        <Notice
+          id={noticeId}
+          text={byInvitation ? messages.signInCodeResentIfInvited : messages.signInCodeResent}
+        />
+      )}
       {tooSoon && (
         <p id={noticeId} className="text-center text-body text-text">
           {errorText(messages, "too-soon")}

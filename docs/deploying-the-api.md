@@ -326,6 +326,12 @@ app sends at most 40 codes a day, past which every address gets 429 too.
 `apps/api/wrangler.jsonc` is `invited` in preview and production and `open`
 in development. With `invited`, only an address with an account or on the
 invited list gets a code; any other gets the same answer and nothing is sent.
+The web app's sign-in page says to everyone, above the form, that the app is
+by invitation for now, while `signUpByInvitation` in
+`apps/web/src/sign-in/sign-up.ts` is `true`. `apps/web/test/sign-up.test.ts`
+fails when that differs from production's `SIGN_UP`, so opening sign-up in
+production sets it to `false` in the same pull request, which also brings
+back the code step's texts that say a code was sent.
 
 - **Inviting an address**, or removing one, for the database `DATABASE_URL`
   names. The command asks for the address and prints only `Invited.`,

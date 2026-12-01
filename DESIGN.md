@@ -130,8 +130,9 @@ asks for dark (`prefers-color-scheme`).
   the envelope drawing and the words, bold, in the text colour, centred. It
   arrives once with the page (section 7). It is not an alert and never
   `danger`, and a screen reader skips the drawing and reads the words with the
-  field that has the focus. The first is "Te hemos enviado otro código." on
-  the sign-in page. A notice about anything else has no look decided yet, and
+  field that has the focus. The first is "Has pedido otro código." on the
+  sign-in page, which says "Te hemos enviado otro código." once sign-up is
+  open (issue #116). A notice about anything else has no look decided yet, and
   none is ever a toast that floats or closes itself.
 - Drawing colours (tomato red, wood, yolk) are not tokens. They live in the
   drawings.
@@ -169,7 +170,10 @@ asks for dark (`prefers-color-scheme`).
     JavaScript and doesn't say why;
   - asking for another code too soon is said on a centred line where the
     notice goes, not as a red field, since it is about the button and not the
-    code typed (the owner, 28 November 2026).
+    code typed (the owner, 28 November 2026);
+  - while sign-up is by invitation, the email step says "Por ahora, Paste &
+    Taste es solo por invitación." on a muted centred line under its heading,
+    before the form, to everyone (the owner, 1 December 2026, issue #116).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
   and no shadows beyond a 2px line under a card. The web app's button, text
   field and card are built with these values; rows are not built yet.
