@@ -12,6 +12,7 @@ import {
   signOutForm,
 } from "../../sign-in/sign-in.functions.ts";
 import { SignInView } from "../../sign-in/sign-in-view.tsx";
+import { signUpByInvitation } from "../../sign-in/sign-up.ts";
 
 // Outside development the loader's notFound() makes it the root's not-found
 // page, with status 404. ?error= and ?step= come from the page's address,
@@ -58,6 +59,7 @@ function SignInPage() {
       error={error}
       step={step}
       next={next}
+      byInvitation={signUpByInvitation}
       actions={{
         sendCode: sendCodeForm.url,
         signIn: signInForm.url,

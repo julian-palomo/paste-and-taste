@@ -48,6 +48,7 @@
   "signInDescription": "Sign in to Paste & Taste with a code sent to your email, or with a passkey.",
   "signInHeading": "Sign in",
   "signInEmail": "Email address",
+  "signInInvitedOnly": "For now, Paste & Taste is by invitation only.",
   "signInEmailHint": "We send you a 6-digit code to sign in.",
   "signInSendCode": "Send code",
   "signInCodeHeading": "Enter the code",

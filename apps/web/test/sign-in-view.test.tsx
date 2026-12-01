@@ -27,6 +27,7 @@ function render(
     error?: SignInErrorKind;
     step?: "passkey" | "passkey-added";
     next?: string;
+    byInvitation?: boolean;
   } = {},
 ) {
   return renderToString(
@@ -38,6 +39,7 @@ function render(
       error={props.error}
       step={props.step}
       next={props.next}
+      byInvitation={props.byInvitation ?? false}
       actions={actions}
       passkeySignIn={null}
       passkeyRegister={null}
@@ -91,6 +93,32 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       const email = inputs(html).find((tag) => attribute(tag, "name") === "email") ?? "";
 
       expect(attribute(email, "value")).toBe("ana@");
+    });
+  });
+
+  // The API answers an address that isn't invited as it answers one that is,
+  // so the line is for everyone, on the address step, before the form.
+  describe("while sign-up is by invitation", () => {
+    const line = escaped(m.signInInvitedOnly);
+
+    it("says so on the address step, before the form", () => {
+      const html = render(lang, { byInvitation: true });
+
+      expect(html).toMatch(new RegExp(`<p[^>]*>${escapeRegExp(line)}</p>`));
+      expect(html.indexOf(line)).toBeLessThan(html.indexOf("<form"));
+    });
+
+    it("says nothing of it when sign-up is open", () => {
+      expect(render(lang, { byInvitation: false })).not.toContain(line);
+    });
+
+    it.each([
+      ["the code step", { pending: sent }],
+      ["the code step with the notice", { pending: resent }],
+      ["the signed-in page", { session: signedIn }],
+      ["the passkey offer", { session: signedIn, step: "passkey" as const }],
+    ])("doesn't repeat it on %s", (_, props) => {
+      expect(render(lang, { ...props, byInvitation: true })).not.toContain(line);
     });
   });
 

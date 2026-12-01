@@ -48,6 +48,7 @@
   "signInDescription": "Entra en Paste & Taste con un código que te enviamos al correo, o con una llave de acceso.",
   "signInHeading": "Entrar",
   "signInEmail": "Correo electrónico",
+  "signInInvitedOnly": "Por ahora, Paste & Taste es solo por invitación.",
   "signInEmailHint": "Te enviamos un código de 6 dígitos para entrar.",
   "signInSendCode": "Enviar código",
   "signInCodeHeading": "Escribe el código",
