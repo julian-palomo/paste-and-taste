@@ -54,7 +54,8 @@ needs, and a phase gets its issues when it is next.
    and hand back the API's cookies, which the web app's server relays. #77
    adds the sign-in page to the web app, in development only: a code by
    email, the "Mantener la sesión iniciada" box, and a passkey. #87 sends the
-   code by email through Resend, from `mail.pasteandtaste.app`. #84 deletes
+   code by email through Resend; #114 sends it from `login@pasteandtaste.app`,
+   the app's own domain. #84 deletes
    the login's expired rows once a day, on a Cron Trigger. #88 puts both
    Workers on `pasteandtaste.app`, the domain the login is deployed on. #105
    closes sign-up to invited addresses until launch and caps the codes sent

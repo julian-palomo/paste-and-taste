@@ -43,7 +43,7 @@ describe("the Resend sender", () => {
     const body = (await request?.json()) as Record<string, string>;
     expect(request?.method).toBe("POST");
     expect(request?.url).toBe("https://api.resend.com/emails");
-    expect(body.from).toBe("Paste & Taste <login@mail.pasteandtaste.app>");
+    expect(body.from).toBe("Paste & Taste <login@pasteandtaste.app>");
     expect(body.to).toBe(EMAIL);
     expect(body.subject).toBe(`${subject}: ${CODE}`);
     expect(body.text).toContain(CODE);
