@@ -21,11 +21,11 @@ What Resend asks of a domain, read on 30 Nov 2026:
 
 - The records are the ones the domain's **Records** tab shows
   ([manage domains](https://resend.com/docs/dashboard/domains/manage-domains)).
-  With Cloudflare as the DNS host they go on `send` and `resend._domainkey`
-  under the domain added
-  ([Resend's guide for Cloudflare](https://resend.com/docs/knowledge-base/cloudflare)).
-  `send` is the return path, and "The Return-Path is set when the domain is
-  created and cannot be changed afterwards"
+  For `pasteandtaste.app`, with Cloudflare as the DNS host, the owner's run of
+  1 Dec 2026 showed three, under the domain added: a TXT record on
+  `resend._domainkey` and CNAME records on `send` and `rsend`. A code sent
+  then had its envelope sender on `rsend.pasteandtaste.app`. "The Return-Path
+  is set when the domain is created and cannot be changed afterwards"
   ([custom return path](https://resend.com/docs/dashboard/domains/custom-return-path)).
 - A domain is not renamed: what can be changed on one is its TLS and tracking
   options (manage domains). Moving the sender means adding
@@ -38,11 +38,11 @@ What Resend asks of a domain, read on 30 Nov 2026:
 
 DMARC needs nothing new. A receiver looks first at `_dmarc` before the
 address's own domain, which is now `_dmarc.pasteandtaste.app`, the record the
-25 Nov record added; and the return path `send.pasteandtaste.app` has the same
-Organizational Domain as the address, which is the relaxed alignment DMARC
-uses unless the record asks for strict
+25 Nov record added; and the envelope sender, on `rsend.pasteandtaste.app` in
+the owner's run, has the same Organizational Domain as the address, which is
+the relaxed alignment DMARC uses unless the record asks for strict
 ([RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.txt), sections 3.2.10.1,
-4.7 and 4.10.1, read 27 Nov 2026).
+4.7 and 4.10.1, read 27 Nov 2026). That run got `dmarc=pass`.
 
 ## Decision
 
@@ -72,5 +72,5 @@ reply-to, and the API calling Resend with `fetch`.
 - The owner moves the sender once, in the order
   `docs/deploying-the-api.md` gives, so sending never stops: the new domain
   and key first, a run, then the old key, domain and DNS records removed.
-- A mailbox on the root domain later must leave `send` and
+- A mailbox on the root domain later must leave `send`, `rsend` and
   `resend._domainkey` as they are.

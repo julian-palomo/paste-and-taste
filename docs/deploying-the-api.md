@@ -391,10 +391,10 @@ anywhere.
 1. **The app's own Resend account**, apart from any other project's: the free
    plan's limits and the bounce rate are per account.
 2. **The domain.** In Resend, **Domains** > **Add Domain**: `pasteandtaste.app`,
-   keeping the default return path, `send`. Resend shows the DNS records it
-   needs for SPF and DKIM, on `send` and `resend._domainkey`; add each, exactly
-   as shown, at the domain's DNS host (a CNAME as **DNS only**), then
-   **Verify** in Resend.
+   keeping the default return path. The DNS records it needs for SPF and DKIM
+   are the ones the domain's **Records** tab shows; on 1 Dec 2026 they were
+   `send`, `rsend` and `resend._domainkey`. Add each, exactly as shown, at the
+   domain's DNS host (a CNAME as **DNS only**), then **Verify** in Resend.
 3. **DMARC**, at the same DNS host, as a TXT record:
 
    ```text
@@ -446,8 +446,8 @@ ones go only after a code has arrived from the new address.
    **Records** tab and write down each record's name. Step 5 removes exactly
    those at the DNS host. `_dmarc` is not one of them and stays.
 2. **The new domain**, as step 2 above. Before adding its records, check that
-   the DNS host has nothing on `send` or `resend._domainkey` at the root: a
-   CNAME can't share its name with any other record
+   the DNS host has nothing on `send`, `rsend` or `resend._domainkey` at the
+   root: a CNAME can't share its name with any other record
    ([Resend's MX page](https://resend.com/docs/knowledge-base/how-do-i-avoid-conflicting-with-my-mx-records)).
 3. **The new key**, limited to `pasteandtaste.app`, replacing the old one in
    `apps/api/.env` without showing it:
