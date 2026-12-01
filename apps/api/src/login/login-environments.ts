@@ -6,5 +6,5 @@
 type Environment = "development" | "preview" | "production";
 
 export function loginRunsIn(environment: Environment): boolean {
-  return environment === "development";
+  return environment === "development" || environment === "preview";
 }

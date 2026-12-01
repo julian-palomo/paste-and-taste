@@ -404,18 +404,23 @@ describe("where login exists", () => {
     ["POST", "/login/passkey/sign-in"],
   ];
 
-  it.each(["preview", "production"] as const)(
-    "answers 404 for every login route in %s",
-    async (env) => {
-      const app = loginApp(postgres, recordingSender().sender, env);
+  it("answers 404 for every login route in production", async () => {
+    const app = loginApp(postgres, recordingSender().sender, "production");
 
-      for (const [method, path] of routes) {
-        const response = await app.request(path, { method });
-        expect(response.status, `${method} ${path}`).toBe(404);
-        expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
-      }
-    },
-  );
+    for (const [method, path] of routes) {
+      const response = await app.request(path, { method });
+      expect(response.status, `${method} ${path}`).toBe(404);
+      expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
+    }
+  });
+
+  it("is mounted in preview with every setting: no session without a cookie", async () => {
+    const app = loginApp(postgres, recordingSender().sender, "preview");
+
+    const response = await app.request("/login/session");
+
+    expect(response.status).toBe(401);
+  });
 
   it("answers 503 and names what is missing when the login settings are not set", async () => {
     const app = createApp({ APP_ENV: "development" }, noDatabase);

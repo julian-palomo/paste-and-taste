@@ -182,7 +182,7 @@ describe("error kinds", () => {
 describe("signInShown", () => {
   it.each([
     ["development", true],
-    ["preview", false],
+    ["preview", true],
     ["production", false],
   ] as const)("in %s is %s", (environment, shown) => {
     expect(signInShown(environment)).toBe(shown);

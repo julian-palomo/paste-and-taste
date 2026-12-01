@@ -151,17 +151,14 @@ describe("the daily scheduled run", () => {
     }
   });
 
-  it.each(["preview", "production"] as const)(
-    "touches no database in %s, where the login isn't mounted",
-    async (env) => {
-      const log = vi.spyOn(console, "log").mockImplementation(() => {});
-      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  it("touches no database in production, where the login isn't mounted", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
-      // noDatabase throws if anything connects.
-      await createScheduledWork({ APP_ENV: env }, noDatabase)(NOW);
+    // noDatabase throws if anything connects.
+    await createScheduledWork({ APP_ENV: "production" }, noDatabase)(NOW);
 
-      expect(log).not.toHaveBeenCalled();
-      expect(error).not.toHaveBeenCalled();
-    },
-  );
+    expect(log).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
 });

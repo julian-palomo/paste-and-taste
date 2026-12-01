@@ -11,9 +11,11 @@
   "compatibility_date": "2026-11-15",
   "vars": {
     "APP_ENV": "development",
-    // Login runs only in development. The passkey belongs to localhost, and the
-    // browser runs its ceremony on the web app's page. BETTER_AUTH_SECRET is
-    // not here: it lives in apps/api/.env (docs/deploying-the-api.md).
+    // The login runs where loginRunsIn says (src/login/login-environments.ts).
+    // A passkey belongs to the web app's host in each environment, since the
+    // browser runs its ceremony on the web app's page. BETTER_AUTH_SECRET and
+    // RESEND_API_KEY are not here: locally they live in apps/api/.env, and
+    // deployed they are Worker secrets (docs/deploying-the-api.md).
     "PASSKEY_RP_ID": "localhost",
     "PASSKEY_ORIGIN": "http://localhost:5173",
     // Who may get a sign-in code. "open" here, on the owner's machine only;
@@ -41,9 +43,8 @@
   },
   // Deletes the login's expired rows once a day, at 03:17 UTC
   // (docs/adr/2026-11-25-how-long-login-rows-live.md). Environments inherit
-  // it, so preview and production run it too: there it returns at once until
-  // the login is mounted, and never opens a database client. Each environment
-  // is one of the account's 5 Cron Triggers on Workers Free.
+  // it, so preview and production run it too. Where the login isn't mounted,
+  // production for now, it returns at once and never opens a database client.
   "triggers": { "crons": ["17 3 * * *"] },
   // An environment doesn't inherit vars: each one sets every variable again.
   // Each also names its own Hyperdrive id, so none can reach another's database.
@@ -55,8 +56,13 @@
         "head_sampling_rate": 1,
         "logs": { "invocation_logs": true }
       },
+      // The passkey belongs to the web app's preview host, never the root
+      // domain, so a preview passkey never shows in production's prompt.
+      // test/wrangler-config.test.ts checks them against apps/web/wrangler.jsonc.
       "vars": {
         "APP_ENV": "preview",
+        "PASSKEY_RP_ID": "preview.pasteandtaste.app",
+        "PASSKEY_ORIGIN": "https://preview.pasteandtaste.app",
         "SIGN_UP": "invited"
       },
       // Its address on the app's domain, a Custom Domain: the deploy creates its

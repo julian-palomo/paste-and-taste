@@ -349,23 +349,28 @@ describe("the session", () => {
 });
 
 describe("where recipes exist", () => {
-  it.each(["preview", "production"] as const)(
-    "answers 404 for every recipes route in %s",
-    async (env) => {
-      const app = loginApp(postgres, recordingSender().sender, env);
-      const id = randomUUID();
+  it("answers 404 for every recipes route in production", async () => {
+    const app = loginApp(postgres, recordingSender().sender, "production");
+    const id = randomUUID();
 
-      for (const [method, path] of [
-        ["GET", "/recipes"],
-        ["POST", "/recipes"],
-        ["GET", `/recipes/${id}`],
-        ["PUT", `/recipes/${id}`],
-        ["DELETE", `/recipes/${id}`],
-      ]) {
-        const response = await app.request(path ?? "", { method: method ?? "GET" });
-        expect(response.status, `${method} ${path}`).toBe(404);
-        expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
-      }
-    },
-  );
+    for (const [method, path] of [
+      ["GET", "/recipes"],
+      ["POST", "/recipes"],
+      ["GET", `/recipes/${id}`],
+      ["PUT", `/recipes/${id}`],
+      ["DELETE", `/recipes/${id}`],
+    ]) {
+      const response = await app.request(path ?? "", { method: method ?? "GET" });
+      expect(response.status, `${method} ${path}`).toBe(404);
+      expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
+    }
+  });
+
+  it("are mounted in preview, where the login runs: no list without a session", async () => {
+    const app = loginApp(postgres, recordingSender().sender, "preview");
+
+    const response = await app.request("/recipes");
+
+    expect(response.status).toBe(401);
+  });
 });

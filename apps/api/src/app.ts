@@ -1,5 +1,5 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { type AppConfig, parseConfig } from "./config/config.schema.ts";
+import { type AppConfig, ConfigError, parseConfig } from "./config/config.schema.ts";
 import { type DatabaseSource, type WithDatabase, withDatabase } from "./database/database.ts";
 import { loggableError } from "./errors/loggable-error.ts";
 import { notFound, onError } from "./errors/problem-details.ts";
@@ -44,6 +44,7 @@ export function createApp(
   app.route("/wake", wakeRoutes({ withDatabase: withThisDatabase }));
   // In preview and production /login/* and /recipes/* are the usual 404.
   if (loginIsMounted(config)) {
+    if (config.APP_ENV !== "development") requireLoginSettings(config);
     const withAuth = createWithAuth({
       withDatabase: withThisDatabase,
       settings: {
@@ -82,6 +83,25 @@ export function createApp(
 // and the scheduled run both ask here, so they can't drift apart.
 function loginIsMounted(config: AppConfig): boolean {
   return loginRunsIn(config.APP_ENV);
+}
+
+// Deployed, a login without its settings would answer 503 to every sign-in,
+// so the Worker refuses to start instead, naming each one missing. Development
+// starts without them: it prints the code, and a login route answers 503
+// naming what is missing, so a local run with no secret still serves /health.
+const DEPLOYED_LOGIN_SETTINGS = [
+  "BETTER_AUTH_SECRET",
+  "RESEND_API_KEY",
+  "PASSKEY_RP_ID",
+  "PASSKEY_ORIGIN",
+] as const;
+
+function requireLoginSettings(config: AppConfig): void {
+  const missing = DEPLOYED_LOGIN_SETTINGS.filter((name) => !config[name]);
+  if (missing.length === 0) return;
+  throw new ConfigError(
+    `The login runs in ${config.APP_ENV} and needs ${missing.join(", ")}: set each one for that environment (docs/deploying-the-api.md).`,
+  );
 }
 
 // What the Worker's daily Cron Trigger runs: deletes the login's expired rows

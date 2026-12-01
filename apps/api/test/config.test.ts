@@ -1,6 +1,45 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createApp, noDatabase } from "../src/app.ts";
 
 it("refuses to build without APP_ENV, and names it", () => {
   expect(() => createApp({}, noDatabase)).toThrow(/APP_ENV/);
+});
+
+// Made up: the tests never use a real secret or key.
+const PREVIEW = {
+  APP_ENV: "preview",
+  BETTER_AUTH_SECRET: "test-secret-that-is-at-least-32-characters-long",
+  RESEND_API_KEY: "test-resend-key",
+  PASSKEY_RP_ID: "preview.pasteandtaste.app",
+  PASSKEY_ORIGIN: "https://preview.pasteandtaste.app",
+  SIGN_UP: "invited",
+};
+
+function without(...names: string[]) {
+  return Object.fromEntries(Object.entries(PREVIEW).filter(([name]) => !names.includes(name)));
+}
+
+describe("where the login runs outside development", () => {
+  it("starts with every setting", () => {
+    expect(() => createApp(PREVIEW, noDatabase)).not.toThrow();
+  });
+
+  it.each(["BETTER_AUTH_SECRET", "RESEND_API_KEY", "PASSKEY_RP_ID", "PASSKEY_ORIGIN"])(
+    "refuses to start without %s, naming it",
+    (name) => {
+      expect(() => createApp(without(name), noDatabase)).toThrow(name);
+    },
+  );
+
+  it("names every setting missing, not only the first", () => {
+    const start = () => createApp(without("BETTER_AUTH_SECRET", "RESEND_API_KEY"), noDatabase);
+
+    expect(start).toThrow(/BETTER_AUTH_SECRET.*RESEND_API_KEY/);
+  });
+
+  it("starts in production with none of them, where the login doesn't run", () => {
+    const production = { APP_ENV: "production", SIGN_UP: "invited" };
+
+    expect(() => createApp(production, noDatabase)).not.toThrow();
+  });
 });

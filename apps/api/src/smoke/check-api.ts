@@ -1,17 +1,24 @@
 // Checks a running API from outside: /health, /wake and one unknown route
-// must answer as specified. /wake proves the API reaches its database.
+// must answer as specified. /wake proves the API reaches its database. Given
+// the environment, /login/session with no cookie must answer 401 where the
+// login runs and 404 where it doesn't, so a deploy that turned it on or off by
+// mistake fails.
 // scripts/smoke.ts runs this file with Node directly, which strips the types:
 // like every file in apps/api, its relative imports carry `.ts` and it uses
 // only erasable syntax (erasableSyntaxOnly checks that).
 
+import { loginRunsIn } from "../login/login-environments.ts";
+
 type Fetch = (url: string) => Promise<Response>;
 
 const UNKNOWN_ROUTE = "/smoke-check/no-such-route";
-const ENVIRONMENTS = ["development", "preview", "production"];
+const LOGIN_SESSION = "/login/session";
+const ENVIRONMENTS = ["development", "preview", "production"] as const;
+type Environment = (typeof ENVIRONMENTS)[number];
 
 // Returns what is wrong, one line per route; an empty list means all passed.
-// With an expected environment, /health must also name that one; without, any
-// of the three passes.
+// With an expected environment, /health must also name that one and
+// /login/session is asked; without, any of the three passes and it isn't.
 export async function checkApi(
   baseUrl: string,
   fetchFn: Fetch,
@@ -60,7 +67,30 @@ export async function checkApi(
     );
   }
 
+  if (isEnvironment(expectedEnvironment)) {
+    const runs = loginRunsIn(expectedEnvironment);
+    const expected = runs ? 401 : 404;
+    const session = await fetchFn(`${base}${LOGIN_SESSION}`);
+    const sessionType = session.headers.get("content-type") ?? "";
+    const sessionBody = await readBody(session);
+    if (
+      session.status !== expected ||
+      !sessionType.startsWith("application/problem+json") ||
+      !isProblem(sessionBody, expected)
+    ) {
+      failures.push(
+        `${LOGIN_SESSION} with no cookie answered ${session.status} ${sessionType} ` +
+          `${JSON.stringify(sessionBody)}; expected ${expected} application/problem+json, ` +
+          `since the login ${runs ? "runs" : "doesn't run"} in ${expectedEnvironment}`,
+      );
+    }
+  }
+
   return failures;
+}
+
+function isEnvironment(value: unknown): value is Environment {
+  return ENVIRONMENTS.some((environment) => environment === value);
 }
 
 async function readBody(response: Response): Promise<unknown> {
@@ -75,12 +105,7 @@ async function readBody(response: Response): Promise<unknown> {
 function isHealthy(body: unknown): boolean {
   if (typeof body !== "object" || body === null) return false;
   const { status, environment } = body as Record<string, unknown>;
-  return (
-    status === "ok" &&
-    typeof environment === "string" &&
-    ENVIRONMENTS.includes(environment) &&
-    Object.keys(body).length === 2
-  );
+  return status === "ok" && isEnvironment(environment) && Object.keys(body).length === 2;
 }
 
 function isAwake(body: unknown): boolean {
