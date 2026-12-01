@@ -65,6 +65,10 @@ competition. Nobody becomes famous in it.
   with ingredient management. Shopping baskets and weekly menus come later.
 - Later, a user can connect their recipe book to an AI assistant, such as
   Claude or ChatGPT, and use their recipes from there.
+- Later, once the app works, a user can export their recipes to a file, and
+  someone coming from another recipe app can bring their recipes in from that
+  app's export, a file import, so that people who use other recipe apps can
+  move to this one ([the spike's report](research/recipe-export-and-import.md)).
 - The app has a sample recipe of its own, and it can be sent to someone.
 
 ## Friends and groups
@@ -184,3 +188,6 @@ How people meet and pass recipes is recorded in
 - How a user who loses access to their email address gets back in.
 - What the native app does that the web app doesn't. The owner sees sharing a
   post from Instagram as the main one, and perhaps Facebook or TikTok later.
+- Which formats the export and the file import use, which other apps' files
+  are read, and whether an export keeps what no standard format holds:
+  variants, a user's own tags and the rating.
