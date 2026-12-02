@@ -156,7 +156,7 @@
   "privacyKeptInvitations": "While joining is by invitation: the email address of each person invited, until they first sign in.",
   "privacyKeptExpiry": "Expired codes and sessions are deleted within a day, and the counts within two days.",
   "privacyKeptLogs": "Our servers write a line when something goes wrong, so we can fix it. Cloudflare keeps those lines for 7 days.",
-  "privacyKeptPreviewLogs": "While the app is being tested, at preview.pasteandtaste.app, Cloudflare also keeps a record of every request for 7 days: the address asked for and the headers your browser sent, which include your IP address, the name of your browser and, unless Cloudflare hides them, your cookies, and the approximate place Cloudflare works out from the IP address, such as the city and postcode.",
+  "privacyKeptPreviewLogs": "While the app is being tested, at preview.pasteandtaste.app, Cloudflare also keeps a record of every request for 7 days: the address asked for and the headers your browser sent, which include your IP address and the name of your browser, but not your cookies, which Cloudflare hides. The record may also hold the approximate place Cloudflare works out from the IP address, such as the city and postcode.",
   "privacyCookiesHeading": "Cookies",
   "privacyCookiesIntro": "The app uses only the cookies it needs to work, all its own:",
   "privacyCookieSession": "A session cookie keeps you signed in. Without \"Keep me signed in\" it goes when you close the browser; with it, after 90 days.",

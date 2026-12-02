@@ -156,7 +156,7 @@
   "privacyKeptInvitations": "Mientras se entra por invitación: la dirección de correo de cada persona invitada, hasta que entra por primera vez.",
   "privacyKeptExpiry": "Los códigos y las sesiones caducados se borran en menos de un día, y los recuentos en menos de dos.",
   "privacyKeptLogs": "Nuestros servidores escriben una línea cuando algo falla, para poder arreglarlo. Cloudflare guarda esas líneas 7 días.",
-  "privacyKeptPreviewLogs": "Mientras la app está en pruebas, en preview.pasteandtaste.app, Cloudflare también guarda durante 7 días un registro de cada petición: la dirección pedida y las cabeceras que envió tu navegador, que incluyen tu dirección IP, el nombre del navegador y, salvo que Cloudflare las oculte, tus cookies, y el lugar aproximado que Cloudflare deduce de la IP, como la ciudad y el código postal.",
+  "privacyKeptPreviewLogs": "Mientras la app está en pruebas, en preview.pasteandtaste.app, Cloudflare también guarda durante 7 días un registro de cada petición: la dirección pedida y las cabeceras que envió tu navegador, que incluyen tu dirección IP y el nombre del navegador, pero no tus cookies, que Cloudflare oculta. El registro puede guardar también el lugar aproximado que Cloudflare deduce de la IP, como la ciudad y el código postal.",
   "privacyCookiesHeading": "Cookies",
   "privacyCookiesIntro": "La app solo usa las cookies que necesita para funcionar, todas propias:",
   "privacyCookieSession": "Una cookie de sesión te mantiene dentro. Sin «Mantener la sesión iniciada» se va al cerrar el navegador; con ella, a los 90 días.",
