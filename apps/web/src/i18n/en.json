@@ -67,6 +67,7 @@
   "signInSignedInHeading": "You're signed in",
   "signInSignedInAs": "Signed in as",
   "signInSignOut": "Sign out",
+  "signInPrivacy": "Privacy",
   "signInPasskeyOfferHeading": "Sign in faster next time",
   "signInPasskeyOfferBody": "A passkey lets you sign in with this device's fingerprint, face or screen lock, with no code to wait for. The key stays on your device; we keep only a public part that can't sign anyone in without it. You can still sign in with a code whenever you like.",
   "signInCreatePasskey": "Create a passkey",

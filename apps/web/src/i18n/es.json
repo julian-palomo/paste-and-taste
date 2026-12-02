@@ -67,6 +67,7 @@
   "signInSignedInHeading": "Has entrado",
   "signInSignedInAs": "Has entrado como",
   "signInSignOut": "Cerrar sesión",
+  "signInPrivacy": "Privacidad",
   "signInPasskeyOfferHeading": "Entra más rápido la próxima vez",
   "signInPasskeyOfferBody": "Una llave de acceso te deja entrar con la huella, la cara o el bloqueo de pantalla de este dispositivo, sin esperar un código. La llave se queda en tu dispositivo; nosotros solo guardamos una parte pública que no sirve para entrar sin él. Podrás seguir entrando con un código cuando quieras.",
   "signInCreatePasskey": "Crear una llave de acceso",
