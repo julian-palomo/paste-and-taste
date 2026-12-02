@@ -135,13 +135,19 @@ export const recipe = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     language: text("language").notNull(),
-    servings: text("servings"),
-    time: text("time"),
+    // How many people it is for, and how long it takes in minutes: whole
+    // numbers of 1 or more, or null.
+    servings: integer("servings_count"),
+    time: integer("time_minutes"),
     ingredients: jsonb("ingredients")
       .$type<{ name: string; quantity: string | null; unit: string | null }[]>()
       .notNull(),
     steps: jsonb("steps").$type<string[]>().notNull(),
     source: text("source"),
+    // The icon the user chose, a name from the API's list, or null when it is
+    // guessed from the ingredients on every read. Text, not an enum, so a new
+    // drawing needs no migration.
+    icon: text("icon"),
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at").notNull(),
   },

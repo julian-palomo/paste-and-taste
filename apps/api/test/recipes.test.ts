@@ -11,14 +11,15 @@ const NINETY_DAYS = 90 * 24 * 60 * 60;
 const tortilla = {
   title: "Tortilla de patatas",
   language: "es",
-  servings: "4",
-  time: "45 min",
+  servings: 4,
+  time: 45,
   ingredients: [
     { name: "huevos", quantity: "6", unit: null },
     { name: "patatas", quantity: "500", unit: "g" },
   ],
   steps: ["Freír las patatas.", "Batir los huevos y cuajar."],
   source: "https://example.com/tortilla",
+  icon: null,
 };
 
 let postgres: TestPostgres;
@@ -84,13 +85,17 @@ describe("a user's recipes", () => {
     expect(added.status).toBe(201);
     expect(recipe).toEqual({
       ...tortilla,
+      icon: "plate",
+      iconChosen: false,
       id: expect.any(String),
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     });
     expect(listed.status).toBe(200);
     expect(JSON.parse(await textWithoutCopyOwner(listed, userId))).toEqual({
-      recipes: [{ id: recipe.id, title: tortilla.title, language: tortilla.language }],
+      recipes: [
+        { id: recipe.id, title: tortilla.title, language: tortilla.language, icon: "plate" },
+      ],
     });
     expect(opened.status).toBe(200);
     expect(JSON.parse(await textWithoutCopyOwner(opened, userId))).toEqual(recipe);
@@ -109,7 +114,7 @@ describe("a user's recipes", () => {
       await app.request("/recipes", json({ ...tortilla, title: "Gazpacho" }, { cookie }))
     ).json()) as Recipe;
     vi.setSystemTime(Date.now() + 60_000);
-    await app.request(`/recipes/${first.id}`, put({ ...tortilla, servings: "2" }, cookie));
+    await app.request(`/recipes/${first.id}`, put({ ...tortilla, servings: 2 }, cookie));
 
     const listed = (await (await app.request("/recipes", { headers: { cookie } })).json()) as {
       recipes: { id: string }[];
@@ -131,7 +136,7 @@ describe("a user's recipes", () => {
 
     const edited = await app.request(
       `/recipes/${added.id}`,
-      put({ ...tortilla, servings: "6", steps: ["Todo junto."] }, cookie),
+      put({ ...tortilla, servings: 6, steps: ["Todo junto."] }, cookie),
     );
     const saved = JSON.parse(await textWithoutCopyOwner(edited, userId)) as Recipe;
     const opened = (await (
@@ -139,7 +144,7 @@ describe("a user's recipes", () => {
     ).json()) as Recipe;
 
     expect(edited.status).toBe(200);
-    expect(saved).toMatchObject({ id: added.id, servings: "6", steps: ["Todo junto."] });
+    expect(saved).toMatchObject({ id: added.id, servings: 6, steps: ["Todo junto."] });
     expect(opened).toEqual(saved);
     expect(Date.parse(opened.updatedAt)).toBeGreaterThan(Date.parse(added.updatedAt));
   });
@@ -159,6 +164,38 @@ describe("a user's recipes", () => {
 
     for (const response of [posted, replaced]) {
       expect(response.status).toBe(400);
+      expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
+    }
+  });
+
+  it("keeps time in minutes and servings as numbers", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    const added = (await (
+      await app.request("/recipes", json({ ...tortilla, time: 50, servings: 4 }, { cookie }))
+    ).json()) as Recipe;
+
+    const opened = await app.request(`/recipes/${added.id}`, { headers: { cookie } });
+
+    expect(await opened.json()).toMatchObject({ time: 50, servings: 4 });
+  });
+
+  it.each([
+    ["text", "50"],
+    ["a negative number", -1],
+    ["a fraction", 1.5],
+    ["zero", 0],
+    ["a number Postgres's integer can't hold", 2147483648],
+  ])("answers 400 Problem Details to %s as time or servings", async (_, value) => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+
+    for (const field of ["time", "servings"]) {
+      const response = await app.request(
+        "/recipes",
+        json({ ...tortilla, [field]: value }, { cookie }),
+      );
+      expect(response.status, field).toBe(400);
       expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
     }
   });
@@ -244,6 +281,87 @@ describe("a user's recipes", () => {
     });
 
     expect(response.status).toBe(400);
+  });
+});
+
+describe("a recipe's icon", () => {
+  const lentejas = {
+    ...tortilla,
+    title: "Lentejas",
+    ingredients: [
+      { name: "lentejas pardinas", quantity: "300", unit: "g" },
+      { name: "chorizo", quantity: "1", unit: null },
+    ],
+  };
+  const gazpacho = {
+    ...tortilla,
+    title: "Gazpacho",
+    ingredients: [
+      { name: "aceite de oliva", quantity: null, unit: null },
+      { name: "tomates", quantity: "2", unit: null },
+    ],
+  };
+
+  it("is guessed from the ingredients when none is sent, and guessed again after an edit", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    const added = (await (
+      await app.request("/recipes", json(lentejas, { cookie }))
+    ).json()) as Recipe;
+
+    const edited = (await (
+      await app.request(`/recipes/${added.id}`, put({ ...gazpacho, icon: null }, cookie))
+    ).json()) as Recipe;
+
+    expect(added).toMatchObject({ icon: "bean", iconChosen: false });
+    expect(edited).toMatchObject({ icon: "tomato", iconChosen: false });
+  });
+
+  it("is kept as sent, and an edit of the ingredients that sends it again doesn't change it", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    const added = (await (
+      await app.request("/recipes", json({ ...lentejas, icon: "carrot" }, { cookie }))
+    ).json()) as Recipe;
+
+    await app.request(`/recipes/${added.id}`, put({ ...gazpacho, icon: "carrot" }, cookie));
+    const opened = (await (
+      await app.request(`/recipes/${added.id}`, { headers: { cookie } })
+    ).json()) as Recipe;
+
+    expect(added).toMatchObject({ icon: "carrot", iconChosen: true });
+    expect(opened).toMatchObject({ icon: "carrot", iconChosen: true, title: "Gazpacho" });
+  });
+
+  it("answers 400 Problem Details to an icon outside the list", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+
+    const response = await app.request(
+      "/recipes",
+      json({ ...tortilla, icon: "pizza" }, { cookie }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
+  });
+
+  it("is in the list for each recipe, chosen or guessed", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await app.request("/recipes", json(lentejas, { cookie }));
+    vi.setSystemTime(Date.now() + 60_000);
+    await app.request("/recipes", json({ ...gazpacho, icon: "lemon" }, { cookie }));
+
+    const listed = (await (await app.request("/recipes", { headers: { cookie } })).json()) as {
+      recipes: { title: string; icon: string }[];
+    };
+
+    expect(listed.recipes.map(({ title, icon }) => [title, icon])).toEqual([
+      ["Gazpacho", "lemon"],
+      ["Lentejas", "bean"],
+    ]);
   });
 });
 

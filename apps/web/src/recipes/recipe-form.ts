@@ -47,6 +47,9 @@ export function readRecipeForm(form: FormData): RecipeFormValues {
 }
 
 const orNull = (value: string) => value.trim() || null;
+// Trimmed first: Number(" ") is 0. Text that isn't a number is NaN, which
+// JSON sends as null; the form doesn't check these fields yet.
+const numberOrNull = (value: string) => (value.trim() ? Number(value.trim()) : null);
 const isEmpty = (row: IngredientRow) =>
   !row.quantity.trim() && !row.unit.trim() && !row.name.trim();
 
@@ -62,13 +65,14 @@ function inOrder<T extends { order: string }>(rows: T[]): T[] {
 
 // The body of POST /recipes and PUT /recipes/{id}: empty rows left out, rows
 // in their order, empty fields null. The language is the page's for a new
-// recipe and the recipe's own for an edited one.
+// recipe and the recipe's own for an edited one. The icon is always left to
+// the API's guess: the form can't choose one.
 export function toRecipeInput(values: RecipeFormValues, language: string) {
   return {
     title: values.title.trim(),
     language,
-    servings: orNull(values.servings),
-    time: orNull(values.time),
+    servings: numberOrNull(values.servings),
+    time: numberOrNull(values.time),
     source: orNull(values.source),
     ingredients: inOrder(values.ingredients.filter((row) => !isEmpty(row))).map((row) => ({
       quantity: orNull(row.quantity),
@@ -76,6 +80,7 @@ export function toRecipeInput(values: RecipeFormValues, language: string) {
       name: row.name.trim(),
     })),
     steps: inOrder(values.steps.filter((row) => row.text.trim())).map((row) => row.text.trim()),
+    icon: null,
   };
 }
 

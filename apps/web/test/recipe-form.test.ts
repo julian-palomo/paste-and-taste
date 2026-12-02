@@ -44,6 +44,15 @@ const filled = {
 };
 
 describe("readRecipeForm and toRecipeInput", () => {
+  it("sends time and servings as numbers: blank is null, and text that isn't a number NaN", () => {
+    const input = (servings: string, time: string) =>
+      toRecipeInput(readRecipeForm(form({ ...filled, servings, time })), "es");
+
+    expect(input(" ", "")).toMatchObject({ servings: null, time: null });
+    expect(input(" 4 ", "45")).toMatchObject({ servings: 4, time: 45 });
+    expect(input("unos 4", "40 min")).toMatchObject({ servings: Number.NaN, time: Number.NaN });
+  });
+
   it("leaves out empty rows, orders rows by their number, and turns empty fields into null", () => {
     const values = readRecipeForm(form({ ...filled, servings: "", time: " " }));
 
@@ -58,6 +67,7 @@ describe("readRecipeForm and toRecipeInput", () => {
         { quantity: "4", unit: null, name: "huevos" },
       ],
       steps: ["Pela y corta las patatas.", "Cuaja la tortilla."],
+      icon: null,
     });
   });
 

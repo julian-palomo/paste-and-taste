@@ -49,7 +49,15 @@ tests use one written for the test.
 **The tables** are a Drizzle schema in `src/database/schema.ts`. After any
 change, `pnpm -C apps/api db:generate` writes the migration to `drizzle/`,
 which is committed and never edited. Only the owner applies migrations to a
-real database.
+real database. A column whose type changes with data in it takes three
+migrations, since `db:generate` writes the type change with no `USING` and
+Postgres refuses it: one generated that adds the new column, one from
+`db:generate --custom` with the `UPDATE` that copies what the old values can
+be read as, written by hand once, and one generated that drops the old
+column. The custom one's snapshot is a copy of the one before, so a type
+change written there would be generated again. `drizzle/0004`–`0006` and
+`test/recipe-numbers-migration.test.ts`, which writes rows in the older shape
+through `startTestPostgres(upTo)`, are the model.
 
 **A module** is one feature in one folder, `src/<feature>/`. It exports
 `<feature>Routes(deps)`, which takes its dependencies as one typed argument and

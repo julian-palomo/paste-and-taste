@@ -3,12 +3,18 @@ import { InvalidRequestError } from "../errors/invalid-request-error.ts";
 import { ProblemDetails, problemResponses } from "../errors/problem-details.ts";
 import type { CurrentUser } from "./current-user.ts";
 import type { Recipe as RecipeData } from "./recipe.ts";
+import { ICONS } from "./recipe-icon.ts";
 import type { RecipesService } from "./recipes.service.ts";
 
 type RecipesDeps = { service: RecipesService; currentUser: CurrentUser };
 
 // The signed-in user's id, put on the context by the session middleware.
 type RecipesEnv = { Variables: { userId: string } };
+
+// A whole number of 1 or more, up to Postgres's integer: a bigger one is a 400
+// here, not a database error. Never z.int32(): the document would call it a
+// number, not an integer, since only z.int()'s format is written as integer.
+const WholeNumber = z.int().min(1).max(2147483647);
 
 // A BCP 47 tag: a language, then subtags such as a region or a script.
 const LANGUAGE_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/;
@@ -21,11 +27,15 @@ const Ingredient = z
   })
   .openapi("Ingredient");
 
+const iconNames = z.enum(ICONS);
+const Icon = iconNames.openapi("Icon");
+
 const recipeFields = {
   title: z.string().min(1),
   language: z.string().regex(LANGUAGE_TAG),
-  servings: z.string().nullable(),
-  time: z.string().nullable(),
+  servings: WholeNumber.nullable(),
+  // In minutes.
+  time: WholeNumber.nullable(),
   ingredients: z.array(Ingredient).min(1),
   steps: z.array(z.string().min(1)).min(1),
   // Only http and https: the screen shows it as a link, and a javascript:
@@ -33,17 +43,29 @@ const recipeFields = {
   source: z.httpUrl().nullable(),
 };
 
-const RecipeInput = z.object(recipeFields).openapi("RecipeInput");
+const RecipeInput = z
+  .object({
+    ...recipeFields,
+    // null: the API guesses it from the ingredients each time it is read.
+    // Inline, never Icon.nullable(): that is written as allOf with the Icon
+    // component, whose enum has no null, so the document would refuse null.
+    icon: iconNames.nullable(),
+  })
+  .openapi("RecipeInput");
 const Recipe = z
   .object({
     id: z.uuid(),
     ...recipeFields,
+    // The chosen icon, else the guess. A client that edits the recipe sends
+    // it back only when iconChosen is true, or the guess would become a choice.
+    icon: Icon,
+    iconChosen: z.boolean(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
   .openapi("Recipe");
 const RecipeSummary = z
-  .object({ id: z.uuid(), title: z.string(), language: z.string() })
+  .object({ id: z.uuid(), title: z.string(), language: z.string(), icon: Icon })
   .openapi("RecipeSummary");
 const RecipeList = z.object({ recipes: z.array(RecipeSummary) }).openapi("RecipeList");
 const RecipeId = z.object({
@@ -144,6 +166,8 @@ function toBody(recipe: RecipeData) {
     ingredients: recipe.ingredients,
     steps: recipe.steps,
     source: recipe.source,
+    icon: recipe.icon,
+    iconChosen: recipe.iconChosen,
     createdAt: recipe.createdAt.toISOString(),
     updatedAt: recipe.updatedAt.toISOString(),
   };

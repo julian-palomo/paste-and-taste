@@ -12,14 +12,16 @@ const recipe = {
   id: ID,
   title: "Tortilla de patatas",
   language: "es",
-  servings: "4",
-  time: "40 min",
+  servings: 4,
+  time: 40,
   ingredients: [
     { quantity: "500", unit: "g", name: "patatas" },
     { quantity: "4", unit: null, name: "huevos" },
   ],
   steps: ["Pela y corta las patatas.", "Cuaja la tortilla."],
   source: "https://example.com/tortilla",
+  icon: "plate" as const,
+  iconChosen: false,
   createdAt: "2026-11-25T10:00:00.000Z",
   updatedAt: "2026-11-25T11:00:00.000Z",
 };
@@ -45,8 +47,8 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
           state={{
             kind: "ok",
             recipes: [
-              { id: "b", title: "Gazpacho", language: "es" },
-              { id: "a", title: "Tortilla", language: "es" },
+              { id: "b", title: "Gazpacho", language: "es", icon: "tomato" },
+              { id: "a", title: "Tortilla", language: "es", icon: "plate" },
             ],
           }}
         />,
@@ -89,7 +91,7 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
     it("shows its title, servings and time, ingredients and numbered steps", () => {
       expect(html).toMatch(/<h1[^>]*lang="es"[^>]*>Tortilla de patatas<\/h1>/);
       expect(html).toContain("4");
-      expect(html).toContain("40 min");
+      expect(html).toMatch(/<dd[^>]*>40<\/dd>/);
       expect(html).toMatch(/500 g patatas/);
       expect(html).toMatch(/4 huevos/);
       expect(html).toMatch(

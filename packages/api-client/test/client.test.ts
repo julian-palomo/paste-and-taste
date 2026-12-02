@@ -304,6 +304,8 @@ const recipe = {
   ingredients: [{ name: "tomate", quantity: "1", unit: "kg" }],
   steps: ["Triturar y enfriar."],
   source: null,
+  icon: "tomato" as const,
+  iconChosen: false,
   createdAt: "2026-11-25T10:00:00.000Z",
   updatedAt: "2026-11-25T10:00:00.000Z",
 };
@@ -347,7 +349,14 @@ describe("path parameters", () => {
 });
 
 // What a client sends to add or replace that recipe.
-const { id: _id, createdAt: _created, updatedAt: _updated, ...recipeInput } = recipe;
+const {
+  id: _id,
+  createdAt: _created,
+  updatedAt: _updated,
+  iconChosen: _chosen,
+  ...answered
+} = recipe;
+const recipeInput = { ...answered, icon: null };
 const problem = { type: "about:blank", title: "Not Found", status: 404, detail: "No such recipe." };
 
 describe("post to a 201, and put", () => {

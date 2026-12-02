@@ -275,6 +275,17 @@ terminal, and nothing it prints is pasted anywhere.
    Run it again after every merge that adds a migration; it applies only the
    new ones. An agent never runs this. Preview gets the same migrations, with
    its own string pasted, as section 7 says.
+
+   **A migration that converts data can't be walked back by a revert.**
+   `0005_read-time-and-servings.sql` reads each recipe's time and servings,
+   text until then, into whole numbers, and `0006` drops the text: "45 min",
+   "1 h 20 min" and "2 horas" become minutes, and "4", "4 personas" and
+   "serves 4" a number of servings. `apps/api/test/recipe-numbers-migration.test.ts`
+   lists every case it reads; anything else becomes null. To see what a
+   database holds before migrating it, run `select time, servings from
+   recipe;` in Neon's SQL editor. Migrate development first: `db:migrate`
+   applies the pending migrations in one transaction, so one that fails
+   leaves the rows as they were, and preview is never reached.
 2. **The secret**, generated and **appended**, so the line from section 4
    stays:
 
@@ -510,7 +521,10 @@ your own terminal or the dashboard, and nothing it prints is pasted anywhere.
    tables, the recipes' and the invited list. `invite add` prints `Invited.`
    Preview's `SIGN_UP` is `invited` (`apps/api/wrangler.jsonc`), so only an
    invited address, or one with an account, gets a code. Later, migrate preview
-   before merging any pull request that adds a migration.
+   before merging any pull request that adds a migration. Until that merge is
+   deployed, preview's API still runs the code before it; when a migration
+   drops a column that code reads, as `0006` does, preview's recipes answer
+   errors until the deploy finishes.
 3. **The secrets**, on preview's API Worker:
 
    ```bash
