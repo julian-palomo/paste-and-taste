@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LangIndexRouteImport } from './routes/$lang/index'
 import { Route as LangHealthRouteImport } from './routes/$lang/health'
+import { Route as LangPrivacyRouteImport } from './routes/$lang/privacy'
 import { Route as LangShowcaseRouteImport } from './routes/$lang/showcase'
 import { Route as LangSignInRouteImport } from './routes/$lang/sign-in'
 import { Route as LangRecipesIndexRouteImport } from './routes/$lang/recipes/index'
@@ -33,6 +34,11 @@ const LangIndexRoute = LangIndexRouteImport.update({
 const LangHealthRoute = LangHealthRouteImport.update({
   id: '/$lang/health',
   path: '/$lang/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangPrivacyRoute = LangPrivacyRouteImport.update({
+  id: '/$lang/privacy',
+  path: '/$lang/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LangShowcaseRoute = LangShowcaseRouteImport.update({
@@ -74,6 +80,7 @@ const LangRecipesIdEditRoute = LangRecipesIdEditRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$lang/health': typeof LangHealthRoute
+  '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/showcase': typeof LangShowcaseRoute
   '/$lang/sign-in': typeof LangSignInRoute
   '/$lang/': typeof LangIndexRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$lang/health': typeof LangHealthRoute
+  '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/showcase': typeof LangShowcaseRoute
   '/$lang/sign-in': typeof LangSignInRoute
   '/$lang': typeof LangIndexRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$lang/health': typeof LangHealthRoute
+  '/$lang/privacy': typeof LangPrivacyRoute
   '/$lang/showcase': typeof LangShowcaseRoute
   '/$lang/sign-in': typeof LangSignInRoute
   '/$lang/': typeof LangIndexRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$lang/health'
+    | '/$lang/privacy'
     | '/$lang/showcase'
     | '/$lang/sign-in'
     | '/$lang/'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$lang/health'
+    | '/$lang/privacy'
     | '/$lang/showcase'
     | '/$lang/sign-in'
     | '/$lang'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$lang/health'
+    | '/$lang/privacy'
     | '/$lang/showcase'
     | '/$lang/sign-in'
     | '/$lang/'
@@ -150,6 +162,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LangHealthRoute: typeof LangHealthRoute
+  LangPrivacyRoute: typeof LangPrivacyRoute
   LangShowcaseRoute: typeof LangShowcaseRoute
   LangSignInRoute: typeof LangSignInRoute
   LangIndexRoute: typeof LangIndexRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/$lang/health'
       fullPath: '/$lang/health'
       preLoaderRoute: typeof LangHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/privacy': {
+      id: '/$lang/privacy'
+      path: '/$lang/privacy'
+      fullPath: '/$lang/privacy'
+      preLoaderRoute: typeof LangPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$lang/showcase': {
@@ -238,6 +258,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LangHealthRoute: LangHealthRoute,
+  LangPrivacyRoute: LangPrivacyRoute,
   LangShowcaseRoute: LangShowcaseRoute,
   LangSignInRoute: LangSignInRoute,
   LangIndexRoute: LangIndexRoute,

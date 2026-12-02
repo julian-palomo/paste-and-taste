@@ -62,6 +62,25 @@ describe.each(["en", "es"] as const)("pageHead for the sign-in page in %s", (lan
   });
 });
 
+describe.each(["en", "es"] as const)("pageHead for the privacy page in %s", (lang) => {
+  const head = pageHead(lang, "https://web.test", "privacy");
+
+  it("has the privacy page's title and description", () => {
+    expect(head.meta).toEqual([
+      { title: messagesFor(lang).privacyTitle },
+      { name: "description", content: messagesFor(lang).privacyDescription },
+    ]);
+  });
+
+  it("points to the privacy page in each language, and to the English one as the default", () => {
+    expect(head.links).toEqual([
+      { rel: "alternate", hrefLang: "en", href: "https://web.test/en/privacy" },
+      { rel: "alternate", hrefLang: "es", href: "https://web.test/es/privacy" },
+      { rel: "alternate", hrefLang: "x-default", href: "https://web.test/en/privacy" },
+    ]);
+  });
+});
+
 describe.each(["en", "es"] as const)("pageHead for the health page in %s", (lang) => {
   const head = pageHead(lang, "https://web.test", "health");
 
