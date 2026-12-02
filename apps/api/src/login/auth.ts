@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import type { Database } from "../database/database.ts";
 import { authAccount, passkey, session, user, verification } from "../database/schema.ts";
+import { deleteAccountLeftovers } from "./account-leftovers.repository.ts";
 import type { Outbox } from "./outbox.ts";
 import { rememberMeHook } from "./remember-me.ts";
 
@@ -34,7 +35,20 @@ export function createAuth(db: Database, settings: AuthSettings) {
     // Ticked "Mantener la sesión iniciada": 90 days from the last use, renewed
     // when used more than a day after the last renewal
     // (docs/adr/2026-11-25-a-remembered-session-lasts-90-days.md).
-    session: { expiresIn: 90 * DAY_SECONDS, updateAge: DAY_SECONDS },
+    // freshAge is Better Auth's default, written out so an upgrade can't change
+    // it: deleting an account and registering a passkey need a session that
+    // started within it. Renewal doesn't move a session's start.
+    session: { expiresIn: 90 * DAY_SECONDS, updateAge: DAY_SECONDS, freshAge: DAY_SECONDS },
+    user: {
+      deleteUser: {
+        enabled: true,
+        // Runs after the session and its freshness are checked and before any
+        // row is deleted, so a failure here leaves the account whole for the
+        // user to retry. Deleting these after Better Auth's own would leave
+        // them for good when it failed, with no account left to retry from.
+        beforeDelete: (user) => deleteAccountLeftovers(db, user),
+      },
+    },
     hooks: { after: rememberMeHook },
     // The app's own limiter replaces this one: auth.api calls skip it anyway.
     rateLimit: { enabled: false },
