@@ -122,6 +122,19 @@ function Notice({ id, text }: { id: string; text: string }) {
 // every width, with its heading and the lines under it centred.
 const column = "mx-auto flex w-full max-w-sm flex-col gap-8";
 
+// What the app keeps about whoever signs in: the last thing in each step's
+// column, small and centred. A plain <a>, so it works with no JavaScript.
+function PrivacyLink({ lang, messages }: { lang: Language; messages: Messages }) {
+  return (
+    <a
+      href={`/${lang}/privacy`}
+      className="self-center text-small text-text-muted underline underline-offset-4 transition-colors hover:text-text"
+    >
+      {messages.signInPrivacy}
+    </a>
+  );
+}
+
 function AddressStep({
   lang,
   messages,
@@ -161,6 +174,7 @@ function AddressStep({
         {passkeySignIn}
         {error === "passkey-failed" && <Alert text={errorText(messages, error)} />}
       </div>
+      <PrivacyLink lang={lang} messages={messages} />
     </section>
   );
 }
@@ -239,6 +253,7 @@ function CodeStep({
           </Button>
         </PostForm>
       </div>
+      <PrivacyLink lang={lang} messages={messages} />
     </section>
   );
 }
@@ -285,6 +300,7 @@ function SignedIn({
           {messages.signInSignOut}
         </Button>
       </PostForm>
+      <PrivacyLink lang={lang} messages={messages} />
     </section>
   );
 }

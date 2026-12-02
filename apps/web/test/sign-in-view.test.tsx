@@ -458,6 +458,27 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     });
   });
 
+  describe("the privacy link", () => {
+    it.each([
+      ["the address step", {}],
+      ["the code step", { pending: sent }],
+      ["the signed-in page", { session: signedIn }],
+      ["the passkey offer", { session: signedIn, step: "passkey" as const }],
+    ])("ends the column on %s, small and centred", (_, props) => {
+      const html = render(lang, props);
+      const links = html.match(/<a [^>]*>[^<]*<\/a>/g) ?? [];
+      const last = links.at(-1) ?? "";
+
+      expect(attribute(last, "href")).toBe(`/${lang}/privacy`);
+      expect(last).toContain(`>${m.signInPrivacy}</a>`);
+      expect(attribute(last, "class")?.split(" ")).toEqual(
+        expect.arrayContaining(["text-small", "self-center"]),
+      );
+      // Only closing tags after it: nothing else follows in the column.
+      expect(html.slice(html.lastIndexOf(last) + last.length)).toMatch(/^(<\/[a-z]+>)*$/);
+    });
+  });
+
   it("takes every value from the tokens", () => {
     const html = [
       render(lang),

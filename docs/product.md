@@ -157,6 +157,9 @@ How people meet and pass recipes is recorded in
 
 - The app follows the rules of the UK and of Spain on cookies and privacy,
   the stricter of each where they differ, and aims to need no cookie banner.
+- The app has a privacy page, in Spanish and English, before the first invited
+  friend signs up: what it keeps, why, for how long, who processes it and how
+  to have it deleted. Someone qualified reviews it before launch.
 
 ## Using the app
 
@@ -192,6 +195,8 @@ How people meet and pass recipes is recorded in
 - How a user who loses access to their email address gets back in.
 - What the native app does that the web app doesn't. The owner sees sharing a
   post from Instagram as the main one, and perhaps Facebook or TikTok later.
+- Whether the privacy page states a minimum age, and what the qualified review
+  before launch changes in it.
 - Which formats the export and the file import use, which other apps' files
   are read, and whether an export keeps what no standard format holds:
   variants, a user's own tags and the rating.
