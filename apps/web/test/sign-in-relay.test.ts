@@ -19,7 +19,8 @@ const apiError = (status: number) =>
   new ApiError(status, { type: "about:blank", title: "Error", status, detail: "Detail." });
 
 describe("relayHeaders", () => {
-  it("takes the browser's cookie, IP and user agent, and nothing else", () => {
+  // The API keeps no browser, so its name isn't passed on.
+  it("takes the browser's cookie and IP, and nothing else", () => {
     const browser = new Headers({
       cookie: "session=abc",
       "cf-connecting-ip": "203.0.113.7",
@@ -31,7 +32,6 @@ describe("relayHeaders", () => {
     expect(relayHeaders((name) => browser.get(name) ?? undefined)).toEqual({
       cookie: "session=abc",
       "cf-connecting-ip": "203.0.113.7",
-      "user-agent": "Test browser",
     });
   });
 

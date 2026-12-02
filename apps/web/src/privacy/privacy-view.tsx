@@ -81,14 +81,7 @@ export function PrivacyView({ messages: m }: { messages: Messages }) {
         <p>{m.privacyNoOneElse}</p>
       </Section>
       <Section heading={m.privacyBasesHeading}>
-        <List
-          items={[
-            m.privacyBasesService,
-            m.privacyBasesSafety,
-            m.privacyBasesSession,
-            m.privacyBasesConsent,
-          ]}
-        />
+        <List items={[m.privacyBasesService, m.privacyBasesSafety, m.privacyBasesConsent]} />
       </Section>
       <Section heading={m.privacyRightsHeading}>
         <p>{m.privacyRights}</p>

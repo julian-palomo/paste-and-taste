@@ -56,8 +56,8 @@ a view that is plain React with no router, so tests render it with
 
 **The sign-in relays the login between the browser and the API.** The
 browser never calls the API, so a server function that calls a `/login`
-route sends the API the browser's `cookie`, `user-agent` and
-`cf-connecting-ip`, built by `relayHeaders` (`src/sign-in/relay.ts`), and
+route sends the API the browser's `cookie` and `cf-connecting-ip`, never
+its `user-agent`, built by `relayHeaders` (`src/session/relay.ts`), and
 hands each `Set-Cookie` the API answers with back to the browser unchanged.
 The IP is read as the `cf-connecting-ip` header, never with Start's
 `getRequestIP`, which finds nothing on Workers. Nothing reads, rewrites or
@@ -108,7 +108,7 @@ only where the API mounts `/recipes`, development and preview
 (`recipesShown`); every page and server function there checks it, and a GET
 function answers 404 elsewhere with `setResponseStatus`. What the sign-in and
 the recipes share sits in `src/session/`: `relayHeaders`, which passes the
-browser's `cookie`, `user-agent` and `cf-connecting-ip` on and never the web
+browser's `cookie` and `cf-connecting-ip` on and never the web
 app's own cookies (`sign_in_pending`, `recipe_draft_*`), `relayed` and
 `formResponse`. A read returns a state (`ok`, `signed-out`, `not-found`,
 `unreachable`, `api-error`, `not-shown`); the loader turns `signed-out` into

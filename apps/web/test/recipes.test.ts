@@ -15,7 +15,6 @@ import { recipesShown } from "../src/recipes/recipes-shown.ts";
 const browser = {
   cookie: "better-auth.session_token=abc",
   "cf-connecting-ip": "203.0.113.7",
-  "user-agent": "Test browser",
 };
 // Two cookies with their attributes, as the API's Set-Cookie writes them: a
 // session renewed on a read.
@@ -125,7 +124,7 @@ const calls = [
 ] as const;
 
 describe.each(calls)("%s", (_, answer, call) => {
-  it("sends the browser's cookie, IP and user agent to the API", async () => {
+  it("sends the browser's cookie and IP to the API", async () => {
     const { deps, requests } = api(answer);
 
     await call(deps);
@@ -133,7 +132,6 @@ describe.each(calls)("%s", (_, answer, call) => {
     expect(requests).toHaveLength(1);
     expect(requests[0]?.headers.get("cookie")).toBe(browser.cookie);
     expect(requests[0]?.headers.get("cf-connecting-ip")).toBe(browser["cf-connecting-ip"]);
-    expect(requests[0]?.headers.get("user-agent")).toBe(browser["user-agent"]);
   });
 
   it("hands a renewed session's cookies back to the browser, unchanged and in order", async () => {
