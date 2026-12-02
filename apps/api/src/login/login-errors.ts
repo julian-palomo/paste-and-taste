@@ -59,6 +59,17 @@ export class PasskeyNotRegisteredError extends AppError {
   }
 }
 
+// Deleting an account needs a session that started within the last day.
+export class SignInAgainError extends AppError {
+  readonly type = "about:blank";
+  readonly title = "Forbidden";
+  readonly status = 403;
+
+  constructor() {
+    super("Sign in again to delete the account.");
+  }
+}
+
 // Resend didn't take the code: an error answer, no answer, or none in time.
 // What went wrong is in the log; the client only learns to try again.
 export class CodeNotSentError extends AppError {

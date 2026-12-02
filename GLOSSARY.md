@@ -90,6 +90,10 @@ lasts while the app is open, or 90 days from its last use with **Mantener la
 sesión iniciada** ticked, the box at sign-in.\
 _Avoid_: login (for the session itself).
 
+**Recent sign-in**: A session that started within the last day. Deleting an
+account needs one; with an older session, the user signs in again first.\
+_Avoid_: fresh session (Better Auth's name for it, which stays in its code).
+
 **Friend** (amigo, amiga): A user joined to another by a mutual friendship.\
 _Avoid_: follower, contact, connection.
 

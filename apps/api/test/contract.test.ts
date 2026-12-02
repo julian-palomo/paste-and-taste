@@ -110,6 +110,10 @@ const successfulRequests: Record<string, SuccessfulRequest | (() => Promise<Succ
     path: "/login/sign-out",
     init: { headers: { cookie: await signedInCookie() } },
   }),
+  "delete /login/account": async () => ({
+    path: "/login/account",
+    init: { headers: { cookie: await signedInCookie() } },
+  }),
   "post /login/passkey/registration-options": async () => ({
     path: "/login/passkey/registration-options",
     init: { headers: { cookie: await signedInCookie() } },

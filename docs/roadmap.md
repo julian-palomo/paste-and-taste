@@ -89,7 +89,10 @@ needs, and a phase gets its issues when it is next.
    Since #85 the web app has the recipe pages, in development: the list, a
    recipe, and one form to add one by hand or edit it, which works with no
    JavaScript. Since #96 a recipe can be deleted from its page, after a
-   confirmation.
+   confirmation. #128 deletes an account and everything in it, in the API,
+   after a sign-in in the last day
+   ([the record](adr/2026-12-02-deleting-an-account-needs-a-recent-sign-in.md));
+   #129 is the web's button and confirmation.
 5. **The real import.** Workflows in the background, the limit per user, and
    a daily ceiling on imports for the whole app.
    Web pages first, the cheapest source to read, then Instagram, then YouTube.
