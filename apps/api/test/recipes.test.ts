@@ -19,6 +19,7 @@ const tortilla = {
   ],
   steps: ["Freír las patatas.", "Batir los huevos y cuajar."],
   source: "https://example.com/tortilla",
+  icon: null,
 };
 
 let postgres: TestPostgres;
@@ -84,13 +85,17 @@ describe("a user's recipes", () => {
     expect(added.status).toBe(201);
     expect(recipe).toEqual({
       ...tortilla,
+      icon: "plate",
+      iconChosen: false,
       id: expect.any(String),
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     });
     expect(listed.status).toBe(200);
     expect(JSON.parse(await textWithoutCopyOwner(listed, userId))).toEqual({
-      recipes: [{ id: recipe.id, title: tortilla.title, language: tortilla.language }],
+      recipes: [
+        { id: recipe.id, title: tortilla.title, language: tortilla.language, icon: "plate" },
+      ],
     });
     expect(opened.status).toBe(200);
     expect(JSON.parse(await textWithoutCopyOwner(opened, userId))).toEqual(recipe);
@@ -244,6 +249,87 @@ describe("a user's recipes", () => {
     });
 
     expect(response.status).toBe(400);
+  });
+});
+
+describe("a recipe's icon", () => {
+  const lentejas = {
+    ...tortilla,
+    title: "Lentejas",
+    ingredients: [
+      { name: "lentejas pardinas", quantity: "300", unit: "g" },
+      { name: "chorizo", quantity: "1", unit: null },
+    ],
+  };
+  const gazpacho = {
+    ...tortilla,
+    title: "Gazpacho",
+    ingredients: [
+      { name: "aceite de oliva", quantity: null, unit: null },
+      { name: "tomates", quantity: "2", unit: null },
+    ],
+  };
+
+  it("is guessed from the ingredients when none is sent, and guessed again after an edit", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    const added = (await (
+      await app.request("/recipes", json(lentejas, { cookie }))
+    ).json()) as Recipe;
+
+    const edited = (await (
+      await app.request(`/recipes/${added.id}`, put({ ...gazpacho, icon: null }, cookie))
+    ).json()) as Recipe;
+
+    expect(added).toMatchObject({ icon: "bean", iconChosen: false });
+    expect(edited).toMatchObject({ icon: "tomato", iconChosen: false });
+  });
+
+  it("is kept as sent, and an edit of the ingredients that sends it again doesn't change it", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    const added = (await (
+      await app.request("/recipes", json({ ...lentejas, icon: "carrot" }, { cookie }))
+    ).json()) as Recipe;
+
+    await app.request(`/recipes/${added.id}`, put({ ...gazpacho, icon: "carrot" }, cookie));
+    const opened = (await (
+      await app.request(`/recipes/${added.id}`, { headers: { cookie } })
+    ).json()) as Recipe;
+
+    expect(added).toMatchObject({ icon: "carrot", iconChosen: true });
+    expect(opened).toMatchObject({ icon: "carrot", iconChosen: true, title: "Gazpacho" });
+  });
+
+  it("answers 400 Problem Details to an icon outside the list", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+
+    const response = await app.request(
+      "/recipes",
+      json({ ...tortilla, icon: "pizza" }, { cookie }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
+  });
+
+  it("is in the list for each recipe, chosen or guessed", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await app.request("/recipes", json(lentejas, { cookie }));
+    vi.setSystemTime(Date.now() + 60_000);
+    await app.request("/recipes", json({ ...gazpacho, icon: "lemon" }, { cookie }));
+
+    const listed = (await (await app.request("/recipes", { headers: { cookie } })).json()) as {
+      recipes: { title: string; icon: string }[];
+    };
+
+    expect(listed.recipes.map(({ title, icon }) => [title, icon])).toEqual([
+      ["Gazpacho", "lemon"],
+      ["Lentejas", "bean"],
+    ]);
   });
 });
 

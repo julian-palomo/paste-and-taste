@@ -77,6 +77,7 @@ const RECIPE = {
   ingredients: [{ name: "tomate", quantity: "1", unit: "kg" }],
   steps: ["Triturar y enfriar."],
   source: null,
+  icon: null,
 };
 
 // Signs in and adds a recipe: the cookie and the recipe's id.

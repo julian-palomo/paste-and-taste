@@ -58,6 +58,7 @@ describe("readRecipeForm and toRecipeInput", () => {
         { quantity: "4", unit: null, name: "huevos" },
       ],
       steps: ["Pela y corta las patatas.", "Cuaja la tortilla."],
+      icon: null,
     });
   });
 

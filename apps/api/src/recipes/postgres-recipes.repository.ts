@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { WithDatabase } from "../database/database.ts";
 import { recipe } from "../database/schema.ts";
-import type { Recipe } from "./recipe.ts";
+import type { StoredRecipe } from "./recipe.ts";
 import type { RecipesRepository } from "./recipes.repository.ts";
 
 // The recipes in Postgres, through Drizzle. Each operation opens its own
@@ -17,6 +17,7 @@ export function createPostgresRecipesRepository(withDatabase: WithDatabase): Rec
     ingredients: recipe.ingredients,
     steps: recipe.steps,
     source: recipe.source,
+    icon: recipe.icon,
     createdAt: recipe.createdAt,
     updatedAt: recipe.updatedAt,
   };
@@ -25,14 +26,20 @@ export function createPostgresRecipesRepository(withDatabase: WithDatabase): Rec
     list: (copyOwnerId) =>
       withDatabase((db) =>
         db
-          .select({ id: recipe.id, title: recipe.title, language: recipe.language })
+          .select({
+            id: recipe.id,
+            title: recipe.title,
+            language: recipe.language,
+            icon: recipe.icon,
+            ingredients: recipe.ingredients,
+          })
           .from(recipe)
           .where(eq(recipe.copyOwnerId, copyOwnerId))
           .orderBy(desc(recipe.updatedAt), recipe.id),
       ),
 
     find: (copyOwnerId, id) =>
-      withDatabase(async (db): Promise<Recipe | null> => {
+      withDatabase(async (db): Promise<StoredRecipe | null> => {
         const [row] = await db
           .select(columns)
           .from(recipe)
@@ -51,7 +58,7 @@ export function createPostgresRecipesRepository(withDatabase: WithDatabase): Rec
       }),
 
     replace: (copyOwnerId, id, input, now) =>
-      withDatabase(async (db): Promise<Recipe | null> => {
+      withDatabase(async (db): Promise<StoredRecipe | null> => {
         const [row] = await db
           .update(recipe)
           .set({ ...input, updatedAt: now })

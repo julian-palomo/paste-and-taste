@@ -45,6 +45,8 @@ const recipe = {
   ingredients: [{ quantity: "500", unit: "g", name: "patatas" }],
   steps: ["Pela y corta las patatas."],
   source: null,
+  icon: "plate" as const,
+  iconChosen: false,
   createdAt: "2026-11-25T10:00:00.000Z",
   updatedAt: "2026-11-25T11:00:00.000Z",
 };
@@ -93,6 +95,7 @@ const body = {
   source: null,
   ingredients: [{ quantity: "500", unit: "g", name: "patatas" }],
   steps: ["Pela y corta las patatas."],
+  icon: null,
 };
 
 // Each function that calls the API, with what the API answers it on success.
@@ -156,8 +159,8 @@ describe.each(calls)("%s", (_, answer, call) => {
 describe("listRecipes", () => {
   it("is the user's recipes, in the API's order", async () => {
     const recipes = [
-      { id: "b", title: "Gazpacho", language: "es" },
-      { id: "a", title: "Tortilla", language: "es" },
+      { id: "b", title: "Gazpacho", language: "es", icon: "tomato" },
+      { id: "a", title: "Tortilla", language: "es", icon: "plate" },
     ];
     const { deps } = api(() => json({ recipes }));
 

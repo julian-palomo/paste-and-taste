@@ -1147,7 +1147,10 @@ export interface components {
             id: string;
             title: string;
             language: string;
+            icon: components["schemas"]["Icon"];
         };
+        /** @enum {string} */
+        Icon: "aubergine" | "avocado" | "bean" | "bread" | "broccoli" | "carrot" | "cheese" | "garlic" | "lemon" | "mushroom" | "olives-pitted" | "olives-sprig" | "pea-pod" | "red-onion" | "strawberry" | "tomato" | "plate";
         Recipe: {
             /** Format: uuid */
             id: string;
@@ -1159,6 +1162,8 @@ export interface components {
             steps: string[];
             /** Format: uri */
             source: string | null;
+            icon: components["schemas"]["Icon"];
+            iconChosen: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1178,6 +1183,8 @@ export interface components {
             steps: string[];
             /** Format: uri */
             source: string | null;
+            /** @enum {string|null} */
+            icon: "aubergine" | "avocado" | "bean" | "bread" | "broccoli" | "carrot" | "cheese" | "garlic" | "lemon" | "mushroom" | "olives-pitted" | "olives-sprig" | "pea-pod" | "red-onion" | "strawberry" | "tomato" | "plate" | null;
         };
     };
     responses: never;

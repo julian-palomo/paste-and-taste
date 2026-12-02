@@ -20,6 +20,8 @@ const recipe = {
   ],
   steps: ["Pela y corta las patatas.", "Cuaja la tortilla."],
   source: "https://example.com/tortilla",
+  icon: "plate" as const,
+  iconChosen: false,
   createdAt: "2026-11-25T10:00:00.000Z",
   updatedAt: "2026-11-25T11:00:00.000Z",
 };
@@ -45,8 +47,8 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
           state={{
             kind: "ok",
             recipes: [
-              { id: "b", title: "Gazpacho", language: "es" },
-              { id: "a", title: "Tortilla", language: "es" },
+              { id: "b", title: "Gazpacho", language: "es", icon: "tomato" },
+              { id: "a", title: "Tortilla", language: "es", icon: "plate" },
             ],
           }}
         />,

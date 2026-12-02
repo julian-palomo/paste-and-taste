@@ -3,6 +3,7 @@ import { InvalidRequestError } from "../errors/invalid-request-error.ts";
 import { ProblemDetails, problemResponses } from "../errors/problem-details.ts";
 import type { CurrentUser } from "./current-user.ts";
 import type { Recipe as RecipeData } from "./recipe.ts";
+import { ICONS } from "./recipe-icon.ts";
 import type { RecipesService } from "./recipes.service.ts";
 
 type RecipesDeps = { service: RecipesService; currentUser: CurrentUser };
@@ -21,6 +22,9 @@ const Ingredient = z
   })
   .openapi("Ingredient");
 
+const iconNames = z.enum(ICONS);
+const Icon = iconNames.openapi("Icon");
+
 const recipeFields = {
   title: z.string().min(1),
   language: z.string().regex(LANGUAGE_TAG),
@@ -33,17 +37,29 @@ const recipeFields = {
   source: z.httpUrl().nullable(),
 };
 
-const RecipeInput = z.object(recipeFields).openapi("RecipeInput");
+const RecipeInput = z
+  .object({
+    ...recipeFields,
+    // null: the API guesses it from the ingredients each time it is read.
+    // Inline, never Icon.nullable(): that is written as allOf with the Icon
+    // component, whose enum has no null, so the document would refuse null.
+    icon: iconNames.nullable(),
+  })
+  .openapi("RecipeInput");
 const Recipe = z
   .object({
     id: z.uuid(),
     ...recipeFields,
+    // The chosen icon, else the guess. A client that edits the recipe sends
+    // it back only when iconChosen is true, or the guess would become a choice.
+    icon: Icon,
+    iconChosen: z.boolean(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
   .openapi("Recipe");
 const RecipeSummary = z
-  .object({ id: z.uuid(), title: z.string(), language: z.string() })
+  .object({ id: z.uuid(), title: z.string(), language: z.string(), icon: Icon })
   .openapi("RecipeSummary");
 const RecipeList = z.object({ recipes: z.array(RecipeSummary) }).openapi("RecipeList");
 const RecipeId = z.object({
@@ -144,6 +160,8 @@ function toBody(recipe: RecipeData) {
     ingredients: recipe.ingredients,
     steps: recipe.steps,
     source: recipe.source,
+    icon: recipe.icon,
+    iconChosen: recipe.iconChosen,
     createdAt: recipe.createdAt.toISOString(),
     updatedAt: recipe.updatedAt.toISOString(),
   };

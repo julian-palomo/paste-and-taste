@@ -142,6 +142,10 @@ export const recipe = pgTable(
       .notNull(),
     steps: jsonb("steps").$type<string[]>().notNull(),
     source: text("source"),
+    // The icon the user chose, a name from the API's list, or null when it is
+    // guessed from the ingredients on every read. Text, not an enum, so a new
+    // drawing needs no migration.
+    icon: text("icon"),
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at").notNull(),
   },

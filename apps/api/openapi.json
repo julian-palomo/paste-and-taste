@@ -235,12 +235,38 @@
           },
           "language": {
             "type": "string"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
           }
         },
         "required": [
           "id",
           "title",
-          "language"
+          "language",
+          "icon"
+        ]
+      },
+      "Icon": {
+        "type": "string",
+        "enum": [
+          "aubergine",
+          "avocado",
+          "bean",
+          "bread",
+          "broccoli",
+          "carrot",
+          "cheese",
+          "garlic",
+          "lemon",
+          "mushroom",
+          "olives-pitted",
+          "olives-sprig",
+          "pea-pod",
+          "red-onion",
+          "strawberry",
+          "tomato",
+          "plate"
         ]
       },
       "Recipe": {
@@ -292,6 +318,12 @@
             ],
             "format": "uri"
           },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          },
+          "iconChosen": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -310,6 +342,8 @@
           "ingredients",
           "steps",
           "source",
+          "icon",
+          "iconChosen",
           "createdAt",
           "updatedAt"
         ]
@@ -384,6 +418,32 @@
               "null"
             ],
             "format": "uri"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "aubergine",
+              "avocado",
+              "bean",
+              "bread",
+              "broccoli",
+              "carrot",
+              "cheese",
+              "garlic",
+              "lemon",
+              "mushroom",
+              "olives-pitted",
+              "olives-sprig",
+              "pea-pod",
+              "red-onion",
+              "strawberry",
+              "tomato",
+              "plate",
+              null
+            ]
           }
         },
         "required": [
@@ -393,7 +453,8 @@
           "time",
           "ingredients",
           "steps",
-          "source"
+          "source",
+          "icon"
         ]
       }
     },

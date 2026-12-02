@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Recipe, RecipeInput } from "../src/recipes/recipe.ts";
+import type { RecipeInput, StoredRecipe } from "../src/recipes/recipe.ts";
+import type { Icon } from "../src/recipes/recipe-icon.ts";
 import { RecipeNotFoundError } from "../src/recipes/recipe-not-found-error.ts";
 import type { RecipesRepository } from "../src/recipes/recipes.repository.ts";
 import { createRecipesService } from "../src/recipes/recipes.service.ts";
@@ -7,13 +8,19 @@ import { createRecipesService } from "../src/recipes/recipes.service.ts";
 // A repository written for the test: the recipes in a map, with each copy
 // owner beside them. No database and no HTTP.
 function memoryRepository(): RecipesRepository {
-  const rows = new Map<string, { copyOwnerId: string; recipe: Recipe }>();
+  const rows = new Map<string, { copyOwnerId: string; recipe: StoredRecipe }>();
   let next = 0;
   return {
     async list(copyOwnerId) {
       return [...rows.values()]
         .filter((row) => row.copyOwnerId === copyOwnerId)
-        .map(({ recipe }) => ({ id: recipe.id, title: recipe.title, language: recipe.language }));
+        .map(({ recipe }) => ({
+          id: recipe.id,
+          title: recipe.title,
+          language: recipe.language,
+          icon: recipe.icon,
+          ingredients: recipe.ingredients,
+        }));
     },
     async find(copyOwnerId, id) {
       const row = rows.get(id);
@@ -62,6 +69,7 @@ const tortilla: RecipeInput = {
   ],
   steps: ["Freír las patatas.", "Batir los huevos y cuajar."],
   source: "https://example.com/tortilla",
+  icon: null,
 };
 
 describe("the recipes service", () => {
@@ -73,12 +81,14 @@ describe("the recipes service", () => {
 
     expect(added).toEqual({
       ...tortilla,
+      icon: "plate",
+      iconChosen: false,
       id: expect.any(String),
       createdAt: new Date("2026-11-25T10:00:00Z"),
       updatedAt: new Date("2026-11-25T10:00:00Z"),
     });
     expect(await service.list("ana")).toEqual([
-      { id: added.id, title: "Tortilla de patatas", language: "es" },
+      { id: added.id, title: "Tortilla de patatas", language: "es", icon: "plate" },
     ]);
     expect(await service.get("ana", added.id)).toEqual(added);
   });
@@ -95,6 +105,27 @@ describe("the recipes service", () => {
     expect(edited.createdAt).toEqual(new Date("2026-11-25T10:00:00Z"));
     expect(edited.updatedAt).toEqual(new Date("2026-11-26T09:00:00Z"));
     expect(await service.get("ana", added.id)).toEqual(edited);
+  });
+
+  it("answers the guess for a stored icon that is no longer in the list", async () => {
+    const repository = memoryRepository();
+    const service = createRecipesService(repository);
+    // A row written while the list still had that drawing.
+    const stored = await repository.add(
+      "ana",
+      {
+        ...tortilla,
+        ingredients: [{ name: "tomates", quantity: null, unit: null }],
+        icon: "pizza" as Icon,
+      },
+      new Date(),
+    );
+
+    expect(await service.get("ana", stored.id)).toMatchObject({
+      icon: "tomato",
+      iconChosen: false,
+    });
+    expect(await service.list("ana")).toEqual([expect.objectContaining({ icon: "tomato" })]);
   });
 
   it("finds no recipe for an id that doesn't exist", async () => {
