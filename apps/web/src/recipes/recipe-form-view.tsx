@@ -42,8 +42,8 @@ function startingValues(recipe: Recipe | undefined): RecipeFormValues {
   }
   return {
     title: recipe.title,
-    servings: recipe.servings ?? "",
-    time: recipe.time ?? "",
+    servings: String(recipe.servings ?? ""),
+    time: String(recipe.time ?? ""),
     source: recipe.source ?? "",
     ingredients: [
       ...recipe.ingredients.map((ingredient, i) => ({

@@ -11,6 +11,11 @@ type RecipesDeps = { service: RecipesService; currentUser: CurrentUser };
 // The signed-in user's id, put on the context by the session middleware.
 type RecipesEnv = { Variables: { userId: string } };
 
+// A whole number of 1 or more, up to Postgres's integer: a bigger one is a 400
+// here, not a database error. Never z.int32(): the document would call it a
+// number, not an integer, since only z.int()'s format is written as integer.
+const WholeNumber = z.int().min(1).max(2147483647);
+
 // A BCP 47 tag: a language, then subtags such as a region or a script.
 const LANGUAGE_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/;
 
@@ -28,8 +33,9 @@ const Icon = iconNames.openapi("Icon");
 const recipeFields = {
   title: z.string().min(1),
   language: z.string().regex(LANGUAGE_TAG),
-  servings: z.string().nullable(),
-  time: z.string().nullable(),
+  servings: WholeNumber.nullable(),
+  // In minutes.
+  time: WholeNumber.nullable(),
   ingredients: z.array(Ingredient).min(1),
   steps: z.array(z.string().min(1)).min(1),
   // Only http and https: the screen shows it as a link, and a javascript:

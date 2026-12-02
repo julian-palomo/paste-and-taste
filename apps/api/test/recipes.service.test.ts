@@ -61,8 +61,8 @@ function clockAt(start: string) {
 const tortilla: RecipeInput = {
   title: "Tortilla de patatas",
   language: "es",
-  servings: "4",
-  time: "45 min",
+  servings: 4,
+  time: 45,
   ingredients: [
     { name: "huevos", quantity: "6", unit: null },
     { name: "patatas", quantity: "500", unit: "g" },
@@ -99,9 +99,9 @@ describe("the recipes service", () => {
     const added = await service.add("ana", tortilla);
     moveTo("2026-11-26T09:00:00Z");
 
-    const edited = await service.edit("ana", added.id, { ...tortilla, servings: "6" });
+    const edited = await service.edit("ana", added.id, { ...tortilla, servings: 6 });
 
-    expect(edited.servings).toBe("6");
+    expect(edited.servings).toBe(6);
     expect(edited.createdAt).toEqual(new Date("2026-11-25T10:00:00Z"));
     expect(edited.updatedAt).toEqual(new Date("2026-11-26T09:00:00Z"));
     expect(await service.get("ana", added.id)).toEqual(edited);

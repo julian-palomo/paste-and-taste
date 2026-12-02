@@ -29,6 +29,34 @@ const input = {
   icon: null,
 };
 
+describe("a recipe's time and servings in the document", () => {
+  it("take a whole number from 1 to Postgres's integer ceiling, or null", () => {
+    for (const field of ["time", "servings"]) {
+      for (const value of [null, 1, 50, 2147483647]) {
+        expect(accepts("RecipeInput", { ...input, [field]: value }), `${field} ${value}`).toBe(
+          true,
+        );
+      }
+      for (const value of ["50", 0, -1, 1.5, 2147483648]) {
+        expect(accepts("RecipeInput", { ...input, [field]: value }), `${field} ${value}`).toBe(
+          false,
+        );
+      }
+    }
+  });
+
+  it("are integers, so a client's types and validators say whole number", () => {
+    for (const name of ["RecipeInput", "Recipe"]) {
+      expect(document.components.schemas[name]).toMatchObject({
+        properties: {
+          time: { type: ["integer", "null"] },
+          servings: { type: ["integer", "null"] },
+        },
+      });
+    }
+  });
+});
+
 describe("the recipe's icon in the document", () => {
   it("takes null or a name from the list in the body, and nothing else", () => {
     expect(accepts("RecipeInput", input)).toBe(true);

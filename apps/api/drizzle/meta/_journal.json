@@ -29,6 +29,27 @@
       "when": 1796212580089,
       "tag": "0003_curly_imperial_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796212871172,
+      "tag": "0004_add-time-and-servings-numbers",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796212890603,
+      "tag": "0005_read-time-and-servings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796212908754,
+      "tag": "0006_drop-time-and-servings-text",
+      "breakpoints": true
     }
   ]
 }

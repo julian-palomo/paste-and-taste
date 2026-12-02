@@ -40,7 +40,7 @@ const recipe = {
   id: ID,
   title: "Tortilla de patatas",
   language: "es",
-  servings: "4",
+  servings: 4,
   time: null,
   ingredients: [{ quantity: "500", unit: "g", name: "patatas" }],
   steps: ["Pela y corta las patatas."],
@@ -90,7 +90,7 @@ const values = form({
 const body = {
   title: "Tortilla de patatas",
   language: "es",
-  servings: "4",
+  servings: 4,
   time: null,
   source: null,
   ingredients: [{ quantity: "500", unit: "g", name: "patatas" }],

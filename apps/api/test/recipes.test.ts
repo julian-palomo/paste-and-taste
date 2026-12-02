@@ -11,8 +11,8 @@ const NINETY_DAYS = 90 * 24 * 60 * 60;
 const tortilla = {
   title: "Tortilla de patatas",
   language: "es",
-  servings: "4",
-  time: "45 min",
+  servings: 4,
+  time: 45,
   ingredients: [
     { name: "huevos", quantity: "6", unit: null },
     { name: "patatas", quantity: "500", unit: "g" },
@@ -114,7 +114,7 @@ describe("a user's recipes", () => {
       await app.request("/recipes", json({ ...tortilla, title: "Gazpacho" }, { cookie }))
     ).json()) as Recipe;
     vi.setSystemTime(Date.now() + 60_000);
-    await app.request(`/recipes/${first.id}`, put({ ...tortilla, servings: "2" }, cookie));
+    await app.request(`/recipes/${first.id}`, put({ ...tortilla, servings: 2 }, cookie));
 
     const listed = (await (await app.request("/recipes", { headers: { cookie } })).json()) as {
       recipes: { id: string }[];
@@ -136,7 +136,7 @@ describe("a user's recipes", () => {
 
     const edited = await app.request(
       `/recipes/${added.id}`,
-      put({ ...tortilla, servings: "6", steps: ["Todo junto."] }, cookie),
+      put({ ...tortilla, servings: 6, steps: ["Todo junto."] }, cookie),
     );
     const saved = JSON.parse(await textWithoutCopyOwner(edited, userId)) as Recipe;
     const opened = (await (
@@ -144,7 +144,7 @@ describe("a user's recipes", () => {
     ).json()) as Recipe;
 
     expect(edited.status).toBe(200);
-    expect(saved).toMatchObject({ id: added.id, servings: "6", steps: ["Todo junto."] });
+    expect(saved).toMatchObject({ id: added.id, servings: 6, steps: ["Todo junto."] });
     expect(opened).toEqual(saved);
     expect(Date.parse(opened.updatedAt)).toBeGreaterThan(Date.parse(added.updatedAt));
   });
@@ -164,6 +164,38 @@ describe("a user's recipes", () => {
 
     for (const response of [posted, replaced]) {
       expect(response.status).toBe(400);
+      expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
+    }
+  });
+
+  it("keeps time in minutes and servings as numbers", async () => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+    const added = (await (
+      await app.request("/recipes", json({ ...tortilla, time: 50, servings: 4 }, { cookie }))
+    ).json()) as Recipe;
+
+    const opened = await app.request(`/recipes/${added.id}`, { headers: { cookie } });
+
+    expect(await opened.json()).toMatchObject({ time: 50, servings: 4 });
+  });
+
+  it.each([
+    ["text", "50"],
+    ["a negative number", -1],
+    ["a fraction", 1.5],
+    ["zero", 0],
+    ["a number Postgres's integer can't hold", 2147483648],
+  ])("answers 400 Problem Details to %s as time or servings", async (_, value) => {
+    const { app, recorder } = setup();
+    const { cookie } = await signedIn(app, recorder);
+
+    for (const field of ["time", "servings"]) {
+      const response = await app.request(
+        "/recipes",
+        json({ ...tortilla, [field]: value }, { cookie }),
+      );
+      expect(response.status, field).toBe(400);
       expect(response.headers.get("content-type")).toMatch(/^application\/problem\+json/);
     }
   });

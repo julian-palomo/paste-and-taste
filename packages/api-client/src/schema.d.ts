@@ -1156,8 +1156,8 @@ export interface components {
             id: string;
             title: string;
             language: string;
-            servings: string | null;
-            time: string | null;
+            servings: number | null;
+            time: number | null;
             ingredients: components["schemas"]["Ingredient"][];
             steps: string[];
             /** Format: uri */
@@ -1177,8 +1177,8 @@ export interface components {
         RecipeInput: {
             title: string;
             language: string;
-            servings: string | null;
-            time: string | null;
+            servings: number | null;
+            time: number | null;
             ingredients: components["schemas"]["Ingredient"][];
             steps: string[];
             /** Format: uri */

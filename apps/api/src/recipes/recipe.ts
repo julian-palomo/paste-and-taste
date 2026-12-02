@@ -10,9 +10,10 @@ export type RecipeInput = {
   title: string;
   // A BCP 47 tag: a recipe stays in the language it came in.
   language: string;
-  // As the source states them, or null.
-  servings: string | null;
-  time: string | null;
+  // How many people it is for, and how long it takes in minutes: whole
+  // numbers of 1 or more, or null.
+  servings: number | null;
+  time: number | null;
   ingredients: Ingredient[];
   steps: string[];
   // The link it came from, or null.

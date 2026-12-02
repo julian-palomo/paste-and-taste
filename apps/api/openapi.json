@@ -286,15 +286,19 @@
           },
           "servings": {
             "type": [
-              "string",
+              "integer",
               "null"
-            ]
+            ],
+            "minimum": 1,
+            "maximum": 2147483647
           },
           "time": {
             "type": [
-              "string",
+              "integer",
               "null"
-            ]
+            ],
+            "minimum": 1,
+            "maximum": 2147483647
           },
           "ingredients": {
             "type": "array",
@@ -387,15 +391,19 @@
           },
           "servings": {
             "type": [
-              "string",
+              "integer",
               "null"
-            ]
+            ],
+            "minimum": 1,
+            "maximum": 2147483647
           },
           "time": {
             "type": [
-              "string",
+              "integer",
               "null"
-            ]
+            ],
+            "minimum": 1,
+            "maximum": 2147483647
           },
           "ingredients": {
             "type": "array",

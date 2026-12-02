@@ -140,7 +140,7 @@ const successfulRequests: Record<string, SuccessfulRequest | (() => Promise<Succ
     const { cookie, id } = await signedInWithRecipe();
     return {
       path: `/recipes/${id}`,
-      init: { ...json({ ...RECIPE, servings: "4" }, { cookie }), method: "PUT" },
+      init: { ...json({ ...RECIPE, servings: 4 }, { cookie }), method: "PUT" },
     };
   },
   "delete /recipes/{id}": async () => {

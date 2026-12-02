@@ -135,8 +135,10 @@ export const recipe = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     language: text("language").notNull(),
-    servings: text("servings"),
-    time: text("time"),
+    // How many people it is for, and how long it takes in minutes: whole
+    // numbers of 1 or more, or null.
+    servings: integer("servings_count"),
+    time: integer("time_minutes"),
     ingredients: jsonb("ingredients")
       .$type<{ name: string; quantity: string | null; unit: string | null }[]>()
       .notNull(),
