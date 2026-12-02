@@ -61,7 +61,9 @@ needs, and a phase gets its issues when it is next.
    closes sign-up to invited addresses until launch and caps the codes sent
    in a day. #94 deploys the login to preview, with Workers Paid, from one
    rule for where it runs; production keeps it off until launch
-   ([the record](adr/2026-12-01-the-login-runs-in-preview.md)). The Resend
+   ([the record](adr/2026-12-01-the-login-runs-in-preview.md)). Since #139 a
+   session keeps no IP address or browser
+   ([the record](adr/2026-12-02-sessions-keep-no-ip-or-browser.md)). The Resend
    webhook that alerts on failed and bounced emails is an issue of its own.
    The first table, a user's recipes, holds each recipe's copy owner; who
    else may see a recipe comes with sending and sharing, in their own issue

@@ -50,6 +50,13 @@
       "when": 1796212908754,
       "tag": "0006_drop-time-and-servings-text",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796250294058,
+      "tag": "0007_clear-session-ip-and-browser",
+      "breakpoints": true
     }
   ]
 }

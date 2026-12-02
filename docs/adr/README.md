@@ -72,6 +72,7 @@ is here, written down at the time instead of remembered afterwards.
 | 2026-12-01 | [The login runs in preview, from one rule, and production waits for launch](2026-12-01-the-login-runs-in-preview.md) |
 | 2026-12-02 | [Deleting an account needs a recent sign-in, and Better Auth deletes it](2026-12-02-deleting-an-account-needs-a-recent-sign-in.md) |
 | 2026-12-02 | [A recipe's time and servings are whole numbers, and its icon is guessed on read](2026-12-02-time-and-servings-as-numbers-and-the-icon-guessed-on-read.md) |
+| 2026-12-02 | [A session keeps no IP address or browser](2026-12-02-sessions-keep-no-ip-or-browser.md) |
 
 ## Not decided yet
 

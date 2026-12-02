@@ -525,6 +525,17 @@ your own terminal or the dashboard, and nothing it prints is pasted anywhere.
    deployed, preview's API still runs the code before it; when a migration
    drops a column that code reads, as `0006` does, preview's recipes answer
    errors until the deploy finishes.
+
+   **`0007` is the exception: migrate after the deploy.** It clears the IP
+   address and the browser of every session
+   ([the record](adr/2026-12-02-sessions-keep-no-ip-or-browser.md)), and the
+   code before it writes them into each new session. Run before the deploy,
+   it would leave those of every sign-in in between. No code reads the two
+   columns, so the order breaks nothing. Once it has run, this returns 0:
+
+   ```sql
+   select count(*) from session where coalesce(ip_address, '') <> '' or coalesce(user_agent, '') <> '';
+   ```
 3. **The secrets**, on preview's API Worker:
 
    ```bash
