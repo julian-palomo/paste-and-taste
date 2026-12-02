@@ -10,6 +10,7 @@ import {
   NotSignedInError,
   PasskeyNotRegisteredError,
   PasskeyRefusedError,
+  SignInAgainError,
 } from "./login-errors.ts";
 import { REMEMBER_ME_HEADER } from "./remember-me.ts";
 import { LIMITS, type LimitRule, type RequestLimiter } from "./request-limiter.ts";
@@ -124,6 +125,23 @@ const signOut = createRoute({
   },
 });
 
+// Its success has no body, so typecheck doesn't check this handler's answer:
+// the contract test holds it to the document.
+const deleteAccount = createRoute({
+  method: "delete",
+  path: "/account",
+  responses: {
+    204: {
+      description:
+        "The signed-in user's account and everything it holds were deleted. Clears the session cookies.",
+    },
+    401: problem("There is no session."),
+    403: problem("The session started more than a day ago: sign in again, then retry."),
+    503: problem("Login is not configured on this server."),
+    ...problemResponses,
+  },
+});
+
 const passkeyRegistrationOptions = createRoute({
   method: "post",
   path: "/passkey/registration-options",
@@ -208,6 +226,11 @@ const PASSKEY_REGISTRATION_ERRORS = {
   PREVIOUSLY_REGISTERED: () => new PasskeyNotRegisteredError(),
   YOU_ARE_NOT_ALLOWED_TO_REGISTER_THIS_PASSKEY: () => new PasskeyNotRegisteredError(),
   SESSION_NOT_FRESH: () => new PasskeyNotRegisteredError(),
+};
+
+const DELETE_ACCOUNT_ERRORS = {
+  UNAUTHORIZED: () => new NotSignedInError(),
+  SESSION_EXPIRED: () => new SignInAgainError(),
 };
 
 const CODE_ERRORS = {
@@ -328,6 +351,23 @@ export function loginRoutes({
       const result = await auth.api.signOut({ headers, returnHeaders: true });
       relayCookies(c, result.headers);
       return c.json({ signedOut: true as const }, 200);
+    }),
+  );
+
+  // Better Auth deletes the user, their sessions and auth accounts, and the
+  // rows nothing cascades from (auth.ts, beforeDelete); the cascade takes the
+  // rest.
+  app.openapi(deleteAccount, (c) =>
+    withAuth(c.req.raw, async (auth) => {
+      const headers = forwardedHeaders(c);
+      if (!(await auth.api.getSession({ headers }))) throw new NotSignedInError();
+      const result = await auth.api
+        .deleteUser({ body: {}, headers, returnHeaders: true })
+        .catch((error: unknown) => {
+          throw toAppError(error, DELETE_ACCOUNT_ERRORS);
+        });
+      relayCookies(c, result.headers);
+      return c.body(null, 204);
     }),
   );
 

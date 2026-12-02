@@ -133,6 +133,10 @@ How people meet and pass recipes is recorded in
   what the email service sends for free.
 - One email address, one account.
 - A user can change their email address.
+- A user can delete their account and everything in it, from the app, with a
+  red button and an "are you sure?" step. It needs a sign-in in the last day:
+  otherwise the user signs in again first
+  ([the record](adr/2026-12-02-deleting-an-account-needs-a-recent-sign-in.md)).
 - A session lasts while the app is open. At sign-in, a "Mantener la sesión
   iniciada" box, unchecked, lets the user stay signed in; otherwise they are
   asked for their passkey or a code again

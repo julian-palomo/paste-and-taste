@@ -70,6 +70,7 @@ is here, written down at the time instead of remembered afterwards.
 | 2026-11-26 | [Sign-up by invitation until launch, and a daily ceiling on codes](2026-11-26-sign-up-by-invitation.md) |
 | 2026-11-30 | [The sign-in code comes from the root domain](2026-11-30-the-sign-in-code-comes-from-the-root-domain.md) |
 | 2026-12-01 | [The login runs in preview, from one rule, and production waits for launch](2026-12-01-the-login-runs-in-preview.md) |
+| 2026-12-02 | [Deleting an account needs a recent sign-in, and Better Auth deletes it](2026-12-02-deleting-an-account-needs-a-recent-sign-in.md) |
 
 ## Not decided yet
 
