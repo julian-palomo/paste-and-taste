@@ -158,6 +158,25 @@ in the look `DESIGN.md` describes. A screen arranges pieces and picks no
 colour or size of its own.\
 _Avoid_: widget, primitive.
 
+**Screen rules**: The rules every screen follows, in `DESIGN.md` section 10:
+one centred column, long text from the left, one main button per step, every
+other action a text action, no line that says what the screen shows.\
+_Avoid_: guidelines, style rules.
+
+**Main button**: A step's one filled button, as wide as the column: "Enviar
+código", "Entrar". A step has at most one.\
+_Avoid_: primary button, CTA.
+
+**Text action**: Any other action: bold, underlined accent text with no fill
+and no border, centred, a button or a link: "Enviar otro código", "Ahora no".
+The button piece draws it as its `text` kind.\
+_Avoid_: link button, secondary button (the piece's filled kind, which a step
+doesn't show).
+
+**Sheet**: What rises from the bottom over a page to confirm a destructive
+action, with JavaScript; without it, the same content is a page of its own.\
+_Avoid_: modal, dialog, popup.
+
 **Notice**: A short line on a page that says an action worked, shown when the
 page comes back from a form: "Has pedido otro código." It is not an alert,
 which reports an error.\
