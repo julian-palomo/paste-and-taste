@@ -68,6 +68,8 @@ export const sendCodeForm = createServerFn({ method: "POST" })
       {
         lang: langOf(data),
         email: String(data.get("email") ?? "").trim(),
+        // The email step's box, or the code step's hidden field: remember=on.
+        remember: data.get("remember") === "on",
         pending: pending(),
         next: parseNext(data.get("next")),
       },

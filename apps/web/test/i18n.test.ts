@@ -10,6 +10,18 @@ it.each(["en", "es"] as const)("in %s, the removed sign-in hints are gone", (lan
   expect(messages).not.toHaveProperty("signInCodeHint");
 });
 
+// The email step says no more than the screen shows: the code is said on the
+// code step, and the "o" divider stands where the passkey's heading was.
+it.each(["en", "es"] as const)(
+  "in %s, the email step's hint and passkey heading are gone",
+  (lang) => {
+    const messages: Record<string, string> = messagesFor(lang);
+
+    expect(messages).not.toHaveProperty("signInEmailHint");
+    expect(messages).not.toHaveProperty("signInPasskeyHeading");
+  },
+);
+
 describe("parseLanguage", () => {
   it("accepts the two languages of the interface", () => {
     expect(parseLanguage("en")).toBe("en");

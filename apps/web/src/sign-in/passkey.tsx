@@ -1,11 +1,11 @@
 import { type FormEvent, useEffect, useState } from "react";
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
-import { Checkbox } from "../pieces/checkbox.tsx";
 import {
   createPasskey as createPasskeyFlow,
   signInWithPasskey as signInWithPasskeyFlow,
 } from "./passkey-flow.ts";
+import { PasskeySignInForm } from "./passkey-view.tsx";
 import { afterSignIn } from "./relay.ts";
 import {
   passkeyRegistrationOptionsFn,
@@ -85,7 +85,11 @@ export function PasskeySignIn({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const rememberMe = new FormData(event.currentTarget).get("remember") === "on";
+    // "Mantener la sesión iniciada" is the email step's box, in the code's
+    // form: the page has no other (test/sign-in-view.test.tsx checks there is
+    // one). Read it by its name; a box missing here signs in without it.
+    const box = document.querySelector<HTMLInputElement>('input[type="checkbox"][name="remember"]');
+    const rememberMe = box?.checked === true;
     const result = await signInWithPasskey(rememberMe);
     window.location.assign(
       result.ok
@@ -94,15 +98,7 @@ export function PasskeySignIn({
     );
   }
 
-  return (
-    <form onSubmit={onSubmit} className="flex flex-col items-start gap-4">
-      <h2 className="font-display text-xl font-bold">{messages.signInPasskeyHeading}</h2>
-      <Checkbox label={messages.signInRemember} name="remember" value="on" />
-      <Button kind="secondary" type="submit">
-        {messages.signInWithPasskey}
-      </Button>
-    </form>
-  );
+  return <PasskeySignInForm messages={messages} onSubmit={onSubmit} />;
 }
 
 export function PasskeyRegister({ lang, messages }: { lang: Language; messages: Messages }) {

@@ -6,8 +6,10 @@ import type { Language } from "../i18n/i18n.ts";
 // lands in history and logs. sentAt, in milliseconds, is when the last code
 // was sent; with none, the address was typed but no code went out. resent is
 // there when that code was another one, from "Enviar otro código", so the
-// code step says so; nobody can type it into an address.
-export type Pending = { email: string; sentAt?: number; resent?: true };
+// code step says so; nobody can type it into an address. remember is there
+// when "Mantener la sesión iniciada" was ticked on the email step, which alone
+// asks it: the code step sends it on with the code.
+export type Pending = { email: string; sentAt?: number; resent?: true; remember?: true };
 
 const PENDING = "sign_in_pending";
 
@@ -38,10 +40,11 @@ export function readPending(cookieHeader: string | undefined): Pending | undefin
   try {
     const value: unknown = JSON.parse(decodeURIComponent(raw));
     if (typeof value !== "object" || value === null) return undefined;
-    const { email, sentAt, resent } = value as Record<string, unknown>;
+    const { email, sentAt, resent, remember } = value as Record<string, unknown>;
     if (typeof email !== "string") return undefined;
-    if (typeof sentAt !== "number") return { email };
-    return resent === true ? { email, sentAt, resent } : { email, sentAt };
+    const kept = remember === true ? { remember: true as const } : {};
+    if (typeof sentAt !== "number") return { email, ...kept };
+    return resent === true ? { email, sentAt, resent, ...kept } : { email, sentAt, ...kept };
   } catch {
     return undefined;
   }

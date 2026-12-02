@@ -74,7 +74,7 @@ const calls = [
   [
     "sendCode",
     { sent: true },
-    (d: SignInDeps) => sendCode(d, { lang: "es", email: "ana@example.com" }),
+    (d: SignInDeps) => sendCode(d, { remember: false, lang: "es", email: "ana@example.com" }),
   ],
   [
     "signIn",
@@ -141,7 +141,7 @@ describe("sendCode", () => {
   ] as const)("from a %s page, asks for %s in that language", async (lang, _, pending) => {
     const { deps, requests } = api(() => json({ sent: true }));
 
-    await sendCode(deps, { lang, email: "ana@example.com", pending });
+    await sendCode(deps, { remember: false, lang, email: "ana@example.com", pending });
 
     expect(await requests[0]?.json()).toEqual({ email: "ana@example.com", language: lang });
   });
@@ -149,7 +149,7 @@ describe("sendCode", () => {
   it("asks the API for a code, remembers the address and goes to the code step", async () => {
     const { deps, requests, setCookies } = api(() => json({ sent: true }));
 
-    const result = await sendCode(deps, { lang: "es", email: "ana@example.com" });
+    const result = await sendCode(deps, { remember: false, lang: "es", email: "ana@example.com" });
 
     expect(new URL(requests[0]?.url ?? "").pathname).toBe("/login/code");
     expect(await requests[0]?.json()).toEqual({ email: "ana@example.com", language: "es" });
@@ -168,10 +168,38 @@ describe("sendCode", () => {
   ])("on a %i, goes back with ?error=%s and keeps the typed address", async (status, kind) => {
     const { deps, setCookies } = api(() => problem(status));
 
-    const result = await sendCode(deps, { lang: "en", email: "ana@" });
+    const result = await sendCode(deps, { remember: false, lang: "en", email: "ana@" });
 
     expect(result).toEqual({ redirect: `/en/sign-in?error=${kind}` });
     expect(readPending(setCookies.at(-1)?.split(";")[0])).toEqual({ email: "ana@" });
+  });
+
+  // "Mantener la sesión iniciada" is asked on the email step: the cookie keeps
+  // it for the code step, and after an error, so the box comes back ticked.
+  it.each([
+    ["sent", () => json({ sent: true }), { sentAt: NOW }],
+    ["refused", () => problem(502), {}],
+  ] as const)("with the box ticked, a code %s keeps the choice", async (_, answer, rest) => {
+    const { deps, setCookies } = api(answer);
+
+    await sendCode(deps, { lang: "es", email: "ana@example.com", remember: true });
+
+    expect(readPending(setCookies.at(-1)?.split(";")[0])).toEqual({
+      email: "ana@example.com",
+      ...rest,
+      remember: true,
+    });
+  });
+
+  it.each([
+    ["sent", () => json({ sent: true })],
+    ["refused", () => problem(502)],
+  ] as const)("with the box unticked, a code %s keeps no choice", async (_, answer) => {
+    const { deps, setCookies } = api(answer);
+
+    await sendCode(deps, { lang: "es", email: "ana@example.com", remember: false });
+
+    expect(readPending(setCookies.at(-1)?.split(";")[0])).not.toHaveProperty("remember");
   });
 
   // "Enviar otro código" posts the same address the cookie already has a code
@@ -180,6 +208,7 @@ describe("sendCode", () => {
     const { deps, setCookies } = api(() => json({ sent: true }));
 
     const result = await sendCode(deps, {
+      remember: false,
       lang: "es",
       email: "ana@example.com",
       pending: { email: "ana@example.com", sentAt: NOW - 61_000 },
@@ -201,7 +230,7 @@ describe("sendCode", () => {
   ])("with %s, the code is a first one, not marked as sent again", async (_, pending) => {
     const { deps, setCookies } = api(() => json({ sent: true }));
 
-    await sendCode(deps, { lang: "es", email: "ana@example.com", pending });
+    await sendCode(deps, { remember: false, lang: "es", email: "ana@example.com", pending });
 
     expect(readPending(setCookies.at(-1)?.split(";")[0])).toEqual({
       email: "ana@example.com",
@@ -215,6 +244,7 @@ describe("sendCode", () => {
       const { deps, setCookies } = api(() => problem(status));
 
       await sendCode(deps, {
+        remember: false,
         lang: "es",
         email: "ana@example.com",
         pending: { email: "ana@example.com", sentAt: NOW - 61_000, resent: true },
@@ -228,6 +258,7 @@ describe("sendCode", () => {
     const { deps, requests } = api(() => json({ sent: true }));
 
     const result = await sendCode(deps, {
+      remember: false,
       lang: "es",
       email: "ana@example.com",
       pending: { email: "ana@example.com", sentAt: NOW - 59_999 },
@@ -241,6 +272,7 @@ describe("sendCode", () => {
     const { deps, requests } = api(() => json({ sent: true }));
 
     const result = await sendCode(deps, {
+      remember: false,
       lang: "es",
       email: "ana@example.com",
       pending: { email: "ana@example.com", sentAt: NOW - 60_000 },
@@ -440,7 +472,10 @@ describe("where the sign-in isn't shown", () => {
   };
 
   it.each([
-    ["sendCode", (d: SignInDeps) => sendCode(d, { lang: "es", email: "ana@example.com" })],
+    [
+      "sendCode",
+      (d: SignInDeps) => sendCode(d, { remember: false, lang: "es", email: "ana@example.com" }),
+    ],
     [
       "signIn",
       (d: SignInDeps) => signIn(d, { lang: "es", code: "123456", remember: false, pending: sent }),
@@ -503,7 +538,7 @@ describe("the pending cookie's Secure", () => {
     const made = api(() => json({ sent: true, user }));
     const deps = { ...made.deps, origin };
 
-    await sendCode(deps, { lang: "es", email: "ana@example.com" });
+    await sendCode(deps, { remember: false, lang: "es", email: "ana@example.com" });
     await signIn(deps, { lang: "es", code: "123456", remember: false, pending: sent });
 
     const pendingCookies = made.setCookies.filter((c) => c.startsWith("sign_in_pending="));
@@ -519,14 +554,21 @@ describe("next, through the sign-in", () => {
     const { deps } = api(() => json({ sent: true }));
 
     expect(
-      await sendCode(deps, { lang: "es", email: "ana@example.com", next: "/es/recipes" }),
+      await sendCode(deps, {
+        remember: false,
+        lang: "es",
+        email: "ana@example.com",
+        next: "/es/recipes",
+      }),
     ).toEqual({ redirect: "/es/sign-in?next=%2Fes%2Frecipes" });
   });
 
   it("is kept when the address step fails", async () => {
     const { deps } = api(() => problem(429));
 
-    expect(await sendCode(deps, { lang: "es", email: "ana@", next: "/es/recipes" })).toEqual({
+    expect(
+      await sendCode(deps, { remember: false, lang: "es", email: "ana@", next: "/es/recipes" }),
+    ).toEqual({
       redirect: "/es/sign-in?error=too-many-codes&next=%2Fes%2Frecipes",
     });
   });

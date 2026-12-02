@@ -161,16 +161,25 @@ function AddressStep({
           type="email"
           autoComplete="email"
           required
-          hint={messages.signInEmailHint}
           defaultValue={pending?.email}
           error={fieldError && errorText(messages, fieldError)}
           autoFocus={fieldError !== undefined}
         />
+        {/* The page's only remember box, for both ways in: the code step
+            sends it on, and the passkey reads this box (passkey.tsx). */}
+        <div className="flex w-full justify-center">
+          <Checkbox
+            label={messages.signInRemember}
+            name="remember"
+            value="on"
+            defaultChecked={pending?.remember === true}
+          />
+        </div>
         <Button kind="main" type="submit" wide>
           {messages.signInSendCode}
         </Button>
       </PostForm>
-      <div className="flex flex-col items-start gap-4">
+      <div className="flex flex-col gap-4">
         {passkeySignIn}
         {error === "passkey-failed" && <Alert text={errorText(messages, error)} />}
       </div>
@@ -197,6 +206,8 @@ function CodeStep({
   // read out the same way, with the field neither red nor marked invalid.
   const tooSoon = error === "too-soon";
   const noticeId = useId();
+  // Ticked on the email step: sent on with the code, and with another code.
+  const remember = pending?.remember && <input type="hidden" name="remember" value="on" />;
   return (
     <section className={column}>
       <div className="flex flex-col gap-2 text-center">
@@ -231,18 +242,17 @@ function CodeStep({
           autoFocus={fieldError !== undefined || resent || tooSoon}
           describedBy={resent || tooSoon ? noticeId : undefined}
         />
+        {remember}
         <Button kind="main" type="submit" wide>
           {messages.signInEnter}
         </Button>
-        <div className="flex w-full justify-center">
-          <Checkbox label={messages.signInRemember} name="remember" value="on" />
-        </div>
       </PostForm>
       {/* Side by side and centred, two lines when the column is too narrow;
           each still its own form, sent with no JavaScript. */}
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
         <PostForm action={actions.sendCode} lang={lang} next={next}>
           <input type="hidden" name="email" value={email} />
+          {remember}
           <Button kind="text" type="submit">
             {messages.signInResend}
           </Button>

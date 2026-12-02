@@ -75,12 +75,16 @@ export async function sendCode(
   input: {
     lang: Language;
     email: string;
+    // "Mantener la sesión iniciada", from the email step's box or the code
+    // step's hidden field; the pending cookie keeps it for the code step.
+    remember: boolean;
     pending?: Pending | undefined;
     next?: string | undefined;
   },
 ): Promise<FormResult> {
   if (!deps.shown) return notFound;
   const { lang, email, pending, next } = input;
+  const remember = input.remember ? { remember: true as const } : {};
   if (pending?.sentAt !== undefined && deps.now() - pending.sentAt < RESEND_WAIT_MS) {
     return { redirect: withError(lang, "too-soon", next) };
   }
@@ -89,14 +93,17 @@ export async function sendCode(
     await deps.client.post("/login/code", { ...call(deps), body: { email, language: lang } });
   } catch (error) {
     // The typed address stays, so the field shows it again.
-    deps.appendSetCookie(pendingCookie({ email }, secure(deps)));
+    deps.appendSetCookie(pendingCookie({ email, ...remember }, secure(deps)));
     return { redirect: withError(lang, codeError(error), next) };
   }
   // Another code for the address that already had one: "Enviar otro código".
   // A code to another address, from a second tab, is that address's first.
   const resent = pending?.sentAt !== undefined && pending.email === email;
   deps.appendSetCookie(
-    pendingCookie({ email, sentAt: deps.now(), ...(resent ? { resent } : {}) }, secure(deps)),
+    pendingCookie(
+      { email, sentAt: deps.now(), ...(resent ? { resent } : {}), ...remember },
+      secure(deps),
+    ),
   );
   return { redirect: page(lang, { next }) };
 }
