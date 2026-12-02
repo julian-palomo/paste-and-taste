@@ -206,7 +206,10 @@ and one small highlight. The reference drawings are in
 
 - `food/`: tomato, pea pod, carrot, red onion, lemon, aubergine, bean, garlic,
   mushroom, avocado, strawberry, broccoli, bread, cheese, pitted olives and a
-  sprig of green olives.
+  sprig of green olives. They are also a recipe's icon, by their file names:
+  the one the user chose, or the one the API guesses from the ingredients,
+  and `plate` when none fits, which has no drawing yet (decided on design
+  round 15; the icon's look on a screen is open).
 - `utensils/`: wooden spoon, pot, apron, salt shaker, oil cruet, mortar, pan
   with an egg, oven mitt.
 - `states/`: the rating in spoons, the broken egg, and the envelope sent.
