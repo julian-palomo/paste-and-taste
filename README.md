@@ -64,7 +64,8 @@ without Resend's key) and an optional passkey, by invitation until launch, and a
 lists, opens, adds, edits and deletes. The web app has the pages that go with
 them, in the same two: the sign-in at `/en/sign-in` and `/es/sign-in`,
 and the recipes at `/en/recipes` and `/es/recipes`, where a user lists, opens,
-adds by hand, edits and deletes their recipes.
+adds by hand, edits and deletes their recipes. In every environment it has a
+privacy page, at `/en/privacy` and `/es/privacy`, which the sign-in links to.
 
 [`docs/product.md`](docs/product.md) says what the app must do, and
 [`docs/roadmap.md`](docs/roadmap.md) in what order it is being built.

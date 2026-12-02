@@ -174,6 +174,11 @@ _Avoid_: coming soon, landing page (the landing page is `DESIGN.md`'s Portada).
 environment, at `/en/health` and `/es/health`. The deploy's smoke reads it.\
 _Avoid_: status page.
 
+**Privacy page** (página de privacidad): The page that says what the app keeps
+about a person, why, for how long, who processes it and how to have it
+deleted, at `/en/privacy` and `/es/privacy`, in every environment.\
+_Avoid_: privacy policy, legal notice.
+
 **Wake request**: The cheap request an app sends when it or any of its pages
 opens, so the database, which sleeps when idle, is awake by the time the user
 acts. The API answers it at `/wake`. Never shown in the app.\
