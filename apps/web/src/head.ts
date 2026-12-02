@@ -10,6 +10,7 @@ const pages = {
   newRecipe: { path: "/recipes/new", title: "newRecipeTitle", description: "newRecipeDescription" },
   showcase: { path: "/showcase", title: "showcaseTitle", description: "showcaseDescription" },
   signIn: { path: "/sign-in", title: "signInTitle", description: "signInDescription" },
+  privacy: { path: "/privacy", title: "privacyTitle", description: "privacyDescription" },
 } as const satisfies Record<
   string,
   { path: string; title: keyof Messages; description: keyof Messages }
