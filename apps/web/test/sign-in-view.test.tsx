@@ -509,10 +509,56 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toMatch(new RegExp(`href="/${lang}"[^>]*>${escaped(m.signInNotNow)}</a>`));
     });
 
-    it("says when the passkey is ready", () => {
-      expect(render(lang, { session: signedIn, step: "passkey-added" })).toContain(
-        escaped(m.signInPasskeyAdded),
+    it("says when the passkey is ready, on a centred line", () => {
+      const html = render(lang, { session: signedIn, step: "passkey-added" });
+      const line = new RegExp(`<p[^>]*>${escapeRegExp(escaped(m.signInPasskeyAdded))}</p>`).exec(
+        html,
+      )?.[0];
+
+      expect(attribute(line ?? "", "class")?.split(" ")).toContain("text-center");
+    });
+
+    // The screen rules (DESIGN.md, section 10): one centred column, short
+    // lines centred, long text from the left, one wide main button, and every
+    // other action plain text.
+    const classesOf = (tag: string | undefined) => attribute(tag ?? "", "class")?.split(" ") ?? [];
+
+    it("centres the heading and the line under it, and signs out with a text action", () => {
+      const html = render(lang, { session: signedIn });
+      const heading = /<div[^>]*>(?=<h1>)/.exec(html)?.[0];
+      const signOut = new RegExp(
+        `<button[^>]*>${escapeRegExp(escaped(m.signInSignOut))}</button>`,
+      ).exec(html)?.[0];
+
+      expect(html).toMatch(/^<section class="mx-auto flex w-full max-w-sm/);
+      expect(classesOf(heading)).toContain("text-center");
+      expect(classesOf(signOut)).toContain("underline");
+      expect(classesOf(signOut)).not.toContain("bg-chip");
+    });
+
+    it("offers the passkey with its heading centred and its text from the left", () => {
+      const html = render(lang, { session: signedIn, step: "passkey" });
+      const heading = /<h2[^>]*>/.exec(html)?.[0];
+      const body = new RegExp(
+        `<p[^>]*>${escapeRegExp(escaped(m.signInPasskeyOfferBody))}</p>`,
+      ).exec(html)?.[0];
+
+      expect(classesOf(heading)).toContain("text-center");
+      expect(body).toBeDefined();
+      expect(classesOf(body)).not.toContain("text-center");
+    });
+
+    it("says 'not now' as a centred text action, as tall as a touch", () => {
+      const html = render(lang, { session: signedIn, step: "passkey" });
+      const link = new RegExp(`<a[^>]*>${escapeRegExp(escaped(m.signInNotNow))}</a>`).exec(
+        html,
+      )?.[0];
+      const row = new RegExp(`<div[^>]*>(?=${escapeRegExp(link ?? "<none>")})`).exec(html)?.[0];
+
+      expect(classesOf(link)).toEqual(
+        expect.arrayContaining(["underline", "font-bold", "text-accent", "min-h-touch"]),
       );
+      expect(classesOf(row)).toContain("justify-center");
     });
   });
 

@@ -114,8 +114,8 @@ export function PasskeyRegister({ lang, messages }: { lang: Language; messages: 
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      <Button kind="main" type="submit">
+    <form onSubmit={onSubmit} className="w-full">
+      <Button kind="main" type="submit" wide>
         {messages.signInCreatePasskey}
       </Button>
     </form>

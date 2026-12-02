@@ -95,9 +95,11 @@ function PostForm({
   );
 }
 
+// An error under what it is about: centred while it fits on one line, and
+// read from the left edge once it wraps, as the width it fills is the column's.
 function Alert({ text }: { text: string }) {
   return (
-    <div className="text-body text-danger">
+    <div className="mx-auto w-fit text-left text-body text-danger">
       <p role="alert">{text}</p>
     </div>
   );
@@ -118,7 +120,7 @@ function Notice({ id, text }: { id: string; text: string }) {
   );
 }
 
-// The sign-in's two steps: one centred column, as narrow as a phone's at
+// Every state of the sign-in: one centred column, as narrow as a phone's at
 // every width, with its heading and the lines under it centred.
 const column = "mx-auto flex w-full max-w-sm flex-col gap-8";
 
@@ -280,8 +282,8 @@ function SignedIn({
   // A code that couldn't be sent belongs to the email step only.
   const shownError = error === "code-not-sent" ? undefined : error;
   return (
-    <section className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
+    <section className={column}>
+      <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInSignedInHeading}</h1>
         <p className="text-body">
           {messages.signInSignedInAs} <strong>{user.email}</strong>
@@ -289,27 +291,38 @@ function SignedIn({
       </div>
       {step === "passkey" && (
         <Card>
-          <div className="flex flex-col items-start gap-4">
-            <h2 className="font-display text-xl font-bold">{messages.signInPasskeyOfferHeading}</h2>
+          {/* The heading centred, its explanation, four lines and more, from
+              the left; the main button spans the card, "not now" is text. */}
+          <div className="flex flex-col gap-4">
+            <h2 className="text-center font-display text-xl font-bold">
+              {messages.signInPasskeyOfferHeading}
+            </h2>
             <p className="text-body">{messages.signInPasskeyOfferBody}</p>
             {passkeyRegister}
             {shownError && <Alert text={errorText(messages, shownError)} />}
-            <a
-              href={`/${lang}`}
-              className="text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
-            >
-              {messages.signInNotNow}
-            </a>
+            <div className="flex justify-center">
+              {/* A link, since it only goes home, drawn as the text button. */}
+              <a
+                href={`/${lang}`}
+                className="inline-flex min-h-touch items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
+              >
+                {messages.signInNotNow}
+              </a>
+            </div>
           </div>
         </Card>
       )}
-      {step === "passkey-added" && <p className="text-body">{messages.signInPasskeyAdded}</p>}
+      {step === "passkey-added" && (
+        <p className="text-center text-body">{messages.signInPasskeyAdded}</p>
+      )}
       {step !== "passkey" && shownError && <Alert text={errorText(messages, shownError)} />}
-      <PostForm action={actions.signOut} lang={lang}>
-        <Button kind="secondary" type="submit">
-          {messages.signInSignOut}
-        </Button>
-      </PostForm>
+      <div className="flex justify-center">
+        <PostForm action={actions.signOut} lang={lang}>
+          <Button kind="text" type="submit">
+            {messages.signInSignOut}
+          </Button>
+        </PostForm>
+      </div>
       <PrivacyLink lang={lang} messages={messages} />
     </section>
   );
