@@ -9,9 +9,12 @@ import { Button } from "../pieces/button.tsx";
 export function PasskeySignInForm({
   messages,
   onSubmit,
+  busy,
 }: {
   messages: Messages;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  // Its words while the passkey it started signs in.
+  busy?: string | undefined;
 }) {
   return (
     <div className="flex flex-col items-center gap-4">
@@ -22,7 +25,7 @@ export function PasskeySignInForm({
         <span className="h-px flex-1 bg-border" />
       </div>
       <form onSubmit={onSubmit}>
-        <Button kind="text" type="submit">
+        <Button kind="text" type="submit" busy={busy}>
           {messages.signInWithPasskey}
         </Button>
       </form>
@@ -40,17 +43,19 @@ export function PasskeyFirstForm({
   messages,
   next,
   onSubmit,
+  busy,
 }: {
   lang: Language;
   messages: Messages;
   next: string | undefined;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  busy?: string | undefined;
 }) {
   return (
     <form action={`/${lang}/sign-in`} method="get" onSubmit={onSubmit}>
       <input type="hidden" name="step" value="email" />
       {next && <input type="hidden" name="next" value={next} />}
-      <Button kind="main" type="submit" wide>
+      <Button kind="main" type="submit" wide busy={busy}>
         {messages.signInWithYourPasskey}
       </Button>
     </form>

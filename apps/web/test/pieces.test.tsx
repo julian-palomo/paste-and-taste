@@ -293,3 +293,38 @@ describe("Button", () => {
     },
   );
 });
+
+// The working state of an action that waits on the server: the button keeps
+// its place and fill and says what is happening, and isn't disabled, which
+// would turn it dashed.
+describe("Button working", () => {
+  it("says what is happening, is busy, and stays enabled", () => {
+    const html = renderToString(
+      <Button kind="main" type="submit" busy="Entrando…">
+        Entrar
+      </Button>,
+    );
+
+    expect(html).toMatch(/<button[^>]*aria-busy="true"[^>]*>Entrando…<\/button>/);
+    expect(html).not.toContain("Entrar<");
+    expect(html).not.toMatch(/\sdisabled=""/);
+  });
+
+  it("isn't busy without the words", () => {
+    const html = renderToString(
+      <Button kind="main" type="submit">
+        Entrar
+      </Button>,
+    );
+
+    expect(html).not.toContain("aria-busy");
+  });
+});
+
+describe("TextField read-only", () => {
+  it("can't be typed in while its step is working", () => {
+    const html = renderToString(<TextField label="Email" name="email" type="email" readOnly />);
+
+    expect(html).toMatch(/<input[^>]*readOnly=""/i);
+  });
+});

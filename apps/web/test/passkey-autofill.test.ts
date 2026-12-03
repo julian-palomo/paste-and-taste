@@ -53,8 +53,10 @@ function harness(steps: Partial<AutofillSteps> = {}) {
         });
         gets.push({ optionsJson, signal, answer: resolve });
       }),
+    handedOver: () => log.push("handed over"),
     signIn: async (json) => {
       signIns.push(json);
+      log.push("sign in");
       return { ok: true };
     },
     done: (result) => done.push(result),
@@ -318,6 +320,8 @@ describe("the passkey autofill", () => {
     expect(h.signIns).toEqual(['{"id":"k"}']);
     expect(h.done).toEqual([{ ok: true }]);
     expect(h.timers.size).toBe(0);
+    // The page says it is signing in before the API is asked.
+    expect(h.log.slice(-2)).toEqual(["handed over", "sign in"]);
   });
 
   // An aborted request may still complete; its challenge was replaced, so

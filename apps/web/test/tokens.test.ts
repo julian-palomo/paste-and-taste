@@ -205,3 +205,24 @@ describe("motion", () => {
 it("declares the radius of a row", () => {
   expect(block("@theme static")).toMatch(/--radius-row:\s*1\.375rem;/);
 });
+
+// The passage between pages: a cross-document view transition from the
+// stylesheet, so it reaches every page change, the code's forms with no
+// JavaScript included. It lasts a duration token, and under reduced motion
+// it is switched off: the browser would run it anyway.
+describe("the view transition between pages", () => {
+  const app = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8");
+
+  it("runs on navigations, for the base duration", () => {
+    expect(app).toMatch(/@view-transition\s*{\s*navigation:\s*auto;\s*}/);
+    expect(app).toMatch(
+      /::view-transition-old\(root\),\s*::view-transition-new\(root\)\s*{[^}]*animation-duration:\s*var\(--transition-duration-base\)/,
+    );
+  });
+
+  it("is off under reduced motion", () => {
+    expect(app).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*{\s*@view-transition\s*{\s*navigation:\s*none;\s*}/,
+    );
+  });
+});

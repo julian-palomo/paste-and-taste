@@ -24,6 +24,8 @@ export type AutofillSteps = {
   getOptions: () => Promise<Options>;
   // The conditional request: the passkey's JSON, null for none, or a rejection.
   get: (optionsJson: string, signal: AbortSignal) => Promise<string | null>;
+  // The browser handed a passkey over: the page shows it is signing in.
+  handedOver: () => void;
   signIn: (responseJson: string) => Promise<Result>;
   done: (result: Result) => void;
   now: () => number;
@@ -115,6 +117,7 @@ export function createPasskeyAutofill(
     halt();
     generation += 1;
     running = false;
+    steps.handedOver();
     steps.done(await steps.signIn(response));
   }
 

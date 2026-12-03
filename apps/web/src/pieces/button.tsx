@@ -22,10 +22,19 @@ const shared = "inline-flex items-center justify-center font-bold text-body tran
 // its column, for the one main action of a step. With `href` it is a link
 // that looks the same, for an action that opens a page: it works with no
 // JavaScript. A link is never disabled, so its states drop `enabled:` and
-// `disabled:`.
+// `disabled:`. `busy` is the working state of an action that waits on the
+// server: the button keeps its place and fill, says those words instead of
+// its own, and isn't disabled, which would turn it dashed; its step, made
+// inert, is what stops a second press.
 export function Button(
   props: { kind: keyof typeof kinds; wide?: boolean; children: ReactNode } & (
-    | { type: "submit" | "button"; disabled?: boolean; autoFocus?: boolean; href?: never }
+    | {
+        type: "submit" | "button";
+        disabled?: boolean;
+        autoFocus?: boolean;
+        busy?: string | undefined;
+        href?: never;
+      }
     | {
         href: string;
         onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -58,9 +67,10 @@ export function Button(
       disabled={props.disabled}
       // biome-ignore lint/a11y/noAutofocus: only a dialog's safe action asks for it, so showModal() focuses that one and never the first, the destructive one; a closed dialog isn't rendered, so the page's load moves no focus.
       autoFocus={props.autoFocus}
+      aria-busy={props.busy ? true : undefined}
       className={`${shared} ${kinds[kind]}${width} enabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted`}
     >
-      {children}
+      {props.busy ?? children}
     </button>
   );
 }

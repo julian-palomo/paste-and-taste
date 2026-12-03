@@ -73,3 +73,58 @@ describe("signInWithPasskey", () => {
     });
   });
 });
+
+// The page shows its working state from the moment the browser hands over the
+// passkey, before the API is asked; a cancel hands over nothing.
+describe("handedOver", () => {
+  it("comes between the browser's answer and the API, on a sign-in", async () => {
+    const seen: string[] = [];
+
+    await signInWithPasskey({
+      getOptions: options,
+      get: async () => {
+        seen.push("browser");
+        return '{"id":"k"}';
+      },
+      handedOver: () => seen.push("handed over"),
+      signIn: async () => {
+        seen.push("api");
+        return { ok: true };
+      },
+    });
+
+    expect(seen).toEqual(["browser", "handed over", "api"]);
+  });
+
+  it("comes between the browser's answer and the API, on a passkey created", async () => {
+    const seen: string[] = [];
+
+    await createPasskey({
+      getOptions: options,
+      create: async () => {
+        seen.push("browser");
+        return '{"id":"k"}';
+      },
+      handedOver: () => seen.push("handed over"),
+      register: async () => {
+        seen.push("api");
+        return { ok: true };
+      },
+    });
+
+    expect(seen).toEqual(["browser", "handed over", "api"]);
+  });
+
+  it("doesn't come on a cancel", async () => {
+    const seen: string[] = [];
+
+    await signInWithPasskey({
+      getOptions: options,
+      get: cancelled,
+      handedOver: () => seen.push("handed over"),
+      signIn: ok,
+    });
+
+    expect(seen).toEqual([]);
+  });
+});

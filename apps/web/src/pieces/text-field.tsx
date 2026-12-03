@@ -21,6 +21,7 @@ export function TextField({
   autoFocus,
   maxLength,
   describedBy,
+  readOnly,
 }: {
   label: string;
   name: string;
@@ -35,6 +36,8 @@ export function TextField({
   autoFocus?: boolean;
   maxLength?: number;
   describedBy?: string | undefined;
+  // While its step is working: can't be typed in, and looks it.
+  readOnly?: boolean;
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -57,9 +60,10 @@ export function TextField({
         // biome-ignore lint/a11y/noAutofocus: a field is given the focus only after its form was sent, when it has an error or a notice to read out, so a screen reader reads the field with it.
         autoFocus={autoFocus}
         maxLength={maxLength}
+        readOnly={readOnly}
         aria-invalid={error ? true : undefined}
         aria-describedby={described || undefined}
-        className="h-control w-full rounded-control border-2 border-border-control bg-surface-raised px-5 text-body text-text aria-invalid:border-danger disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted"
+        className="h-control w-full rounded-control border-2 border-border-control bg-surface-raised px-5 text-body text-text aria-invalid:border-danger read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted"
       />
       {hint && (
         <p id={hintId} className="text-small text-text-muted">

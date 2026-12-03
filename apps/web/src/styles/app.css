@@ -30,3 +30,23 @@
     outline-offset: 2px;
   }
 }
+
+/* The passage between pages (DESIGN.md, section 7): a cross-fade the browser
+   draws between the old page and the new, on every same-origin navigation,
+   the code's forms with no JavaScript included. It lasts a duration token.
+   Under reduced motion it is switched off: the browser would run it anyway,
+   and the tokens' zero durations alone don't stop it everywhere. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--transition-duration-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

@@ -5,6 +5,7 @@ import { PasskeyFirstForm } from "../src/sign-in/passkey-view.tsx";
 import type { SignInErrorKind } from "../src/sign-in/relay.ts";
 import type { Session } from "../src/sign-in/sign-in.ts";
 import { SignInView } from "../src/sign-in/sign-in-view.tsx";
+import { type Working, WorkingContext } from "../src/sign-in/working.tsx";
 
 const actions = {
   sendCode: "/_serverFn/send-code",
@@ -21,19 +22,18 @@ const signedIn: Session = {
 const sent = { email: "ana@example.com", sentAt: 1 };
 const resent = { ...sent, resent: true as const };
 
-function render(
-  lang: Language,
-  props: {
-    session?: Session;
-    pending?: { email: string; sentAt?: number; resent?: true; remember?: true };
-    error?: SignInErrorKind;
-    step?: "passkey" | "passkey-added" | "email";
-    next?: string;
-    byInvitation?: boolean;
-    passkeyUsed?: boolean;
-  } = {},
-) {
-  return renderToString(
+type RenderProps = {
+  session?: Session;
+  pending?: { email: string; sentAt?: number; resent?: true; remember?: true };
+  error?: SignInErrorKind;
+  step?: "passkey" | "passkey-added" | "email";
+  next?: string;
+  byInvitation?: boolean;
+  passkeyUsed?: boolean;
+};
+
+function SignInViewFor({ lang, ...props }: RenderProps & { lang: Language }) {
+  return (
     <SignInView
       lang={lang}
       messages={messagesFor(lang)}
@@ -48,9 +48,12 @@ function render(
       passkeyRegister={null}
       passkeyUsed={props.passkeyUsed ?? false}
       passkeyFirst={<PasskeyFirstForm lang={lang} messages={messagesFor(lang)} next={props.next} />}
-    />,
+    />
   );
 }
+
+const render = (lang: Language, props: RenderProps = {}) =>
+  renderToString(<SignInViewFor lang={lang} {...props} />);
 
 const inputs = (html: string) => [...html.matchAll(/<input[^>]*>/g)].map(([tag]) => tag);
 const attribute = (tag: string, name: string) =>
@@ -680,6 +683,91 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     });
   });
 
+  // From the moment an action starts until the next page: the step can't be
+  // pressed or typed in, the button that carries the words says them, and a
+  // screen reader hears them from a status line outside the inert step.
+  describe("working", () => {
+    const working = (state: Working, props: Parameters<typeof render>[1] = {}) =>
+      renderToString(
+        <WorkingContext.Provider value={{ working: state, dispatch: () => {} }}>
+          <SignInViewFor lang={lang} {...props} />
+        </WorkingContext.Provider>,
+      );
+    const button = (html: string, label: string) =>
+      new RegExp(`<button[^>]*>${escapeRegExp(escaped(label))}</button>`).exec(html)?.[0] ?? "";
+    const section = (html: string) => /<section[^>]*>/.exec(html)?.[0] ?? "";
+
+    it("nothing on the step can be pressed, and the field can't be typed in", () => {
+      const html = working({ label: m.workingSending, on: actions.sendCode });
+      const email = inputs(html).find((tag) => attribute(tag, "name") === "email") ?? "";
+
+      expect(section(html)).toMatch(/\sinert=""/);
+      expect(section(html)).toContain('aria-busy="true"');
+      expect(email).toMatch(/\sreadOnly=""/i);
+    });
+
+    it("the button that started it says what is happening", () => {
+      const html = working({ label: m.workingSending, on: actions.sendCode });
+
+      expect(button(html, m.workingSending)).toContain('aria-busy="true"');
+      expect(html).not.toContain(`>${escaped(m.signInSendCode)}<`);
+    });
+
+    // Passkey autofill: the browser started it, so the step's main button
+    // carries the words.
+    it("with no button pressed, the step's main button says it", () => {
+      const html = working({ label: m.workingSigningIn, on: "main" });
+
+      expect(button(html, m.workingSigningIn)).toContain("w-full");
+    });
+
+    it.each([
+      [
+        "the code step's own button",
+        { pending: sent },
+        actions.signIn,
+        "workingSigningIn",
+        "signInEnter",
+      ],
+      [
+        "sending another code",
+        { pending: sent },
+        actions.sendCode,
+        "workingSending",
+        "signInResend",
+      ],
+      [
+        "another address",
+        { pending: sent },
+        actions.changeAddress,
+        "workingMoment",
+        "signInChangeAddress",
+      ],
+      ["signing out", { session: signedIn }, actions.signOut, "workingSigningOut", "signInSignOut"],
+    ] as const)("on %s, that button says it", (_, props, on, label, idle) => {
+      const html = working({ label: m[label], on }, props);
+
+      expect(button(html, m[label])).toContain('aria-busy="true"');
+      expect(html).not.toContain(`>${escaped(m[idle])}<`);
+    });
+
+    it("a screen reader hears the same words, from outside the inert step", () => {
+      const html = working({ label: m.workingSigningIn, on: "main" });
+      const status = /<p role="status"[^>]*>([^<]*)<\/p>/.exec(html);
+
+      expect(status?.[1]).toBe(escaped(m.workingSigningIn));
+      expect(html.indexOf('role="status"')).toBeGreaterThan(html.lastIndexOf("</section>"));
+    });
+
+    it("isn't there when nothing is working", () => {
+      const html = render(lang);
+
+      expect(section(html)).not.toContain("inert");
+      expect(html).not.toContain("aria-busy");
+      expect(/<p role="status"[^>]*>([^<]*)<\/p>/.exec(html)?.[1]).toBe("");
+    });
+  });
+
   describe("the privacy link", () => {
     it.each([
       ["the address step", {}],
@@ -697,8 +785,10 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(attribute(last, "class")?.split(" ")).toEqual(
         expect.arrayContaining(["text-small", "self-center"]),
       );
-      // Only closing tags after it: nothing else follows in the column.
-      expect(html.slice(html.lastIndexOf(last) + last.length)).toMatch(/^(<\/[a-z]+>)*$/);
+      // Only closing tags after it: nothing else follows in the column. The
+      // working state's status line sits after the column, outside it.
+      const column = html.slice(0, html.lastIndexOf("</section>") + "</section>".length);
+      expect(column.slice(column.lastIndexOf(last) + last.length)).toMatch(/^(<\/[a-z]+>)*$/);
     });
   });
 

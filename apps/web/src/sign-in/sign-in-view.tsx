@@ -7,6 +7,7 @@ import { TextField } from "../pieces/text-field.tsx";
 import { EnvelopeSent } from "./notice-drawing.tsx";
 import type { Pending, SignInErrorKind } from "./relay.ts";
 import type { Session } from "./sign-in.ts";
+import { useWorking } from "./working.tsx";
 
 // Where each form posts: a server function's address. The forms work with
 // no JavaScript, and each answers with a redirect back to this page.
@@ -85,23 +86,30 @@ export function SignInView(props: Props) {
 
 // A form that posts to a server function, with the page's language, which
 // the redirect goes back to.
+// `working` is what its button says while the page waits on the server: the
+// submit starts the working state and the browser still posts the form, whose
+// values it has taken before React renders again.
 function PostForm({
   action,
   lang,
   next,
+  working,
   children,
 }: {
   action: string;
   lang: Language;
   next?: string | undefined;
+  working: string;
   children: ReactNode;
 }) {
+  const { dispatch } = useWorking();
   return (
     <form
       action={action}
       method="post"
       encType="multipart/form-data"
       className="flex flex-col items-start gap-4"
+      onSubmit={() => dispatch({ type: "started", label: working, on: action })}
     >
       <input type="hidden" name="lang" value={lang} />
       {next && <input type="hidden" name="next" value={next} />}
@@ -139,6 +147,35 @@ function Notice({ id, text }: { id: string; text: string }) {
 // every width, with its heading and the lines under it centred.
 const column = "mx-auto flex w-full max-w-sm flex-col gap-8";
 
+// One step of the sign-in. While it works it is inert, so nothing on it can be
+// pressed or focused, links included, and a status line after it, outside
+// what is inert (which screen readers skip), says the same words.
+function Step({ children }: { children: ReactNode }) {
+  const { working } = useWorking();
+  return (
+    <>
+      <section
+        className={column}
+        inert={working !== null || undefined}
+        aria-busy={working !== null || undefined}
+      >
+        {children}
+      </section>
+      <p role="status" className="sr-only">
+        {working?.label ?? ""}
+      </p>
+    </>
+  );
+}
+
+// What a button says while its step works: the words, when the action is its
+// own, or when the browser started one and it is the step's main button.
+function useBusy() {
+  const { working } = useWorking();
+  return (on: string, main = false) =>
+    working && (working.on === on || (main && working.on === "main")) ? working.label : undefined;
+}
+
 // What the app keeps about whoever signs in: the last thing in each step's
 // column, small and centred. A plain <a>, so it works with no JavaScript.
 function PrivacyLink({ lang, messages }: { lang: Language; messages: Messages }) {
@@ -160,7 +197,7 @@ function PasskeyFirstStep({ lang, messages, error, next, passkeyFirst }: Props) 
   const shownError = fieldErrorOf(error, PASSKEY_FIRST_KINDS);
   const emailStep = `/${lang}/sign-in?${new URLSearchParams({ step: "email", ...(next ? { next } : {}) })}`;
   return (
-    <section className={column}>
+    <Step>
       <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInHeading}</h1>
       </div>
@@ -178,7 +215,7 @@ function PasskeyFirstStep({ lang, messages, error, next, passkeyFirst }: Props) 
         </a>
       </div>
       <PrivacyLink lang={lang} messages={messages} />
-    </section>
+    </Step>
   );
 }
 
@@ -195,13 +232,15 @@ function AddressStep({
   // A failed passkey is said next to the passkey; creating one happens only
   // from the offer, so passkey-not-created shows nothing here.
   const fieldError = fieldErrorOf(error, ADDRESS_FIELD_KINDS);
+  const busy = useBusy();
+  const { working } = useWorking();
   return (
-    <section className={column}>
+    <Step>
       <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInHeading}</h1>
         {byInvitation && <p className="text-body text-text-muted">{messages.signInInvitedOnly}</p>}
       </div>
-      <PostForm action={actions.sendCode} lang={lang} next={next}>
+      <PostForm action={actions.sendCode} lang={lang} next={next} working={messages.workingSending}>
         <TextField
           label={messages.signInEmail}
           name="email"
@@ -213,6 +252,7 @@ function AddressStep({
           defaultValue={pending?.email}
           error={fieldError && errorText(messages, fieldError)}
           autoFocus={fieldError !== undefined}
+          readOnly={working !== null}
         />
         {/* The page's only remember box, for both ways in: the code step
             sends it on, and the passkey reads this box (passkey.tsx). */}
@@ -224,7 +264,7 @@ function AddressStep({
             defaultChecked={pending?.remember === true}
           />
         </div>
-        <Button kind="main" type="submit" wide>
+        <Button kind="main" type="submit" wide busy={busy(actions.sendCode, true)}>
           {messages.signInSendCode}
         </Button>
       </PostForm>
@@ -233,7 +273,7 @@ function AddressStep({
         {error === "passkey-failed" && <Alert text={errorText(messages, error)} />}
       </div>
       <PrivacyLink lang={lang} messages={messages} />
-    </section>
+    </Step>
   );
 }
 
@@ -257,8 +297,10 @@ function CodeStep({
   const noticeId = useId();
   // Ticked on the email step: sent on with the code, and with another code.
   const remember = pending?.remember && <input type="hidden" name="remember" value="on" />;
+  const busy = useBusy();
+  const { working } = useWorking();
   return (
-    <section className={column}>
+    <Step>
       <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInCodeHeading}</h1>
         <p className="text-body">
@@ -278,7 +320,7 @@ function CodeStep({
           {errorText(messages, "too-soon")}
         </p>
       )}
-      <PostForm action={actions.signIn} lang={lang} next={next}>
+      <PostForm action={actions.signIn} lang={lang} next={next} working={messages.workingSigningIn}>
         <TextField
           label={messages.signInCode}
           name="code"
@@ -290,30 +332,41 @@ function CodeStep({
           error={fieldError && errorText(messages, fieldError)}
           autoFocus={fieldError !== undefined || resent || tooSoon}
           describedBy={resent || tooSoon ? noticeId : undefined}
+          readOnly={working !== null}
         />
         {remember}
-        <Button kind="main" type="submit" wide>
+        <Button kind="main" type="submit" wide busy={busy(actions.signIn, true)}>
           {messages.signInEnter}
         </Button>
       </PostForm>
       {/* Side by side and centred, two lines when the column is too narrow;
           each still its own form, sent with no JavaScript. */}
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-        <PostForm action={actions.sendCode} lang={lang} next={next}>
+        <PostForm
+          action={actions.sendCode}
+          lang={lang}
+          next={next}
+          working={messages.workingSending}
+        >
           <input type="hidden" name="email" value={email} />
           {remember}
-          <Button kind="text" type="submit">
+          <Button kind="text" type="submit" busy={busy(actions.sendCode)}>
             {messages.signInResend}
           </Button>
         </PostForm>
-        <PostForm action={actions.changeAddress} lang={lang} next={next}>
-          <Button kind="text" type="submit">
+        <PostForm
+          action={actions.changeAddress}
+          lang={lang}
+          next={next}
+          working={messages.workingMoment}
+        >
+          <Button kind="text" type="submit" busy={busy(actions.changeAddress)}>
             {messages.signInChangeAddress}
           </Button>
         </PostForm>
       </div>
       <PrivacyLink lang={lang} messages={messages} />
-    </section>
+    </Step>
   );
 }
 
@@ -331,8 +384,9 @@ function SignedIn({
   const shownError = error === "code-not-sent" ? undefined : error;
   // An account that has a passkey isn't offered another.
   const offered = step === "passkey" && !hasPasskey;
+  const busy = useBusy();
   return (
-    <section className={column}>
+    <Step>
       <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInSignedInHeading}</h1>
         <p className="text-body">
@@ -371,13 +425,13 @@ function SignedIn({
       )}
       {!offered && shownError && <Alert text={errorText(messages, shownError)} />}
       <div className="flex justify-center">
-        <PostForm action={actions.signOut} lang={lang}>
-          <Button kind="text" type="submit">
+        <PostForm action={actions.signOut} lang={lang} working={messages.workingSigningOut}>
+          <Button kind="text" type="submit" busy={busy(actions.signOut)}>
             {messages.signInSignOut}
           </Button>
         </PostForm>
       </div>
       <PrivacyLink lang={lang} messages={messages} />
-    </section>
+    </Step>
   );
 }

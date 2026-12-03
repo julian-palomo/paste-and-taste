@@ -14,6 +14,7 @@ import {
 } from "../../sign-in/sign-in.functions.ts";
 import { SignInView } from "../../sign-in/sign-in-view.tsx";
 import { signUpByInvitation } from "../../sign-in/sign-up.ts";
+import { WorkingProvider } from "../../sign-in/working.tsx";
 
 // Outside development the loader's notFound() makes it the root's not-found
 // page, with status 404. ?error= and ?step= come from the page's address,
@@ -57,25 +58,27 @@ function SignInPage() {
   const { error, step, next } = Route.useSearch();
   const messages = messagesFor(lang);
   return (
-    <SignInView
-      lang={lang}
-      messages={messages}
-      session={session}
-      pending={pending}
-      error={error}
-      step={step}
-      next={next}
-      byInvitation={signUpByInvitation}
-      actions={{
-        sendCode: sendCodeForm.url,
-        signIn: signInForm.url,
-        changeAddress: changeAddressForm.url,
-        signOut: signOutForm.url,
-      }}
-      passkeySignIn={<PasskeySignIn lang={lang} messages={messages} next={next} />}
-      passkeyRegister={<PasskeyRegister lang={lang} messages={messages} />}
-      passkeyUsed={passkeyUsed}
-      passkeyFirst={<PasskeyFirst lang={lang} messages={messages} next={next} />}
-    />
+    <WorkingProvider>
+      <SignInView
+        lang={lang}
+        messages={messages}
+        session={session}
+        pending={pending}
+        error={error}
+        step={step}
+        next={next}
+        byInvitation={signUpByInvitation}
+        actions={{
+          sendCode: sendCodeForm.url,
+          signIn: signInForm.url,
+          changeAddress: changeAddressForm.url,
+          signOut: signOutForm.url,
+        }}
+        passkeySignIn={<PasskeySignIn lang={lang} messages={messages} next={next} />}
+        passkeyRegister={<PasskeyRegister lang={lang} messages={messages} />}
+        passkeyUsed={passkeyUsed}
+        passkeyFirst={<PasskeyFirst lang={lang} messages={messages} next={next} />}
+      />
+    </WorkingProvider>
   );
 }

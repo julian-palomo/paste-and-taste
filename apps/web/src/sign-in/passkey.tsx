@@ -23,6 +23,7 @@ import {
   passkeySignInOptionsFn,
   registerPasskeyFn,
 } from "./sign-in.functions.ts";
+import { useWorking } from "./working.tsx";
 
 // The passkey buttons. WebAuthn runs only in the browser, so they render
 // nothing on the server and appear once JavaScript has run, and only where
@@ -95,17 +96,21 @@ const createCredential = async (optionsJson: string) =>
     }),
   );
 
-const signInWithPasskey = (rememberMe: boolean) =>
+// `handedOver` starts the page's working state once the browser has given the
+// passkey, before the API is asked.
+const signInWithPasskey = (rememberMe: boolean, handedOver: () => void) =>
   signInWithPasskeyFlow({
     getOptions: () => passkeySignInOptionsFn(),
     get: getCredential,
+    handedOver,
     signIn: (responseJson) => passkeySignInFn({ data: { responseJson, rememberMe } }),
   });
 
-const createPasskey = () =>
+const createPasskey = (handedOver: () => void) =>
   createPasskeyFlow({
     getOptions: () => passkeyRegistrationOptionsFn(),
     create: createCredential,
+    handedOver,
     register: (responseJson) => registerPasskeyFn({ data: { responseJson } }),
   });
 
@@ -131,14 +136,27 @@ export function PasskeyFirst({
   next: string | undefined;
 }) {
   const supported = useSupported();
+  const { working, dispatch } = useWorking();
+  const signingIn = () =>
+    dispatch({ type: "started", label: messages.workingSigningIn, on: "main" });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     if (!supported) return;
     event.preventDefault();
-    go(lang, next, await signInWithPasskey(rememberTicked()));
+    const result = await signInWithPasskey(rememberTicked(), signingIn);
+    if (!result.ok) dispatch({ type: "failed" });
+    go(lang, next, result);
   }
 
-  return <PasskeyFirstForm lang={lang} messages={messages} next={next} onSubmit={onSubmit} />;
+  return (
+    <PasskeyFirstForm
+      lang={lang}
+      messages={messages}
+      next={next}
+      onSubmit={onSubmit}
+      busy={working?.on === "main" ? working.label : undefined}
+    />
+  );
 }
 
 export function PasskeySignIn({
@@ -152,6 +170,7 @@ export function PasskeySignIn({
 }) {
   const supported = useSupported();
   const autofill = useRef<PasskeyAutofill | undefined>(undefined);
+  const { working, dispatch } = useWorking();
 
   // The autofill starts when the email field gets the focus, never on load,
   // and stops while the tab is hidden (wireAutofill), within its budget.
@@ -162,6 +181,9 @@ export function PasskeySignIn({
         available: conditionalAvailable,
         getOptions: () => passkeySignInOptionsFn(),
         get: getConditional,
+        // The browser started it: the step's main button carries the words.
+        handedOver: () =>
+          dispatch({ type: "started", label: messages.workingSigningIn, on: "main" }),
         signIn: (responseJson) =>
           passkeySignInFn({ data: { responseJson, rememberMe: rememberTicked() } }),
         done: (result) => go(lang, next, result),
@@ -191,26 +213,41 @@ export function PasskeySignIn({
       autofill.current = undefined;
       unwire();
     };
-  }, [supported, lang, next]);
+  }, [supported, lang, next, dispatch, messages]);
 
   if (!supported) return null;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const run = () => signInWithPasskey(rememberTicked());
-    go(lang, next, autofill.current ? await passkeyButton(autofill.current, run) : await run());
+    const run = () =>
+      signInWithPasskey(rememberTicked(), () =>
+        dispatch({ type: "started", label: messages.workingSigningIn, on: "passkey" }),
+      );
+    const result = autofill.current ? await passkeyButton(autofill.current, run) : await run();
+    if (!result.ok) dispatch({ type: "failed" });
+    go(lang, next, result);
   }
 
-  return <PasskeySignInForm messages={messages} onSubmit={onSubmit} />;
+  return (
+    <PasskeySignInForm
+      messages={messages}
+      onSubmit={onSubmit}
+      busy={working?.on === "passkey" ? working.label : undefined}
+    />
+  );
 }
 
 export function PasskeyRegister({ lang, messages }: { lang: Language; messages: Messages }) {
   const supported = useSupported();
+  const { working, dispatch } = useWorking();
   if (!supported) return null;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = await createPasskey();
+    const result = await createPasskey(() =>
+      dispatch({ type: "started", label: messages.workingCreating, on: "main" }),
+    );
+    if (!result.ok) dispatch({ type: "failed" });
     window.location.assign(
       `/${lang}/sign-in?step=${result.ok ? "passkey-added" : `passkey&error=${result.error}`}`,
     );
@@ -218,7 +255,12 @@ export function PasskeyRegister({ lang, messages }: { lang: Language; messages: 
 
   return (
     <form onSubmit={onSubmit} className="w-full">
-      <Button kind="main" type="submit" wide>
+      <Button
+        kind="main"
+        type="submit"
+        wide
+        busy={working?.on === "main" ? working.label : undefined}
+      >
         {messages.signInCreatePasskey}
       </Button>
     </form>
