@@ -6,6 +6,19 @@ import { Button } from "../pieces/button.tsx";
 // "o", then a text action in its own form. No hook and no server import, so
 // tests render it on Node; passkey.tsx decides whether it shows and what a
 // press does.
+// The thin "o" between two ways in; a second way in always comes after it
+// (DESIGN.md, section 10). For the eye only: a screen reader reads the two
+// ways in as they are.
+export function OrDivider({ messages }: { messages: Messages }) {
+  return (
+    <div aria-hidden="true" className="flex w-full items-center gap-3 text-small text-text-muted">
+      <span className="h-px flex-1 bg-border" />
+      <span>{messages.signInOr}</span>
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
+
 export function PasskeySignInForm({
   messages,
   onSubmit,
@@ -18,12 +31,7 @@ export function PasskeySignInForm({
 }) {
   return (
     <div className="flex flex-col items-center gap-4">
-      {/* For the eye only: a screen reader reads the two ways in as they are. */}
-      <div aria-hidden="true" className="flex w-full items-center gap-3 text-small text-text-muted">
-        <span className="h-px flex-1 bg-border" />
-        <span>{messages.signInOr}</span>
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      <OrDivider messages={messages} />
       <form onSubmit={onSubmit}>
         <Button kind="text" type="submit" busy={busy}>
           {messages.signInWithPasskey}

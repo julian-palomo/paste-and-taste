@@ -700,13 +700,29 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
 
     // Outside the form: with no JavaScript the button goes to the email
     // step, whose address would drop the tick.
-    it("asks to keep the session once, under the button and outside its form", () => {
+    // A box that changes what a main button does comes before it, as on the
+    // email step; outside its form, or with no JavaScript the email step's
+    // address would get the tick and drop it.
+    it("asks to keep the session once, before the button and outside its form", () => {
       const html = render(lang, { passkeyUsed: true });
       const boxes = inputs(html).filter((tag) => attribute(tag, "name") === "remember");
 
       expect(boxes).toHaveLength(1);
       expect(form(html)).not.toContain('name="remember"');
-      expect(html.indexOf('name="remember"')).toBeGreaterThan(html.indexOf("</form>"));
+      expect(html.indexOf('name="remember"')).toBeLessThan(html.search(/<form[^>]*method="get"/));
+    });
+
+    // A second way in comes after the "o" divider, as the passkey does on
+    // the email step: heading, box, main button, divider, the email, privacy.
+    it("puts the email after the button and the divider", () => {
+      const html = render(lang, { passkeyUsed: true });
+      const divider = /<div aria-hidden="true"[^>]*>.*?<\/div>/.exec(html);
+      const email = html.indexOf(`>${escaped(m.signInUseEmail)}<`);
+
+      expect(divider?.[0]).toContain(`>${m.signInOr}<`);
+      expect(divider?.index).toBeGreaterThan(html.indexOf("</form>"));
+      expect(email).toBeGreaterThan(divider?.index ?? Number.POSITIVE_INFINITY);
+      expect(html.indexOf(`>${m.signInPrivacy}<`)).toBeGreaterThan(email);
     });
 
     it("says a failed passkey under the button", () => {

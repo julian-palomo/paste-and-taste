@@ -203,11 +203,13 @@ asks for dark (`prefers-color-scheme`).
     browsers without it (the owner, 3 December 2026, issues #144 and #148);
   - where a passkey was used in the browser before (the mark of
     [the record](docs/adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md)),
-    the sign-in opens passkey-first: "Entrar" and one main button, "Entrar con
-    tu llave de acceso", "Mantener la sesión iniciada" centred under it, and
-    "Usar mi correo electrónico" as a text action to the email step. With no
-    JavaScript the button opens the email step, so nobody is stuck (the
-    owner, 3 December 2026, issue #148);
+    the sign-in opens passkey-first, in this order: "Entrar", "Mantener la
+    sesión iniciada" centred, the one main button "Entrar con tu llave de
+    acceso", the thin "o" divider, "Usar mi correo electrónico" as a text
+    action to the email step, and "Privacidad". With no JavaScript the button
+    opens the email step, so nobody is stuck (the owner, 3 December 2026,
+    issue #148: the box above the button and the divider before the email,
+    to match the email step);
   - an account that has a passkey isn't offered another (#148).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
   and no shadows beyond a 2px line under a card. The web app's button, text
@@ -403,6 +405,18 @@ each rule (`.claude/rules/web.md`).
   shows (the owner, 3 December 2026, issue #148: after a passkey, the page
   "vuelve a la web, aparece la web que ya había salido y luego se
   redirecciona").
+- **A box that changes what a main button does comes before that button,
+  and a second way in always comes after the "o" divider** (the owner, 3
+  December 2026, on passkey-first). The box is read when the button is
+  pressed, so it is seen first; the divider tells the second way from the
+  first. Checked on every screen on 3 December 2026: only the sign-in and the
+  showcase have boxes, and only the sign-in has a second way in. The email
+  step ("Mantener la sesión iniciada" before "Enviar código", the passkey
+  after the divider), passkey-first (the box before its button, the email
+  after the divider) and the showcase (its boxes before "Send") follow it.
+  The code step, the signed-in page, the passkey offer, the account and its
+  deletion, the recipes, the privacy page, the health page and the home have
+  neither.
 - **A main button waits only for a single field with an exact form.** On a
   step whose one field must hold something the page can check exactly (the
   six-digit code), the main button is `aria-disabled` until it does: still

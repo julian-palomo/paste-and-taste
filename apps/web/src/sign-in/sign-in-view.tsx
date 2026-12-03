@@ -6,6 +6,7 @@ import { Checkbox } from "../pieces/checkbox.tsx";
 import { TextField } from "../pieces/text-field.tsx";
 import { pressBeforeCode, watchCode } from "./code.ts";
 import { EnvelopeSent } from "./notice-drawing.tsx";
+import { OrDivider } from "./passkey-view.tsx";
 import type { Pending, SignInErrorKind } from "./relay.ts";
 import type { Session } from "./sign-in.ts";
 import { useWorking } from "./working.tsx";
@@ -212,15 +213,19 @@ function PasskeyFirstStep({ lang, messages, error, next, passkeyFirst }: Props) 
       <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInHeading}</h1>
       </div>
+      {/* The box changes what the button does, so it comes first, as on the
+          email step; outside the button's form, since the passkey reads it by
+          its name and a press with no JavaScript would drop it. */}
       <div className="flex flex-col gap-4">
-        {passkeyFirst}
-        {/* Outside the button's form: the passkey reads it by its name. */}
         <div className="flex w-full justify-center">
           <Checkbox label={messages.signInRemember} name="remember" value="on" />
         </div>
+        {passkeyFirst}
         {shownError && <Alert text={errorText(messages, shownError)} />}
       </div>
-      <div className="flex justify-center">
+      {/* The email is the second way in, after the divider. */}
+      <div className="flex flex-col items-center gap-4">
+        <OrDivider messages={messages} />
         <a href={emailStep} className={textActionLink}>
           {messages.signInUseEmail}
         </a>
