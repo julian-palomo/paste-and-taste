@@ -5,6 +5,7 @@ import { withConfig } from "../config/config.middleware.ts";
 import type { WebConfig } from "../config/config.ts";
 import { type Language, parseLanguage } from "../i18n/i18n.ts";
 import { formResponse, relayHeaders } from "../session/relay.ts";
+import { readPasskeyMark } from "./passkey-mark.ts";
 import { parseNext, readPending, type SignInErrorKind } from "./relay.ts";
 import {
   changeAddress,
@@ -55,7 +56,14 @@ export const getSignInPage = createServerFn({ method: "GET" })
     const session = await readSession(
       deps(context, (cookie) => appendResponseHeader("set-cookie", cookie)),
     );
-    return { shown: true as const, origin: context.origin, session, pending: pending() };
+    return {
+      shown: true as const,
+      origin: context.origin,
+      session,
+      pending: pending(),
+      // A passkey was used in this browser: the page opens with it.
+      passkeyUsed: readPasskeyMark(getRequestHeader("cookie")),
+    };
   });
 
 export const sendCodeForm = createServerFn({ method: "POST" })

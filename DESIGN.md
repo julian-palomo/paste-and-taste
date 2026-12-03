@@ -180,7 +180,9 @@ asks for dark (`prefers-color-scheme`).
     it). Until then it was below "Entrar" on the code step, where the owner
     had put it on 28 November knowing it is seen less there;
   - the main button is never disabled until something is typed: that needs
-    JavaScript and doesn't say why;
+    JavaScript and doesn't say why. Narrowed on 3 December 2026 (#148): the
+    code step's "Entrar" waits for the six digits, under section 10's rule for
+    a single field with an exact form; "Enviar código" stays as it was;
   - asking for another code too soon is said on a centred line where the
     notice goes, not as a red field, since it is about the button and not the
     code typed (the owner, 28 November 2026);
@@ -192,11 +194,23 @@ asks for dark (`prefers-color-scheme`).
     then "Entrar con una llave de acceso" as a text action (the owner, 1
     December 2026, issue #132);
   - the email field offers the person's passkey among its own suggestions,
-    where the browser can and the device has one, so the passkey comes
-    first without a button that fails for someone who has none; "Entrar con
-    una llave de acceso" stays under the divider, for a passkey on another
-    device and for browsers without it (the owner, 3 December 2026, issue
-    #144).
+    where the browser can and the device has one, once the person taps the
+    field or types in it: nothing asks on load, nor on the focus the page
+    gives the field after an error, so someone with no passkey, who has just
+    signed out, or who only mistyped an address is asked nothing they didn't
+    start. "Entrar con una llave de
+    acceso" stays under the divider, for a passkey on another device and for
+    browsers without it (the owner, 3 December 2026, issues #144 and #148);
+  - where a passkey was used in the browser before (the mark of
+    [the record](docs/adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md)),
+    the sign-in opens passkey-first, in this order: "Entrar", "Mantener la
+    sesión iniciada" centred, the one main button "Entrar con tu llave de
+    acceso", the thin "o" divider, "Usar mi correo electrónico" as a text
+    action to the email step, and "Privacidad". With no JavaScript the button
+    opens the email step, so nobody is stuck (the owner, 3 December 2026,
+    issue #148: the box above the button and the divider before the email,
+    to match the email step);
+  - an account that has a passkey isn't offered another (#148).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
   and no shadows beyond a 2px line under a card. The web app's button, text
   field and card are built with these values; rows are not built yet.
@@ -293,6 +307,16 @@ The rule (proposed, and the owner liked what it produced):
   the card is simply there.
 - Entrances are staggered. Big animations are only for waits and for entering
   a page.
+- **Decided** on 3 December 2026 (issue #148): **the passage between pages is
+  a cross-fade**, a cross-document view transition the stylesheet asks for
+  (`@view-transition { navigation: auto; }` in `apps/web/src/styles/app.css`),
+  lasting 0.3 seconds, a duration of its own (the owner, 3 December 2026). It
+  only fades: a slide was rejected (section 12). It needs no JavaScript, so it
+  reaches every page change in the app: links, the forms of the sign-in, the
+  account and the recipes, and the pages a script opens after a passkey.
+  Under reduced motion the stylesheet switches it off, since browsers run it
+  otherwise. Where a browser lacks it (MDN: limited availability), the page
+  simply changes, as before.
 - With `prefers-reduced-motion: reduce` nothing decorative moves.
 - It is made as
   [`docs/adr/2026-11-23-tailwind-and-css-motion.md`](docs/adr/2026-11-23-tailwind-and-css-motion.md)
@@ -352,7 +376,16 @@ each rule (`.claude/rules/web.md`).
   dígitos para entrar", 1 December 2026).
 - **Boxes, labels and errors.** A checkbox's row is centred. A field's label
   stays at the left, above its field. An error reads from the left edge when
-  it wraps: centred while it fits on one line, left-aligned once it doesn't.
+  it wraps: centred while it fits on one line, left-aligned once it doesn't
+  (every field's, through the text field piece's `FieldError`).
+- **A short code is centred; everything else typed reads from the left.** A
+  field whose content is a short code of a fixed length (the sign-in's six
+  digits) shows it centred and a little spaced (0.15em). Every other field,
+  an email address among them, reads from the left: an address is long,
+  moves while it is typed, and is what the browser fills in (the owner, 3
+  December 2026). The label stays at the left either way; whether a short
+  code's label is centred too is open, for the owner to pick from
+  screenshots.
 - **A destructive action is confirmed the same way everywhere**, deleting a
   recipe or the account. With JavaScript, a sheet rises from the bottom over
   the page; without it, a page of its own with the same content. Both send
@@ -362,6 +395,52 @@ each rule (`.claude/rules/web.md`).
   native `<dialog>` that rises from the bottom edge (`animate-rise`).
 - **Drawings are flat food and utensils with no faces** (section 6). Faces
   are "muy infantil" (2 December 2026).
+- **An action that waits on the server shows its working state.** From the
+  moment it starts (a press, or the browser handing over a passkey) until the
+  next page shows, its label says what is happening, in the gerund:
+  "Entrando…", "Enviando…", "Creando…", "Saliendo…", or "Un momento…" when no
+  verb fits. The step's fields can't be typed in and look it, in the muted
+  text and outline. Nothing else on the step can be pressed. A screen reader
+  hears the same words. If the wait goes on past a second, a spinner shows,
+  hanging off the end of the words and taking no room, so neither the words
+  nor the button move: an 18px ring in the text colour, its track at 30%,
+  one turn in 0.8 seconds, 10px from the words. Under a second a looping
+  animation only distracts (Nielsen Norman Group, "Progress Indicators"), so
+  a short wait shows the words alone; under reduced motion it is the words
+  alone too. When the browser started the action (passkey autofill), the
+  step's main button carries the words. A failed action keeps its working
+  state until the next page shows its error; with no connection the browser
+  shows its own page instead. With no JavaScript, the browser's own loading
+  shows (the owner, 3 December 2026, issue #148: after a passkey, the page
+  "vuelve a la web, aparece la web que ya había salido y luego se
+  redirecciona").
+- **A box that changes what a main button does comes before that button,
+  and a second way in always comes after the "o" divider** (the owner, 3
+  December 2026, on passkey-first). The box is read when the button is
+  pressed, so it is seen first; the divider tells the second way from the
+  first. Checked on every screen on 3 December 2026: only the sign-in and the
+  showcase have boxes, and only the sign-in has a second way in. The email
+  step ("Mantener la sesión iniciada" before "Enviar código", the passkey
+  after the divider), passkey-first (the box before its button, the email
+  after the divider) and the showcase (its boxes before "Send") follow it.
+  The code step, the signed-in page, the passkey offer, the account and its
+  deletion, the recipes, the privacy page, the health page and the home have
+  neither.
+- **A main button waits only for a single field with an exact form.** On a
+  step whose one field must hold something the page can check exactly (the
+  six-digit code), the main button is `aria-disabled` until it does: still
+  focusable, with the disabled look, from the first frame where scripts run.
+  A press before then sends nothing, keeps the focus on the field, and says
+  why on it ("Escribe los 6 dígitos del código."). With no JavaScript it is
+  active, and the server checks. Where the content is free text (an email
+  address, a recipe's title) or the form has several fields, the button
+  stays active and a press says what is missing on the field. Today this is
+  the code step only; "Enviar código" and "Guardar receta" stay active (the
+  owner, 3 December 2026).
+
+A working state is not a wait (section 8): it lasts a moment, about half a
+second in the owner's recording, and has words; a wait is for what takes
+seconds, such as bringing in a recipe, and has its kitchen drawing.
 
 Filters and tags stay the pills of section 5: they choose, they aren't
 actions (proposed).
@@ -484,11 +563,12 @@ unless the owner decides otherwise for that screen. Screen by screen:
 (decided above). Drawn, "Ver" is a chip; the rules make it a text action. The
 owner hasn't said which holds.
 
-The built screens: the sign-in's email step, code step, signed-in page and
-passkey offer follow the rules (issue #132). The recipe pages (the list, a
-recipe, its form and the page that asks before a delete) were built before
-them: their titles sit at the left and their main buttons don't span the
-column.
+The built screens: the sign-in's email step, passkey-first step, code step,
+signed-in page and passkey offer follow the rules (issues #132 and #148),
+the working state included. The recipe pages (the list, a recipe, its form
+and the page that asks before a delete) were built before them: their titles
+sit at the left and their main buttons don't span the column. They and the
+account page wait on the server with no working state yet.
 
 All the screens live on the owner's private design canvas. A copy of the
 screens of rounds 11 and 12 is in [`docs/design/screens/`](docs/design/screens),
@@ -516,6 +596,8 @@ as the canvas holds them; the earlier rounds are only on the canvas.
   the greens, a bottle green was not chosen and an olive read as brown.
 - A colour per step.
 - Faces on food.
+- A slide between pages: too showy (the owner, 3 December 2026, on the
+  prototype). The passage is a cross-fade (section 7).
 - As the mark: the stirring pot, a tomato with a spoon behind it, a mortar
   above the name (the competitor Pestle already uses a mortar), the "&" inside
   a frying pan, and the name in three colours.

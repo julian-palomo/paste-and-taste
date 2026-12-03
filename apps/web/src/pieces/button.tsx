@@ -6,26 +6,44 @@ const filled =
   "h-control rounded-control px-6 disabled:border-2 disabled:border-dashed disabled:border-border-control disabled:bg-transparent";
 
 const kinds = {
-  main: `${filled} bg-main-button text-on-main-button enabled:hover:bg-main-button-hover`,
-  secondary: `${filled} bg-chip text-text enabled:hover:bg-accent-middle`,
+  main: `${filled} bg-main-button text-on-main-button enabled:not-aria-disabled:hover:bg-main-button-hover`,
+  secondary: `${filled} bg-chip text-text enabled:not-aria-disabled:hover:bg-accent-middle`,
   // The one filled red action of a page, such as deleting the account.
-  danger: `${filled} bg-danger-button text-on-danger-button enabled:hover:bg-danger-button-hover`,
+  danger: `${filled} bg-danger-button text-on-danger-button enabled:not-aria-disabled:hover:bg-danger-button-hover`,
   // An action beside the main one: underlined accent text with no fill and no
   // border, still a touch target. Disabled, it loses the underline.
-  text: "min-h-touch px-3 text-accent underline underline-offset-4 enabled:hover:text-text disabled:no-underline",
+  text: "min-h-touch px-3 text-accent underline underline-offset-4 enabled:not-aria-disabled:hover:text-text disabled:no-underline",
 };
 
 const shared = "inline-flex items-center justify-center font-bold text-body transition-colors";
+
+// A button that waits for something typed first: aria-disabled, so it keeps
+// the focus and still answers a press, with the disabled look (DESIGN.md,
+// section 10). Its hover fill is off (not-aria-disabled: above).
+const waitingLook =
+  "aria-disabled:border-2 aria-disabled:border-dashed aria-disabled:border-border-control aria-disabled:bg-transparent aria-disabled:text-text-muted aria-disabled:cursor-not-allowed";
 
 // A button. `type` has no default: HTML's is "submit", so a button written
 // without one would submit its form by accident. `wide` makes it as wide as
 // its column, for the one main action of a step. With `href` it is a link
 // that looks the same, for an action that opens a page: it works with no
 // JavaScript. A link is never disabled, so its states drop `enabled:` and
-// `disabled:`.
+// `disabled:`. `busy` is the working state of an action that waits on the
+// server: the button keeps its place, width and fill, says those words over
+// its own, shows a spinner after a second, and isn't disabled, which would
+// turn it dashed; its step, made inert, is what stops a second press.
 export function Button(
   props: { kind: keyof typeof kinds; wide?: boolean; children: ReactNode } & (
-    | { type: "submit" | "button"; disabled?: boolean; autoFocus?: boolean; href?: never }
+    | {
+        type: "submit" | "button";
+        disabled?: boolean;
+        autoFocus?: boolean;
+        busy?: string | undefined;
+        // Waits for something typed first: aria-disabled, not disabled.
+        waiting?: boolean;
+        onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+        href?: never;
+      }
     | {
         href: string;
         onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -40,7 +58,7 @@ export function Button(
     const link = kinds[kind]
       .split(" ")
       .filter((name) => !name.startsWith("disabled:"))
-      .map((name) => name.replace(/^enabled:/, ""))
+      .map((name) => name.replace(/^enabled:/, "").replace(/^not-aria-disabled:/, ""))
       .join(" ");
     return (
       <a
@@ -58,9 +76,32 @@ export function Button(
       disabled={props.disabled}
       // biome-ignore lint/a11y/noAutofocus: only a dialog's safe action asks for it, so showModal() focuses that one and never the first, the destructive one; a closed dialog isn't rendered, so the page's load moves no focus.
       autoFocus={props.autoFocus}
-      className={`${shared} ${kinds[kind]}${width} enabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted`}
+      aria-busy={props.busy ? true : undefined}
+      aria-disabled={props.waiting ? true : undefined}
+      onClick={props.onClick}
+      className={`${shared} ${kinds[kind]}${width}${props.busy ? " relative" : ""} enabled:not-aria-disabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted ${waitingLook}`}
     >
-      {children}
+      {props.busy === undefined ? (
+        children
+      ) : (
+        <>
+          {/* The resting words keep the button's width, unseen; the working
+              words sit over them, centred, and the spinner hangs off their
+              end: neither takes room, so the words never move. */}
+          <span className="invisible">{children}</span>
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="relative whitespace-nowrap">
+              {props.busy}
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 left-full ms-spinner-gap -translate-y-1/2 animate-appear-late motion-reduce:invisible"
+              >
+                <span className="spinner animate-turn" />
+              </span>
+            </span>
+          </span>
+        </>
+      )}
     </button>
   );
 }

@@ -267,13 +267,13 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The signed-in user. When the session is renewed, the response carries the renewed cookie. */
+                /** @description The signed-in user, and whether the account has a passkey. When the session is renewed, the response carries the renewed cookie. */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["SignedIn"];
+                        "application/json": components["schemas"]["Session"];
                     };
                 };
                 /** @description There is no session. */
@@ -1116,6 +1116,9 @@ export interface components {
             email: string;
             code: string;
             rememberMe: boolean;
+        };
+        Session: components["schemas"]["SignedIn"] & {
+            hasPasskey: boolean;
         };
         SignedOut: {
             /** @enum {boolean} */

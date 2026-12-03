@@ -149,6 +149,24 @@
           "rememberMe"
         ]
       },
+      "Session": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SignedIn"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "hasPasskey": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "hasPasskey"
+            ]
+          }
+        ]
+      },
       "SignedOut": {
         "type": "object",
         "properties": {
@@ -667,11 +685,11 @@
       "get": {
         "responses": {
           "200": {
-            "description": "The signed-in user. When the session is renewed, the response carries the renewed cookie.",
+            "description": "The signed-in user, and whether the account has a passkey. When the session is renewed, the response carries the renewed cookie.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignedIn"
+                  "$ref": "#/components/schemas/Session"
                 }
               }
             }

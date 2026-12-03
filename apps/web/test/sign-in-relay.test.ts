@@ -40,7 +40,7 @@ describe("relayHeaders", () => {
   // the API's.
   it("passes the browser's cookies on without the web app's own", () => {
     const cookie =
-      "better-auth.session_token=abc; sign_in_pending=%7B%7D; recipe_draft_0=x; recipe_draft_1=y; theme=dark";
+      "better-auth.session_token=abc; sign_in_pending=%7B%7D; recipe_draft_0=x; recipe_draft_1=y; passkey_used=1; theme=dark";
 
     expect(relayHeaders((name) => (name === "cookie" ? cookie : undefined))).toEqual({
       cookie: "better-auth.session_token=abc; theme=dark",

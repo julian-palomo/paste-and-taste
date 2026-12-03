@@ -22,7 +22,7 @@ export function relayHeaders(get: (name: string) => string | undefined): Record<
 // The web app's own cookies, which hold the address being signed in with and
 // a recipe's draft: they never go to the API. Keep this in step with the
 // cookies the web app sets (src/sign-in/relay.ts, src/recipes/recipe-form.ts).
-const OWN_COOKIE = /^(sign_in_pending|recipe_draft_\d+)=/;
+const OWN_COOKIE = /^(sign_in_pending|recipe_draft_\d+|passkey_used)=/;
 
 function withoutOwnCookies(header: string | undefined): string | undefined {
   return header

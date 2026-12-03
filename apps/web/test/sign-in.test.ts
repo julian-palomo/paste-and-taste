@@ -81,7 +81,7 @@ const calls = [
     (d: SignInDeps) => signIn(d, { lang: "es", code: "123456", remember: false, pending: sent }),
   ],
   ["signOut", { signedOut: true }, (d: SignInDeps) => signOut(d, { lang: "es" })],
-  ["readSession", { user }, (d: SignInDeps) => readSession(d)],
+  ["readSession", { user, hasPasskey: false }, (d: SignInDeps) => readSession(d)],
   [
     "passkeyRegistrationOptions",
     { challenge: "c" },
@@ -372,11 +372,14 @@ describe("signOut", () => {
 });
 
 describe("readSession", () => {
-  it("is the signed-in user", async () => {
-    const { deps } = api(() => json({ user }));
+  it.each([true, false])(
+    "is the signed-in user, and whether the account has a passkey (%s)",
+    async (hasPasskey) => {
+      const { deps } = api(() => json({ user, hasPasskey }));
 
-    expect(await readSession(deps)).toEqual({ kind: "signed-in", user });
-  });
+      expect(await readSession(deps)).toEqual({ kind: "signed-in", user, hasPasskey });
+    },
+  );
 
   it("is signed out on a 401", async () => {
     const { deps } = api(() => problem(401));
@@ -429,6 +432,47 @@ describe("passkeys", () => {
     expect(await passkeyRegistrationOptions(deps)).toEqual({
       ok: false,
       error: "passkey-not-created",
+    });
+  });
+
+  // The mark that a passkey was used here: set by a sign-in the API accepts
+  // or a passkey created, gone on any 401, which is a passkey the API doesn't
+  // know or a check that failed, an expired challenge included.
+  describe("the passkey mark", () => {
+    const marks = (cookies: string[]) => cookies.filter((c) => c.startsWith("passkey_used="));
+
+    it("is set by a passkey sign-in the API accepts", async () => {
+      const { deps, setCookies } = api(() => json({ user }));
+
+      await passkeySignIn(deps, { responseJson: answer, rememberMe: false });
+
+      expect(marks(setCookies)).toEqual([
+        expect.stringMatching(/^passkey_used=1; .*Max-Age=31536000/),
+      ]);
+    });
+
+    it("goes on a refused passkey (401)", async () => {
+      const { deps, setCookies } = api(() => problem(401));
+
+      await passkeySignIn(deps, { responseJson: answer, rememberMe: false });
+
+      expect(marks(setCookies)).toEqual([expect.stringMatching(/^passkey_used=; .*Max-Age=0/)]);
+    });
+
+    it.each([400, 429, 503])("is left alone on a %i", async (status) => {
+      const { deps, setCookies } = api(() => problem(status));
+
+      await passkeySignIn(deps, { responseJson: answer, rememberMe: false });
+
+      expect(marks(setCookies)).toEqual([]);
+    });
+
+    it("is set by a passkey created", async () => {
+      const { deps, setCookies } = api(() => json({ registered: true }));
+
+      await registerPasskey(deps, { responseJson: answer });
+
+      expect(marks(setCookies)).toEqual([expect.stringMatching(/^passkey_used=1; /)]);
     });
   });
 

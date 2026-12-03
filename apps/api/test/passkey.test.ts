@@ -131,3 +131,18 @@ it("answers 401 to registration options with no session", async () => {
 
   expect(response.status).toBe(401);
 });
+
+// The web app offers a passkey only to an account that has none.
+it("says in the session whether the account has a passkey", async () => {
+  const { app, cookie } = await signedInWithCode();
+  const before = await app.request("/login/session", { headers: { cookie } });
+
+  const setup = await registerPasskey();
+  const signedIn = await signInWithPasskey(setup);
+  const after = await setup.app.request("/login/session", {
+    headers: { cookie: cookieHeader(signedIn) },
+  });
+
+  expect(await before.json()).toMatchObject({ hasPasskey: false });
+  expect(await after.json()).toMatchObject({ hasPasskey: true });
+});

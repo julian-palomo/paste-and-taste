@@ -120,7 +120,8 @@ describe("a code by email", () => {
     expect(body).toEqual({ user: { id: expect.any(String), email, name: "" } });
     expect(sessionCookies).toHaveLength(1);
     expect(session.status).toBe(200);
-    expect(await session.json()).toEqual(body);
+    // The session also says whether the account has a passkey: none yet.
+    expect(await session.json()).toEqual({ ...(body as object), hasPasskey: false });
   });
 
   it("refuses a wrong code, and after three wrong ones the right one stops working", async () => {

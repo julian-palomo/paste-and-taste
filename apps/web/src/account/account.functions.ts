@@ -19,7 +19,7 @@ import { type AccountDeps, deleteAccount, readAccount, signInAgain } from "./acc
 // checks it, and elsewhere a GET answers 404 and so does a form.
 
 function deps(
-  context: { config: WebConfig },
+  context: { config: WebConfig; origin: string },
   appendSetCookie: (cookie: string) => void,
 ): AccountDeps {
   const { baseUrl, fetch } = context.config.api;
@@ -29,6 +29,7 @@ function deps(
     headers: relayHeaders((name) => getRequestHeader(name as "cookie")),
     appendSetCookie,
     shown: signInShown(context.config.environment),
+    origin: context.origin,
   };
 }
 

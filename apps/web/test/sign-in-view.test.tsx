@@ -1,9 +1,11 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type Language, messagesFor } from "../src/i18n/i18n.ts";
+import { PasskeyFirstForm } from "../src/sign-in/passkey-view.tsx";
 import type { SignInErrorKind } from "../src/sign-in/relay.ts";
 import type { Session } from "../src/sign-in/sign-in.ts";
 import { SignInView } from "../src/sign-in/sign-in-view.tsx";
+import { type Working, WorkingContext } from "../src/sign-in/working.tsx";
 
 const actions = {
   sendCode: "/_serverFn/send-code",
@@ -15,22 +17,25 @@ const signedOut: Session = { kind: "signed-out" };
 const signedIn: Session = {
   kind: "signed-in",
   user: { id: "u1", email: "ana@example.com", name: "Ana" },
+  hasPasskey: false,
 };
 const sent = { email: "ana@example.com", sentAt: 1 };
 const resent = { ...sent, resent: true as const };
 
-function render(
-  lang: Language,
-  props: {
-    session?: Session;
-    pending?: { email: string; sentAt?: number; resent?: true; remember?: true };
-    error?: SignInErrorKind;
-    step?: "passkey" | "passkey-added";
-    next?: string;
-    byInvitation?: boolean;
-  } = {},
-) {
-  return renderToString(
+type RenderProps = {
+  session?: Session;
+  pending?: { email: string; sentAt?: number; resent?: true; remember?: true };
+  error?: SignInErrorKind;
+  step?: "passkey" | "passkey-added" | "email";
+  next?: string;
+  byInvitation?: boolean;
+  passkeyUsed?: boolean;
+  codeWritten?: boolean;
+  codeMissing?: boolean;
+};
+
+function SignInViewFor({ lang, ...props }: RenderProps & { lang: Language }) {
+  return (
     <SignInView
       lang={lang}
       messages={messagesFor(lang)}
@@ -43,9 +48,16 @@ function render(
       actions={actions}
       passkeySignIn={null}
       passkeyRegister={null}
-    />,
+      passkeyUsed={props.passkeyUsed ?? false}
+      codeWritten={props.codeWritten}
+      codeMissing={props.codeMissing}
+      passkeyFirst={<PasskeyFirstForm lang={lang} messages={messagesFor(lang)} next={props.next} />}
+    />
   );
 }
+
+const render = (lang: Language, props: RenderProps = {}) =>
+  renderToString(<SignInViewFor lang={lang} {...props} />);
 
 const inputs = (html: string) => [...html.matchAll(/<input[^>]*>/g)].map(([tag]) => tag);
 const attribute = (tag: string, name: string) =>
@@ -253,6 +265,69 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
         expect(form(sent)).not.toContain('name="remember"');
       },
     );
+
+    // The button waits for the six digits: with JavaScript, CSS gives the
+    // waiting look while the field is empty (`:placeholder-shown`, a space as
+    // placeholder, nothing shown) and the script adds aria-disabled; with no
+    // JavaScript the server's HTML is active, as before.
+    it("is active in the server's HTML, and marked for the waiting look", () => {
+      const html = render(lang, { pending: sent });
+      const code = inputs(html).find((tag) => attribute(tag, "name") === "code") ?? "";
+      const form = new RegExp(`<form[^>]*action="${actions.signIn}"[^>]*>`).exec(html)?.[0] ?? "";
+
+      expect(html).not.toMatch(/\saria-disabled="/);
+      expect(attribute(code, "placeholder")).toBe(" ");
+      expect(form).toContain("data-waits-for-code");
+    });
+
+    it("once the script knows the code isn't written, says the button waits", () => {
+      const html = render(lang, { pending: sent, codeWritten: false });
+      const enter =
+        (html.match(/<button[^>]*>.*?<\/button>/g) ?? []).find((tag) =>
+          tag.includes(`>${escaped(m.signInEnter)}<`),
+        ) ?? "";
+
+      expect(enter).toContain('aria-disabled="true"');
+      expect(enter).not.toMatch(/\sdisabled=""/);
+    });
+
+    // A press before the six digits says why on the field, which is marked
+    // invalid and names the words, so a screen reader reads them with it.
+    it("after a press before the code, says why on the field", () => {
+      const html = render(lang, { pending: sent, codeWritten: false, codeMissing: true });
+      const code = inputs(html).find((tag) => attribute(tag, "name") === "code") ?? "";
+      const described = attribute(code, "aria-describedby")?.split(" ") ?? [];
+
+      expect(attribute(code, "aria-invalid")).toBe("true");
+      expect(described.map((id) => textOf(html, id))).toContain(escaped(m.signInCodeMissing));
+    });
+
+    it("says nothing of it before a press", () => {
+      const html = render(lang, { pending: sent, codeWritten: false });
+
+      expect(html).not.toContain(escaped(m.signInCodeMissing));
+    });
+
+    // The six digits are a short code: centred and a little spaced. The
+    // email step's address stays at the left.
+    it("centres the code's digits, and only those", () => {
+      const classesOf = (html: string, name: string) =>
+        attribute(
+          inputs(html).find((tag) => attribute(tag, "name") === name) ?? "",
+          "class",
+        )?.split(" ") ?? [];
+
+      expect(classesOf(render(lang, { pending: sent }), "code")).toEqual(
+        expect.arrayContaining(["text-center", "tracking-code"]),
+      );
+      expect(classesOf(render(lang), "email")).not.toContain("text-center");
+    });
+
+    it("has the words for a press before the code", () => {
+      expect(m.signInCodeMissing).toBe(
+        lang === "es" ? "Escribe los 6 dígitos del código." : "Type the 6 digits of the code.",
+      );
+    });
 
     // As docs/product.md says: always on the screen, not behind a link.
     it("always shows the address, sending again, and the spam reminder", () => {
@@ -529,6 +604,17 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toMatch(new RegExp(`href="/${lang}"[^>]*>${escaped(m.signInNotNow)}</a>`));
     });
 
+    // An account that has a passkey isn't offered another.
+    it("offers no passkey to an account that has one", () => {
+      const html = render(lang, {
+        session: { ...signedIn, hasPasskey: true },
+        step: "passkey",
+      });
+
+      expect(html).not.toContain(escaped(m.signInPasskeyOfferBody));
+      expect(html).toContain(`<h1>${escaped(m.signInSignedInHeading)}</h1>`);
+    });
+
     it("says when the passkey is ready, on a centred line", () => {
       const html = render(lang, { session: signedIn, step: "passkey-added" });
       const line = new RegExp(`<p[^>]*>${escapeRegExp(escaped(m.signInPasskeyAdded))}</p>`).exec(
@@ -607,12 +693,181 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     });
   });
 
+  // With the mark that a passkey was used in this browser, the page opens with
+  // the passkey; the email step is one tap away, and works with no JavaScript.
+  describe("passkey-first", () => {
+    const form = (html: string) => /<form[^>]*method="get"[^>]*>.*?<\/form>/.exec(html)?.[0] ?? "";
+
+    it("opens with the passkey as the one main button, and the email a tap away", () => {
+      const html = render(lang, { passkeyUsed: true, next: "/es/recipes" });
+      const emailLink =
+        new RegExp(`<a [^>]*>${escapeRegExp(escaped(m.signInUseEmail))}</a>`).exec(html)?.[0] ?? "";
+
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html).toContain(`<h1>${m.signInHeading}</h1>`);
+      expect(form(html)).toContain(escaped(m.signInWithYourPasskey));
+      expect(html).not.toContain('name="email"');
+      expect(attribute(emailLink, "href")).toBe(
+        `/${lang}/sign-in?step=email&amp;next=%2Fes%2Frecipes`,
+      );
+      expect(html).not.toContain(escaped(m.signInInvitedOnly));
+    });
+
+    // Outside the form: with no JavaScript the button goes to the email
+    // step, whose address would drop the tick.
+    // A box that changes what a main button does comes before it, as on the
+    // email step; outside its form, or with no JavaScript the email step's
+    // address would get the tick and drop it.
+    it("asks to keep the session once, before the button and outside its form", () => {
+      const html = render(lang, { passkeyUsed: true });
+      const boxes = inputs(html).filter((tag) => attribute(tag, "name") === "remember");
+
+      expect(boxes).toHaveLength(1);
+      expect(form(html)).not.toContain('name="remember"');
+      expect(html.indexOf('name="remember"')).toBeLessThan(html.search(/<form[^>]*method="get"/));
+    });
+
+    // A second way in comes after the "o" divider, as the passkey does on
+    // the email step: heading, box, main button, divider, the email, privacy.
+    it("puts the email after the button and the divider", () => {
+      const html = render(lang, { passkeyUsed: true });
+      const divider = /<div aria-hidden="true"[^>]*>.*?<\/div>/.exec(html);
+      const email = html.indexOf(`>${escaped(m.signInUseEmail)}<`);
+
+      expect(divider?.[0]).toContain(`>${m.signInOr}<`);
+      expect(divider?.index).toBeGreaterThan(html.indexOf("</form>"));
+      expect(email).toBeGreaterThan(divider?.index ?? Number.POSITIVE_INFINITY);
+      expect(html.indexOf(`>${m.signInPrivacy}<`)).toBeGreaterThan(email);
+    });
+
+    it("says a failed passkey under the button", () => {
+      const html = render(lang, { passkeyUsed: true, error: "passkey-failed" });
+
+      expect(html).toContain(`<p role="alert">${escaped(m.signInErrorPasskeyFailed)}</p>`);
+      expect(html.indexOf('role="alert"')).toBeGreaterThan(html.indexOf("</form>"));
+    });
+
+    it.each([
+      ["the email asked for", { step: "email" as const }],
+      ["an address being signed in with", { pending: { email: "ana@" } }],
+      ["a code sent", { pending: sent }],
+    ])("gives way to the email step with %s", (_, props) => {
+      const html = render(lang, { passkeyUsed: true, ...props });
+
+      expect(html).not.toContain(escaped(m.signInWithYourPasskey));
+      expect(html).toMatch(/name="(email|code)"/);
+    });
+
+    it("isn't there without the mark", () => {
+      const html = render(lang);
+
+      expect(html).not.toContain(escaped(m.signInWithYourPasskey));
+      expect(html).toContain('name="email"');
+    });
+  });
+
+  // From the moment an action starts until the next page: the step can't be
+  // pressed or typed in, the button that carries the words says them, and a
+  // screen reader hears them from a status line outside the inert step.
+  describe("working", () => {
+    const working = (state: Working, props: Parameters<typeof render>[1] = {}) =>
+      renderToString(
+        <WorkingContext.Provider value={{ working: state, dispatch: () => {} }}>
+          <SignInViewFor lang={lang} {...props} />
+        </WorkingContext.Provider>,
+      );
+    // The button whose working words are these; its resting words stay in
+    // it, invisible, so it keeps its width (pieces.test.tsx).
+    const button = (html: string, label: string) =>
+      (html.match(/<button[^>]*>.*?<\/button>/g) ?? []).find((tag) =>
+        tag.includes(`>${escaped(label)}<`),
+      ) ?? "";
+    const restsInvisible = (tag: string, idle: string) =>
+      tag.includes(`<span class="invisible">${escaped(idle)}</span>`);
+    const section = (html: string) => /<section[^>]*>/.exec(html)?.[0] ?? "";
+
+    it("nothing on the step can be pressed, and the field can't be typed in", () => {
+      const html = working({ label: m.workingSending, on: actions.sendCode });
+      const email = inputs(html).find((tag) => attribute(tag, "name") === "email") ?? "";
+
+      expect(section(html)).toMatch(/\sinert=""/);
+      expect(section(html)).toContain('aria-busy="true"');
+      expect(email).toMatch(/\sreadOnly=""/i);
+    });
+
+    it("the button that started it says what is happening", () => {
+      const html = working({ label: m.workingSending, on: actions.sendCode });
+
+      const tag = button(html, m.workingSending);
+
+      expect(tag).toContain('aria-busy="true"');
+      expect(restsInvisible(tag, m.signInSendCode)).toBe(true);
+    });
+
+    // Passkey autofill: the browser started it, so the step's main button
+    // carries the words.
+    it("with no button pressed, the step's main button says it", () => {
+      const html = working({ label: m.workingSigningIn, on: "main" });
+
+      expect(button(html, m.workingSigningIn)).toContain("w-full");
+    });
+
+    it.each([
+      [
+        "the code step's own button",
+        { pending: sent },
+        actions.signIn,
+        "workingSigningIn",
+        "signInEnter",
+      ],
+      [
+        "sending another code",
+        { pending: sent },
+        actions.sendCode,
+        "workingSending",
+        "signInResend",
+      ],
+      [
+        "another address",
+        { pending: sent },
+        actions.changeAddress,
+        "workingMoment",
+        "signInChangeAddress",
+      ],
+      ["signing out", { session: signedIn }, actions.signOut, "workingSigningOut", "signInSignOut"],
+    ] as const)("on %s, that button says it", (_, props, on, label, idle) => {
+      const html = working({ label: m[label], on }, props);
+
+      const tag = button(html, m[label]);
+
+      expect(tag).toContain('aria-busy="true"');
+      expect(restsInvisible(tag, m[idle])).toBe(true);
+    });
+
+    it("a screen reader hears the same words, from outside the inert step", () => {
+      const html = working({ label: m.workingSigningIn, on: "main" });
+      const status = /<p role="status"[^>]*>([^<]*)<\/p>/.exec(html);
+
+      expect(status?.[1]).toBe(escaped(m.workingSigningIn));
+      expect(html.indexOf('role="status"')).toBeGreaterThan(html.lastIndexOf("</section>"));
+    });
+
+    it("isn't there when nothing is working", () => {
+      const html = render(lang);
+
+      expect(section(html)).not.toContain("inert");
+      expect(html).not.toContain("aria-busy");
+      expect(/<p role="status"[^>]*>([^<]*)<\/p>/.exec(html)?.[1]).toBe("");
+    });
+  });
+
   describe("the privacy link", () => {
     it.each([
       ["the address step", {}],
       ["the code step", { pending: sent }],
       ["the signed-in page", { session: signedIn }],
       ["the passkey offer", { session: signedIn, step: "passkey" as const }],
+      ["passkey-first", { passkeyUsed: true }],
     ])("ends the column on %s, small and centred", (_, props) => {
       const html = render(lang, props);
       const links = html.match(/<a [^>]*>[^<]*<\/a>/g) ?? [];
@@ -623,8 +878,10 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(attribute(last, "class")?.split(" ")).toEqual(
         expect.arrayContaining(["text-small", "self-center"]),
       );
-      // Only closing tags after it: nothing else follows in the column.
-      expect(html.slice(html.lastIndexOf(last) + last.length)).toMatch(/^(<\/[a-z]+>)*$/);
+      // Only closing tags after it: nothing else follows in the column. The
+      // working state's status line sits after the column, outside it.
+      const column = html.slice(0, html.lastIndexOf("</section>") + "</section>".length);
+      expect(column.slice(column.lastIndexOf(last) + last.length)).toMatch(/^(<\/[a-z]+>)*$/);
     });
   });
 

@@ -3,7 +3,7 @@ import { pageHead } from "../../head.ts";
 import { messagesFor, parseLanguage } from "../../i18n/i18n.ts";
 import { keepErrorOnServer } from "../../layout/keep-error-on-server.ts";
 import { initialOf } from "../../session/signed-in-user.ts";
-import { PasskeyRegister, PasskeySignIn } from "../../sign-in/passkey.tsx";
+import { PasskeyFirst, PasskeyRegister, PasskeySignIn } from "../../sign-in/passkey.tsx";
 import { parseErrorKind, parseNext } from "../../sign-in/relay.ts";
 import {
   changeAddressForm,
@@ -14,6 +14,7 @@ import {
 } from "../../sign-in/sign-in.functions.ts";
 import { SignInView } from "../../sign-in/sign-in-view.tsx";
 import { signUpByInvitation } from "../../sign-in/sign-up.ts";
+import { WorkingProvider } from "../../sign-in/working.tsx";
 
 // Outside development the loader's notFound() makes it the root's not-found
 // page, with status 404. ?error= and ?step= come from the page's address,
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/$lang/sign-in")({
   validateSearch: ({ error, step, next }: Record<string, unknown>) => ({
     next: parseNext(next),
     error: parseErrorKind(error),
-    step: (["passkey", "passkey-added"] as const).find((known) => known === step),
+    step: (["passkey", "passkey-added", "email"] as const).find((known) => known === step),
   }),
   loaderDeps: ({ search }) => ({ next: search.next }),
   loader: async ({ deps }) => {
@@ -53,27 +54,31 @@ export const Route = createFileRoute("/$lang/sign-in")({
 
 function SignInPage() {
   const { lang } = Route.useParams();
-  const { session, pending } = Route.useLoaderData();
+  const { session, pending, passkeyUsed } = Route.useLoaderData();
   const { error, step, next } = Route.useSearch();
   const messages = messagesFor(lang);
   return (
-    <SignInView
-      lang={lang}
-      messages={messages}
-      session={session}
-      pending={pending}
-      error={error}
-      step={step}
-      next={next}
-      byInvitation={signUpByInvitation}
-      actions={{
-        sendCode: sendCodeForm.url,
-        signIn: signInForm.url,
-        changeAddress: changeAddressForm.url,
-        signOut: signOutForm.url,
-      }}
-      passkeySignIn={<PasskeySignIn lang={lang} messages={messages} next={next} />}
-      passkeyRegister={<PasskeyRegister lang={lang} messages={messages} />}
-    />
+    <WorkingProvider>
+      <SignInView
+        lang={lang}
+        messages={messages}
+        session={session}
+        pending={pending}
+        error={error}
+        step={step}
+        next={next}
+        byInvitation={signUpByInvitation}
+        actions={{
+          sendCode: sendCodeForm.url,
+          signIn: signInForm.url,
+          changeAddress: changeAddressForm.url,
+          signOut: signOutForm.url,
+        }}
+        passkeySignIn={<PasskeySignIn lang={lang} messages={messages} next={next} />}
+        passkeyRegister={<PasskeyRegister lang={lang} messages={messages} />}
+        passkeyUsed={passkeyUsed}
+        passkeyFirst={<PasskeyFirst lang={lang} messages={messages} next={next} />}
+      />
+    </WorkingProvider>
   );
 }

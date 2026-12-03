@@ -56,6 +56,8 @@ it.each([true, false])("a code sign-in started with the box ticked %s", async (t
       actions={actions}
       passkeySignIn={null}
       passkeyRegister={null}
+      passkeyUsed={false}
+      passkeyFirst={null}
     />,
   );
   // What the code form sends: a field named remember, as the browser would.

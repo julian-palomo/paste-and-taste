@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { messagesFor } from "../src/i18n/i18n.ts";
 import { PrivacyView } from "../src/privacy/privacy-view.tsx";
+import { PASSKEY_MARK_MAX_AGE_S } from "../src/sign-in/passkey-mark.ts";
 
 // Text as renderToString writes it.
 const escaped = (text: string) =>
@@ -37,6 +38,30 @@ describe.each([
   it("names who is responsible and where to write", () => {
     expect(html).toContain(responsible);
     expect(html).toContain("privacy@pasteandtaste.app");
+  });
+
+  // Opening the sign-in page asks for nothing: the passkey's options, and
+  // their 5-minute cookie, come when the email field gets the focus.
+  it("says the passkey's cookie and the IP's count start at the email field, not on opening the page", () => {
+    const field = lang === "es" ? "campo del correo" : "email field";
+    // A tap or the first key in it: typing counts too.
+    const typing = lang === "es" ? "empiezas a escribir" : "start typing";
+    const typingLimits = lang === "es" ? "empezar a escribir" : "starting to type";
+    expect(m.privacyCookiePasskey).toContain(typing);
+    expect(m.privacyKeptLimits).toContain(typingLimits);
+
+    expect(m.privacyCookiePasskey).toContain(field);
+    expect(m.privacyKeptLimits).toContain(field);
+    for (const text of [m.privacyCookiePasskey, m.privacyKeptLimits]) {
+      expect(text).not.toMatch(/está abierta|is open|abrir la página|opening the sign-in page/);
+    }
+  });
+
+  // The mark that a passkey was used here: named, and its year is the code's.
+  it("names the passkey mark, for the year the code keeps it", () => {
+    expect(html).toContain(escaped(m.privacyCookiePasskeyMark));
+    expect(m.privacyCookiePasskeyMark).toContain(lang === "es" ? "un año" : "a year");
+    expect(PASSKEY_MARK_MAX_AGE_S).toBe(365 * 24 * 60 * 60);
   });
 
   it("gives the code's figures for how long a session lasts", () => {

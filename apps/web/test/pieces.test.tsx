@@ -182,10 +182,10 @@ describe("Button", () => {
       expect.arrayContaining([
         "bg-main-button",
         "text-on-main-button",
-        "enabled:hover:bg-main-button-hover",
+        "enabled:not-aria-disabled:hover:bg-main-button-hover",
       ]),
     );
-    for (const old of ["bg-accent", "text-on-accent", "enabled:hover:bg-text"]) {
+    for (const old of ["bg-accent", "text-on-accent", "enabled:not-aria-disabled:hover:bg-text"]) {
       expect(classes).not.toContain(old);
     }
   });
@@ -203,7 +203,7 @@ describe("Button", () => {
       expect.arrayContaining([
         "bg-danger-button",
         "text-on-danger-button",
-        "enabled:hover:bg-danger-button-hover",
+        "enabled:not-aria-disabled:hover:bg-danger-button-hover",
       ]),
     );
   });
@@ -257,7 +257,9 @@ describe("Button", () => {
     expect(classes).toEqual(
       expect.arrayContaining(["min-h-touch", "underline", "text-accent", "font-bold"]),
     );
-    expect(classes.filter((c) => /^(enabled:hover:)?bg-|^border(-|$)/.test(c))).toEqual([]);
+    expect(
+      classes.filter((c) => /^(enabled:not-aria-disabled:hover:)?bg-|^border(-|$)/.test(c)),
+    ).toEqual([]);
   });
 
   it("is as wide as its column when wide", () => {
@@ -288,8 +290,150 @@ describe("Button", () => {
       );
       const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
 
-      expect(classes).toContain("enabled:cursor-pointer");
+      expect(classes).toContain("enabled:not-aria-disabled:cursor-pointer");
       expect(classes).toContain("disabled:cursor-not-allowed");
     },
   );
+});
+
+// The working state of an action that waits on the server: the button keeps
+// its place and fill and says what is happening, and isn't disabled, which
+// would turn it dashed.
+// The working state of an action that waits on the server: the button keeps
+// its place and fill and isn't disabled, which would turn it dashed. Its
+// resting words stay in the flow, invisible, so it is as wide as at rest; the
+// working words sit over them, centred, and the spinner hangs off their end,
+// taking no room. It shows after a second, turns, and under reduced motion is
+// hidden: the words alone.
+describe("Button working", () => {
+  const busy = renderToString(
+    <Button kind="main" type="submit" busy="Entrando…">
+      Entrar
+    </Button>,
+  );
+  const classesOf = (html: string, pattern: RegExp) => pattern.exec(html)?.[1]?.split(" ") ?? [];
+
+  it("says what is happening, is busy, and stays enabled", () => {
+    expect(busy).toMatch(/^<button[^>]*aria-busy="true"/);
+    expect(busy).not.toMatch(/\sdisabled=""/);
+    expect(busy).toContain(">Entrando…<");
+  });
+
+  it("keeps its resting words in the flow, invisible, so its width doesn't change", () => {
+    expect(classesOf(busy, /<span class="([^"]*)">Entrar<\/span>/)).toContain("invisible");
+  });
+
+  it("lays the working words over them, centred, taking no room", () => {
+    const overlay = classesOf(busy, /<span class="([^"]*)"><span[^>]*>Entrando…/);
+
+    expect(overlay).toEqual(expect.arrayContaining(["absolute", "inset-0", "justify-center"]));
+  });
+
+  it("hangs the spinner off the end of the words, for the eye only", () => {
+    const slot =
+      /<span aria-hidden="true" class="([^"]*)"><span class="([^"]*)"><\/span><\/span>/.exec(busy);
+
+    expect(slot?.[1]?.split(" ")).toEqual(
+      expect.arrayContaining([
+        "absolute",
+        "left-full",
+        "ms-spinner-gap",
+        "animate-appear-late",
+        "motion-reduce:invisible",
+      ]),
+    );
+    expect(slot?.[2]?.split(" ")).toEqual(expect.arrayContaining(["spinner", "animate-turn"]));
+  });
+
+  it("at rest, is exactly today's button: its words and nothing else", () => {
+    const html = renderToString(
+      <Button kind="main" type="submit">
+        Entrar
+      </Button>,
+    );
+
+    expect(html).not.toContain("aria-busy");
+    expect(html).toMatch(/^<button[^>]*>Entrar<\/button>$/);
+  });
+});
+
+// A button that waits for something typed first: aria-disabled, still
+// focusable and pressable, with the disabled look, and no hover fill.
+describe("Button waiting", () => {
+  const html = renderToString(
+    <Button kind="main" type="submit" waiting>
+      Entrar
+    </Button>,
+  );
+
+  it("is aria-disabled, not disabled", () => {
+    expect(html).toMatch(/^<button[^>]*aria-disabled="true"/);
+    expect(html).not.toMatch(/\sdisabled=""/);
+  });
+
+  it("looks disabled, and loses its hover fill", () => {
+    const classes = /\sclass="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "aria-disabled:border-dashed",
+        "aria-disabled:bg-transparent",
+        "aria-disabled:text-text-muted",
+        "aria-disabled:cursor-not-allowed",
+      ]),
+    );
+    expect(classes.filter((name) => name.includes("hover:bg-"))).toEqual([
+      "enabled:not-aria-disabled:hover:bg-main-button-hover",
+    ]);
+  });
+});
+
+// A field's error (DESIGN.md, section 10): centred under the field while it
+// fits on one line, read from the left edge once it wraps, as the sign-in's
+// alerts are. The label stays at the left.
+describe("TextField error", () => {
+  const html = renderToString(
+    <TextField label="Code" name="code" type="text" error="Type the 6 digits of the code." />,
+  );
+
+  it("sits centred while short, and reads from the left once it wraps", () => {
+    const error = /<p id="[^"]*-error" class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(error).toEqual(expect.arrayContaining(["mx-auto", "w-fit", "text-left"]));
+  });
+
+  it("keeps the label at the left", () => {
+    const label = /<label[^>]*class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(label).not.toContain("text-center");
+    expect(label).not.toContain("mx-auto");
+  });
+});
+
+// A field whose content is a short code of a fixed length shows it centred
+// and a little spaced; every other field reads from the left (DESIGN.md,
+// section 10). Its label stays at the left either way.
+describe("TextField short code", () => {
+  const input = (html: string) => /<input[^>]*class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+  it("centres its content and spaces it a little", () => {
+    const html = renderToString(<TextField label="Code" name="code" type="text" shortCode />);
+
+    expect(input(html)).toEqual(expect.arrayContaining(["text-center", "tracking-code"]));
+  });
+
+  it("reads from the left otherwise", () => {
+    const html = renderToString(<TextField label="Email" name="email" type="email" />);
+
+    expect(input(html)).not.toContain("text-center");
+    expect(input(html)).not.toContain("tracking-code");
+  });
+});
+
+describe("TextField read-only", () => {
+  it("can't be typed in while its step is working", () => {
+    const html = renderToString(<TextField label="Email" name="email" type="email" readOnly />);
+
+    expect(html).toMatch(/<input[^>]*readOnly=""/i);
+  });
 });

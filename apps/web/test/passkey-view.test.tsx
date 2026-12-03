@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { messagesFor } from "../src/i18n/i18n.ts";
-import { PasskeySignInForm } from "../src/sign-in/passkey-view.tsx";
+import { PasskeyFirstForm, PasskeySignInForm } from "../src/sign-in/passkey-view.tsx";
 
 // Text as renderToString writes it.
 const escaped = (text: string) => text.replaceAll("&", "&amp;").replaceAll("'", "&#x27;");
@@ -33,5 +33,28 @@ describe.each(["en", "es"] as const)("the passkey sign-in, in %s", (lang) => {
   it("has no heading and no box of its own", () => {
     expect(html).not.toContain("<h2");
     expect(html).not.toContain('type="checkbox"');
+  });
+});
+
+// Passkey-first's button: with no JavaScript, or a browser that can't, the
+// form goes to the email step; with it, passkey.tsx runs the passkey instead.
+describe.each(["en", "es"] as const)("the passkey-first button, in %s", (lang) => {
+  const m = messagesFor(lang);
+  const html = renderToString(<PasskeyFirstForm lang={lang} messages={m} next="/es/recipes" />);
+
+  it("is a GET form to the email step, keeping the page asked for", () => {
+    expect(html).toMatch(new RegExp(`^<form[^>]*action="/${lang}/sign-in"[^>]*method="get"`));
+    expect(html).toContain('<input type="hidden" name="step" value="email"/>');
+    expect(html).toContain('<input type="hidden" name="next" value="/es/recipes"/>');
+  });
+
+  it("holds the one main button, as wide as the column", () => {
+    const button = /<button[^>]*>([^<]*)<\/button>/.exec(html);
+
+    expect(button?.[0]).toMatch(/^<button type="submit"/);
+    expect(button?.[1]).toBe(escaped(m.signInWithYourPasskey));
+    expect(classesOf(button?.[0] ?? "")).toEqual(
+      expect.arrayContaining(["w-full", "bg-main-button"]),
+    );
   });
 });
