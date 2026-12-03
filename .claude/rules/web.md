@@ -90,9 +90,14 @@ options are renewed every 4 minutes (the challenge lasts 5) from a budget of
 share, because each counts against the API's login limit per IP; a request
 that ends with no passkey within 10 seconds of starting waits for the next
 start instead, since only a browser that can't keep one ends it so soon; a
-hidden tab stops it. It never starts on load: the field's focus starts it
-(`wireAutofill`), and showing the tab again resumes it only after a focus, so
-nothing asks someone with no passkey, or who has just signed out.
+hidden tab stops it. It never starts on load, nor on the focus the page gives
+the field after an error: a tap in the email field or its first key starts
+it (`wireAutofill`, `pointerdown` and `keydown`), and showing the tab again
+resumes it only after one, so nothing asks someone with no passkey, who has
+just signed out, or who only mistyped an address. A server function's call
+that rejects (no connection: TanStack Start's `serverFnFetcher` rethrows the
+failed `fetch`) ends a passkey as `unreachable` (`passkey-flow.ts`, the
+autofill), so the page still goes to its error.
 The passkey mark (`src/sign-in/passkey-mark.ts`,
 `docs/adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md`) is a cookie
 of the web app's own, `passkey_used`, never relayed to the API: `passkeySignIn`
@@ -107,8 +112,16 @@ Every action that waits on the server shows its working state
 (`handedOver`), starts it; the step's `<section>` is `inert` and
 `aria-busy`, its fields `readOnly`, the button that carries the words says
 them, and a `role="status"` line after the section, outside what is inert,
-says them too. A failure or a page restored from the back/forward cache
-ends it. The code path works with no JavaScript: each
+says them too. A failed passkey keeps it until the next page shows the error
+(`goAfterPasskey`); a page restored from the back/forward cache ends it. The
+code step's "Entrar" waits for the six digits (`src/sign-in/code.ts`): with
+scripts, `app.css` gives it the waiting look from the first frame while the
+field is empty (`@media (scripting: enabled)`, `:has()` and
+`:placeholder-shown`, the field's placeholder a space), the script adds
+`aria-disabled` and covers one to five digits, and its click, before the
+browser's validation and the form's submit, stops an early press, focuses
+the field and says `signInCodeMissing` there. With no JavaScript it is
+active and the server checks. The code path works with no JavaScript: each
 step is a form posted to a server function's `url`, which answers with a 303
 back to the page, the cookies on it, and `?error=<kind>` when it failed; the
 field with the error is rendered with `autoFocus`, which React writes into
@@ -222,8 +235,11 @@ to a screen meets them, and a plan that touches a screen lists each screen it
 changes with how it meets each rule, or which it breaks and why.
 
 **Shared pieces live in `src/pieces/`**: the button (main, secondary,
-danger or text, `wide` to span its column, and `href` for a link that looks
-the same and opens a page), the text field, the checkbox and the
+danger or text, `wide` to span its column, `href` for a link that looks the
+same and opens a page, `busy` for its working state, its words laid over its
+own and the spinner hanging off them, taking no room, and `waiting` for
+`aria-disabled` with the disabled look), the text field (`readOnly`, and a
+`placeholder` that is only ever a space), the checkbox and the
 card, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a
@@ -297,8 +313,12 @@ last frame, so with the durations at zero it shows that frame and doesn't
 move. `test/tokens.test.ts` fails when an animation reads anything else, or a
 duration token isn't zeroed for reduced motion. The passage between pages is
 a cross-document view transition from `app.css` (`@view-transition`), lasting
-`--transition-duration-base`, switched off under reduced motion there, since
-browsers run it regardless; `test/tokens.test.ts` holds both. Springs and
+`--transition-duration-page` (300 ms), switched off under reduced motion
+there, since browsers run it regardless, and only a fade (no keyframes);
+`test/tokens.test.ts` holds all three. The spinner's turn (`--animate-turn`)
+is the one animation that loops: it can't fill, so under reduced motion its
+element is hidden (`motion-reduce:invisible`) instead, and it shows only after
+`--transition-duration-patience` (1 s). Springs and
 gestures come with the screens that need them: the Web Animations API and a
 small spring of our own.
 

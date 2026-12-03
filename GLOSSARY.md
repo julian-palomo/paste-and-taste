@@ -208,9 +208,15 @@ _Avoid_: passkey login page, quick sign-in.
 
 **Working state**: What an action that waits on the server shows from the
 moment it starts until the next page: its words in the gerund ("Entrando…"),
-the step inert and its fields read-only (`DESIGN.md`, section 10).\
-_Avoid_: loading, busy, spinner, wait (a wait is `DESIGN.md` section 8's
-longer kitchen wait).
+the step inert and its fields read-only, and the spinner after a second
+(`DESIGN.md`, section 10).\
+_Avoid_: loading, busy, wait (a wait is `DESIGN.md` section 8's longer
+kitchen wait).
+
+**Spinner**: The ring that turns beside a working button's words once a
+server action has taken more than a second; it takes no room, and under
+reduced motion it isn't shown.\
+_Avoid_: loader (the kitchen waits of `DESIGN.md` section 8), throbber.
 
 **Notice**: A short line on a page that says an action worked, shown when the
 page comes back from a form: "Has pedido otro código." It is not an alert,
