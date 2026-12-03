@@ -40,6 +40,18 @@ describe.each([
     expect(html).toContain("privacy@pasteandtaste.app");
   });
 
+  // Opening the sign-in page asks for nothing: the passkey's options, and
+  // their 5-minute cookie, come when the email field gets the focus.
+  it("says the passkey's cookie and the IP's count start at the email field, not on opening the page", () => {
+    const field = lang === "es" ? "campo del correo" : "email field";
+
+    expect(m.privacyCookiePasskey).toContain(field);
+    expect(m.privacyKeptLimits).toContain(field);
+    for (const text of [m.privacyCookiePasskey, m.privacyKeptLimits]) {
+      expect(text).not.toMatch(/está abierta|is open|abrir la página|opening the sign-in page/);
+    }
+  });
+
   // The mark that a passkey was used here: named, and its year is the code's.
   it("names the passkey mark, for the year the code keeps it", () => {
     expect(html).toContain(escaped(m.privacyCookiePasskeyMark));
