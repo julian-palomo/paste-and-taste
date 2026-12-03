@@ -118,7 +118,10 @@ export function createPasskeyAutofill(
     generation += 1;
     running = false;
     steps.handedOver();
-    steps.done(await steps.signIn(response));
+    // A call that rejects (no connection) still ends in a page: its error.
+    steps.done(
+      await steps.signIn(response).catch((): Result => ({ ok: false, error: "unreachable" })),
+    );
   }
 
   return {
@@ -139,32 +142,32 @@ export function createPasskeyAutofill(
 
 // What the autofill needs from the page: whether it is shown, and when the
 // email field gets the focus.
+// `onEmailTouched` is what the person does in the email field: a tap
+// (pointerdown) or a key (keydown). A focus the page gave isn't one.
 export type AutofillPage = {
   visible: () => boolean;
-  emailFocused: () => boolean;
   onVisibility: (run: () => void) => () => void;
-  onEmailFocus: (run: () => void) => () => void;
+  onEmailTouched: (run: () => void) => () => void;
 };
 
 // Nothing starts by itself: a sheet on load would ask someone with no
-// passkey, or someone who just signed out, for what they didn't ask. The
-// person starts it by focusing the email field (or the field has the focus
-// already, after an error); a hidden tab stops it, and showing the tab again
-// resumes it only if a focus had started it. Returns what unwires it.
+// passkey, or someone who just signed out, for what they didn't ask, and so
+// would the focus the page gives the field after an error, for someone who
+// only mistyped an address. The person starts it with a tap in the email
+// field or its first key; a hidden tab stops it, and showing the tab again
+// resumes it only if a touch had started it. Returns what unwires it.
 export function wireAutofill(autofill: PasskeyAutofill, page: AutofillPage): () => void {
   let wanted = false;
-  const want = () => {
+  const offTouch = page.onEmailTouched(() => {
     wanted = true;
     autofill.start();
-  };
-  const offFocus = page.onEmailFocus(want);
+  });
   const offVisibility = page.onVisibility(() => {
     if (!page.visible()) void autofill.stop();
     else if (wanted) autofill.start();
   });
-  if (page.visible() && page.emailFocused()) want();
   return () => {
-    offFocus();
+    offTouch();
     offVisibility();
     void autofill.stop();
   };

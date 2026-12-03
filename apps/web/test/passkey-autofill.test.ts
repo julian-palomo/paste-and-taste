@@ -413,10 +413,13 @@ describe("the passkey autofill", () => {
 // Nothing starts by itself: no sheet on load for someone with no passkey, nor
 // after a sign-out, which lands on a fresh load of the sign-in page. The
 // person starts it by focusing the email field.
+// Nothing starts by itself: no sheet on load for someone with no passkey, nor
+// after a sign-out, nor from the focus the page gives the field after an
+// error. The person starts it, with a tap in the email field or its first key.
 describe("wireAutofill", () => {
   function page(visible = true) {
-    const listeners = { visibility: [] as (() => void)[], focus: [] as (() => void)[] };
-    const state = { visible, focused: false };
+    const listeners = { visibility: [] as (() => void)[], touch: [] as (() => void)[] };
+    const state = { visible };
     return {
       state,
       fire: (kind: keyof typeof listeners) => {
@@ -424,14 +427,13 @@ describe("wireAutofill", () => {
       },
       page: {
         visible: () => state.visible,
-        emailFocused: () => state.focused,
         onVisibility: (run: () => void) => {
           listeners.visibility.push(run);
           return () => listeners.visibility.splice(listeners.visibility.indexOf(run), 1);
         },
-        onEmailFocus: (run: () => void) => {
-          listeners.focus.push(run);
-          return () => listeners.focus.splice(listeners.focus.indexOf(run), 1);
+        onEmailTouched: (run: () => void) => {
+          listeners.touch.push(run);
+          return () => listeners.touch.splice(listeners.touch.indexOf(run), 1);
         },
       },
     };
@@ -449,34 +451,25 @@ describe("wireAutofill", () => {
     return { calls, autofill };
   }
 
-  it("starts nothing when wired, even on a page that is shown", () => {
+  // The page's own focus, after an error, is no touch: only wiring happens.
+  it("starts nothing when wired, whatever has the focus", () => {
     const { calls, autofill } = recorded();
     wireAutofill(autofill, page(true).page);
 
     expect(calls).toEqual([]);
   });
 
-  // The field takes the focus by itself after an error, before any listener.
-  it("starts at once when the email field already has the focus", () => {
-    const { calls, autofill } = recorded();
-    const p = page();
-    p.state.focused = true;
-    wireAutofill(autofill, p.page);
-
-    expect(calls).toEqual(["start"]);
-  });
-
-  it("starts when the email field gets the focus", () => {
+  it("starts on a tap in the email field, or its first key", () => {
     const { calls, autofill } = recorded();
     const p = page();
     wireAutofill(autofill, p.page);
 
-    p.fire("focus");
+    p.fire("touch");
 
     expect(calls).toEqual(["start"]);
   });
 
-  it("on a tab shown again, resumes only what a focus had started", () => {
+  it("on a tab shown again, resumes only what a touch had started", () => {
     const { calls, autofill } = recorded();
     const p = page();
     wireAutofill(autofill, p.page);
@@ -487,7 +480,7 @@ describe("wireAutofill", () => {
     p.fire("visibility");
     expect(calls).toEqual(["stop"]);
 
-    p.fire("focus");
+    p.fire("touch");
     p.state.visible = false;
     p.fire("visibility");
     p.state.visible = true;
@@ -501,8 +494,25 @@ describe("wireAutofill", () => {
     const unwire = wireAutofill(autofill, p.page);
 
     unwire();
-    p.fire("focus");
+    p.fire("touch");
 
     expect(calls).toEqual(["stop"]);
   });
+});
+
+// With no connection, the server function's call rejects. A passkey handed
+// over must still end in a page: the sign-in's result is "unreachable".
+it("signs in to an unreachable result when the call rejects", async () => {
+  const h = harness({
+    signIn: async () => {
+      throw new TypeError("Failed to fetch");
+    },
+  });
+  createPasskeyAutofill(h.steps, limits).start();
+  await settle();
+
+  h.gets[0]?.answer('{"id":"k"}');
+  await settle();
+
+  expect(h.done).toEqual([{ ok: false, error: "unreachable" }]);
 });

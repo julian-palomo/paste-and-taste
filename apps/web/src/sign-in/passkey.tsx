@@ -12,11 +12,11 @@ import {
 } from "./passkey-autofill.ts";
 import {
   createPasskey as createPasskeyFlow,
+  goAfterPasskey,
   type Result,
   signInWithPasskey as signInWithPasskeyFlow,
 } from "./passkey-flow.ts";
 import { PasskeyFirstForm, PasskeySignInForm } from "./passkey-view.tsx";
-import { afterSignIn } from "./relay.ts";
 import {
   passkeyRegistrationOptionsFn,
   passkeySignInFn,
@@ -114,14 +114,10 @@ const createPasskey = (handedOver: () => void) =>
     register: (responseJson) => registerPasskeyFn({ data: { responseJson } }),
   });
 
-// Either way in ends in a full page load, which shows the result.
-function go(lang: Language, next: string | undefined, result: Result) {
-  window.location.assign(
-    result.ok
-      ? afterSignIn(lang, next, "passkey")
-      : `/${lang}/sign-in?${new URLSearchParams({ error: result.error, ...(next ? { next } : {}) })}`,
-  );
-}
+// Either way in ends in a full page load, which shows the result and ends
+// the working state; a failure keeps it until then.
+const go = (lang: Language, next: string | undefined, result: Result) =>
+  goAfterPasskey(lang, next, result, (url) => window.location.assign(url));
 
 // Passkey-first's button, rendered on the server too. Where the browser can,
 // its submit runs the passkey; where it can't, or before JavaScript runs, the
@@ -144,7 +140,6 @@ export function PasskeyFirst({
     if (!supported) return;
     event.preventDefault();
     const result = await signInWithPasskey(rememberTicked(), signingIn);
-    if (!result.ok) dispatch({ type: "failed" });
     go(lang, next, result);
   }
 
@@ -199,14 +194,17 @@ export function PasskeySignIn({
     const email = document.querySelector<HTMLInputElement>('input[name="email"]');
     const unwire = wireAutofill(current, {
       visible: () => document.visibilityState === "visible",
-      emailFocused: () => email !== null && document.activeElement === email,
       onVisibility: (run) => {
         document.addEventListener("visibilitychange", run);
         return () => document.removeEventListener("visibilitychange", run);
       },
-      onEmailFocus: (run) => {
-        email?.addEventListener("focus", run);
-        return () => email?.removeEventListener("focus", run);
+      onEmailTouched: (run) => {
+        email?.addEventListener("pointerdown", run);
+        email?.addEventListener("keydown", run);
+        return () => {
+          email?.removeEventListener("pointerdown", run);
+          email?.removeEventListener("keydown", run);
+        };
       },
     });
     return () => {
@@ -224,7 +222,6 @@ export function PasskeySignIn({
         dispatch({ type: "started", label: messages.workingSigningIn, on: "passkey" }),
       );
     const result = autofill.current ? await passkeyButton(autofill.current, run) : await run();
-    if (!result.ok) dispatch({ type: "failed" });
     go(lang, next, result);
   }
 
@@ -247,7 +244,6 @@ export function PasskeyRegister({ lang, messages }: { lang: Language; messages: 
     const result = await createPasskey(() =>
       dispatch({ type: "started", label: messages.workingCreating, on: "main" }),
     );
-    if (!result.ok) dispatch({ type: "failed" });
     window.location.assign(
       `/${lang}/sign-in?step=${result.ok ? "passkey-added" : `passkey&error=${result.error}`}`,
     );

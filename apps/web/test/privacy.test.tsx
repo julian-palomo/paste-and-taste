@@ -44,6 +44,11 @@ describe.each([
   // their 5-minute cookie, come when the email field gets the focus.
   it("says the passkey's cookie and the IP's count start at the email field, not on opening the page", () => {
     const field = lang === "es" ? "campo del correo" : "email field";
+    // A tap or the first key in it: typing counts too.
+    const typing = lang === "es" ? "empiezas a escribir" : "start typing";
+    const typingLimits = lang === "es" ? "empezar a escribir" : "starting to type";
+    expect(m.privacyCookiePasskey).toContain(typing);
+    expect(m.privacyKeptLimits).toContain(typingLimits);
 
     expect(m.privacyCookiePasskey).toContain(field);
     expect(m.privacyKeptLimits).toContain(field);
