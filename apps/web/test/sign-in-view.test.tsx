@@ -82,7 +82,9 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
 
       expect(html).toContain(`<h1>${m.signInHeading}</h1>`);
       expect(attribute(email, "type")).toBe("email");
-      expect(attribute(email, "autocomplete")).toBe("email");
+      // webauthn last: the browser offers this site's passkeys among the
+      // field's suggestions, while a conditional request waits.
+      expect(attribute(email, "autocomplete")).toBe("email webauthn");
       expect(html).toMatch(new RegExp(`<form[^>]*action="${actions.sendCode}"[^>]*method="post"`));
       expect(html).toMatch(new RegExp(`<input type="hidden" name="lang" value="${lang}"/>`));
       expect(html).not.toContain("autofocus");
@@ -132,6 +134,24 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       const box = inputs(html).find((tag) => attribute(tag, "name") === "remember") ?? "";
 
       expect(box).toMatch(/\schecked=""/);
+    });
+
+    // The passkey, its divider and its autofill need JavaScript: the HTML
+    // the server sends is the code's form alone, as with no JavaScript.
+    it("sends, with no JavaScript, only the code's form", () => {
+      const html = render(lang, { next: "/es/recipes" });
+      const forms = html.match(/<form[^>]*>/g) ?? [];
+
+      expect(forms).toHaveLength(1);
+      expect(forms[0]).toContain(`action="${actions.sendCode}"`);
+      expect(inputs(html).map((tag) => attribute(tag, "name"))).toEqual([
+        "lang",
+        "next",
+        "email",
+        "remember",
+      ]);
+      expect(html).not.toContain(escaped(m.signInWithPasskey));
+      expect(html).not.toContain(`>${m.signInOr}<`);
     });
 
     it("shows again the address typed before an error", () => {

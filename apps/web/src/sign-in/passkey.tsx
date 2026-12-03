@@ -1,8 +1,17 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
 import {
+  createPasskeyAutofill,
+  EARLY_END_MS,
+  MAX_OPTIONS,
+  type PasskeyAutofill,
+  passkeyButton,
+  RENEW_AFTER_MS,
+} from "./passkey-autofill.ts";
+import {
   createPasskey as createPasskeyFlow,
+  type Result,
   signInWithPasskey as signInWithPasskeyFlow,
 } from "./passkey-flow.ts";
 import { PasskeySignInForm } from "./passkey-view.tsx";
@@ -48,6 +57,34 @@ const getCredential = async (optionsJson: string) =>
     }),
   );
 
+// The autofill's request: conditional, so it waits for the person to pick a
+// passkey from the email field's suggestions. The options' timeout (60 s by
+// default) is left out: passkey-autofill.ts renews the options itself.
+const getConditional = async (optionsJson: string, signal: AbortSignal) => {
+  const { timeout: _, ...options } = JSON.parse(
+    optionsJson,
+  ) as PublicKeyCredentialRequestOptionsJSON;
+  return asJson(
+    await navigator.credentials.get({
+      mediation: "conditional",
+      publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
+      signal,
+    }),
+  );
+};
+
+const conditionalAvailable = async () =>
+  typeof PublicKeyCredential.isConditionalMediationAvailable === "function" &&
+  (await PublicKeyCredential.isConditionalMediationAvailable());
+
+// "Mantener la sesión iniciada" is the email step's box, in the code's form:
+// the page has no other (test/sign-in-view.test.tsx checks there is one). Read
+// by its name when the passkey answers; a box missing here signs in without it.
+function rememberTicked(): boolean {
+  const box = document.querySelector<HTMLInputElement>('input[type="checkbox"][name="remember"]');
+  return box?.checked === true;
+}
+
 const createCredential = async (optionsJson: string) =>
   asJson(
     await navigator.credentials.create({
@@ -81,21 +118,59 @@ export function PasskeySignIn({
   next: string | undefined;
 }) {
   const supported = useSupported();
-  if (!supported) return null;
+  const autofill = useRef<PasskeyAutofill | undefined>(undefined);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // "Mantener la sesión iniciada" is the email step's box, in the code's
-    // form: the page has no other (test/sign-in-view.test.tsx checks there is
-    // one). Read it by its name; a box missing here signs in without it.
-    const box = document.querySelector<HTMLInputElement>('input[type="checkbox"][name="remember"]');
-    const rememberMe = box?.checked === true;
-    const result = await signInWithPasskey(rememberMe);
+  // Either way in ends in a full page load, which shows the result.
+  const go = (result: Result) =>
     window.location.assign(
       result.ok
         ? afterSignIn(lang, next, "passkey")
         : `/${lang}/sign-in?${new URLSearchParams({ error: result.error, ...(next ? { next } : {}) })}`,
     );
+
+  // The autofill runs while the page is shown: a hidden tab stops it, and
+  // showing the tab or focusing the email field starts it again, within its
+  // budget (passkey-autofill.ts).
+  useEffect(() => {
+    if (!supported) return;
+    const current = createPasskeyAutofill(
+      {
+        available: conditionalAvailable,
+        getOptions: () => passkeySignInOptionsFn(),
+        get: getConditional,
+        signIn: (responseJson) =>
+          passkeySignInFn({ data: { responseJson, rememberMe: rememberTicked() } }),
+        done: go,
+        now: Date.now,
+        timer: {
+          set: (run, ms) => window.setTimeout(run, ms),
+          clear: (handle) => window.clearTimeout(handle as number),
+        },
+      },
+      { renewAfterMs: RENEW_AFTER_MS, maxOptions: MAX_OPTIONS, earlyEndMs: EARLY_END_MS },
+    );
+    autofill.current = current;
+    const shown = () => document.visibilityState === "visible";
+    const onVisibility = () => (shown() ? current.start() : void current.stop());
+    const email = document.querySelector<HTMLInputElement>('input[name="email"]');
+    const onFocus = () => current.start();
+    if (shown()) current.start();
+    document.addEventListener("visibilitychange", onVisibility);
+    email?.addEventListener("focus", onFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      email?.removeEventListener("focus", onFocus);
+      autofill.current = undefined;
+      void current.stop();
+    };
+  }, [supported, lang, next]);
+
+  if (!supported) return null;
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const run = () => signInWithPasskey(rememberTicked());
+    go(autofill.current ? await passkeyButton(autofill.current, run) : await run());
   }
 
   return <PasskeySignInForm messages={messages} onSubmit={onSubmit} />;
