@@ -134,6 +134,39 @@ export function createPasskeyAutofill(
   };
 }
 
+// What the autofill needs from the page: whether it is shown, and when the
+// email field gets the focus.
+export type AutofillPage = {
+  visible: () => boolean;
+  emailFocused: () => boolean;
+  onVisibility: (run: () => void) => () => void;
+  onEmailFocus: (run: () => void) => () => void;
+};
+
+// Nothing starts by itself: a sheet on load would ask someone with no
+// passkey, or someone who just signed out, for what they didn't ask. The
+// person starts it by focusing the email field (or the field has the focus
+// already, after an error); a hidden tab stops it, and showing the tab again
+// resumes it only if a focus had started it. Returns what unwires it.
+export function wireAutofill(autofill: PasskeyAutofill, page: AutofillPage): () => void {
+  let wanted = false;
+  const want = () => {
+    wanted = true;
+    autofill.start();
+  };
+  const offFocus = page.onEmailFocus(want);
+  const offVisibility = page.onVisibility(() => {
+    if (!page.visible()) void autofill.stop();
+    else if (wanted) autofill.start();
+  });
+  if (page.visible() && page.emailFocused()) want();
+  return () => {
+    offFocus();
+    offVisibility();
+    void autofill.stop();
+  };
+}
+
 // The "Entrar con una llave de acceso" button: the autofill's request ends,
 // and its options are back, before the button asks for its own.
 export async function passkeyButton(

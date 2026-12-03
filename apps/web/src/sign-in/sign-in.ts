@@ -158,15 +158,15 @@ export async function signOut(deps: SignInDeps, { lang }: { lang: Language }): P
 }
 
 export type Session =
-  | { kind: "signed-in"; user: { id: string; email: string; name: string } }
+  | { kind: "signed-in"; user: { id: string; email: string; name: string }; hasPasskey: boolean }
   | { kind: "signed-out" }
   | { kind: "unreachable" };
 
 export async function readSession(deps: SignInDeps): Promise<Session> {
   if (!deps.shown) return { kind: "signed-out" };
   try {
-    const { user } = await deps.client.get("/login/session", call(deps));
-    return { kind: "signed-in", user };
+    const { user, hasPasskey } = await deps.client.get("/login/session", call(deps));
+    return { kind: "signed-in", user, hasPasskey };
   } catch (error) {
     // A 401 is no session, a state and not an error.
     if (error instanceof ApiError && error.status === 401) return { kind: "signed-out" };

@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import type { Messages } from "../i18n/i18n.ts";
+import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
 
 // The email step's way in with a passkey, as it looks: a thin divider with
@@ -27,5 +27,32 @@ export function PasskeySignInForm({
         </Button>
       </form>
     </div>
+  );
+}
+
+// Passkey-first's one main button, in a GET form to the email step: with no
+// JavaScript, or where the browser can't, a press opens the email step;
+// passkey.tsx's submit runs the passkey instead. "Mantener la sesión
+// iniciada" stays outside this form, or the email step's address would get
+// the tick and drop it.
+export function PasskeyFirstForm({
+  lang,
+  messages,
+  next,
+  onSubmit,
+}: {
+  lang: Language;
+  messages: Messages;
+  next: string | undefined;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <form action={`/${lang}/sign-in`} method="get" onSubmit={onSubmit}>
+      <input type="hidden" name="step" value="email" />
+      {next && <input type="hidden" name="next" value={next} />}
+      <Button kind="main" type="submit" wide>
+        {messages.signInWithYourPasskey}
+      </Button>
+    </form>
   );
 }

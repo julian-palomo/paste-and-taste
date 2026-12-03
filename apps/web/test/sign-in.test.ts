@@ -81,7 +81,7 @@ const calls = [
     (d: SignInDeps) => signIn(d, { lang: "es", code: "123456", remember: false, pending: sent }),
   ],
   ["signOut", { signedOut: true }, (d: SignInDeps) => signOut(d, { lang: "es" })],
-  ["readSession", { user }, (d: SignInDeps) => readSession(d)],
+  ["readSession", { user, hasPasskey: false }, (d: SignInDeps) => readSession(d)],
   [
     "passkeyRegistrationOptions",
     { challenge: "c" },
@@ -372,11 +372,14 @@ describe("signOut", () => {
 });
 
 describe("readSession", () => {
-  it("is the signed-in user", async () => {
-    const { deps } = api(() => json({ user }));
+  it.each([true, false])(
+    "is the signed-in user, and whether the account has a passkey (%s)",
+    async (hasPasskey) => {
+      const { deps } = api(() => json({ user, hasPasskey }));
 
-    expect(await readSession(deps)).toEqual({ kind: "signed-in", user });
-  });
+      expect(await readSession(deps)).toEqual({ kind: "signed-in", user, hasPasskey });
+    },
+  );
 
   it("is signed out on a 401", async () => {
     const { deps } = api(() => problem(401));

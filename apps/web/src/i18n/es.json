@@ -66,6 +66,8 @@
   "signInChangeAddress": "Usar otra dirección",
   "signInOr": "o",
   "signInWithPasskey": "Entrar con una llave de acceso",
+  "signInWithYourPasskey": "Entrar con tu llave de acceso",
+  "signInUseEmail": "Usar mi correo electrónico",
   "signInSignedInHeading": "Has entrado",
   "signInSignedInAs": "Has entrado como",
   "signInSignOut": "Cerrar sesión",

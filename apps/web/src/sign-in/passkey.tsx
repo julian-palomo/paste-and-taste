@@ -8,13 +8,14 @@ import {
   type PasskeyAutofill,
   passkeyButton,
   RENEW_AFTER_MS,
+  wireAutofill,
 } from "./passkey-autofill.ts";
 import {
   createPasskey as createPasskeyFlow,
   type Result,
   signInWithPasskey as signInWithPasskeyFlow,
 } from "./passkey-flow.ts";
-import { PasskeySignInForm } from "./passkey-view.tsx";
+import { PasskeyFirstForm, PasskeySignInForm } from "./passkey-view.tsx";
 import { afterSignIn } from "./relay.ts";
 import {
   passkeyRegistrationOptionsFn,
@@ -108,6 +109,38 @@ const createPasskey = () =>
     register: (responseJson) => registerPasskeyFn({ data: { responseJson } }),
   });
 
+// Either way in ends in a full page load, which shows the result.
+function go(lang: Language, next: string | undefined, result: Result) {
+  window.location.assign(
+    result.ok
+      ? afterSignIn(lang, next, "passkey")
+      : `/${lang}/sign-in?${new URLSearchParams({ error: result.error, ...(next ? { next } : {}) })}`,
+  );
+}
+
+// Passkey-first's button, rendered on the server too. Where the browser can,
+// its submit runs the passkey; where it can't, or before JavaScript runs, the
+// form opens the email step (passkey-view.tsx).
+export function PasskeyFirst({
+  lang,
+  messages,
+  next,
+}: {
+  lang: Language;
+  messages: Messages;
+  next: string | undefined;
+}) {
+  const supported = useSupported();
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    if (!supported) return;
+    event.preventDefault();
+    go(lang, next, await signInWithPasskey(rememberTicked()));
+  }
+
+  return <PasskeyFirstForm lang={lang} messages={messages} next={next} onSubmit={onSubmit} />;
+}
+
 export function PasskeySignIn({
   lang,
   messages,
@@ -120,17 +153,8 @@ export function PasskeySignIn({
   const supported = useSupported();
   const autofill = useRef<PasskeyAutofill | undefined>(undefined);
 
-  // Either way in ends in a full page load, which shows the result.
-  const go = (result: Result) =>
-    window.location.assign(
-      result.ok
-        ? afterSignIn(lang, next, "passkey")
-        : `/${lang}/sign-in?${new URLSearchParams({ error: result.error, ...(next ? { next } : {}) })}`,
-    );
-
-  // The autofill runs while the page is shown: a hidden tab stops it, and
-  // showing the tab or focusing the email field starts it again, within its
-  // budget (passkey-autofill.ts).
+  // The autofill starts when the email field gets the focus, never on load,
+  // and stops while the tab is hidden (wireAutofill), within its budget.
   useEffect(() => {
     if (!supported) return;
     const current = createPasskeyAutofill(
@@ -140,7 +164,7 @@ export function PasskeySignIn({
         get: getConditional,
         signIn: (responseJson) =>
           passkeySignInFn({ data: { responseJson, rememberMe: rememberTicked() } }),
-        done: go,
+        done: (result) => go(lang, next, result),
         now: Date.now,
         timer: {
           set: (run, ms) => window.setTimeout(run, ms),
@@ -150,18 +174,22 @@ export function PasskeySignIn({
       { renewAfterMs: RENEW_AFTER_MS, maxOptions: MAX_OPTIONS, earlyEndMs: EARLY_END_MS },
     );
     autofill.current = current;
-    const shown = () => document.visibilityState === "visible";
-    const onVisibility = () => (shown() ? current.start() : void current.stop());
     const email = document.querySelector<HTMLInputElement>('input[name="email"]');
-    const onFocus = () => current.start();
-    if (shown()) current.start();
-    document.addEventListener("visibilitychange", onVisibility);
-    email?.addEventListener("focus", onFocus);
+    const unwire = wireAutofill(current, {
+      visible: () => document.visibilityState === "visible",
+      emailFocused: () => email !== null && document.activeElement === email,
+      onVisibility: (run) => {
+        document.addEventListener("visibilitychange", run);
+        return () => document.removeEventListener("visibilitychange", run);
+      },
+      onEmailFocus: (run) => {
+        email?.addEventListener("focus", run);
+        return () => email?.removeEventListener("focus", run);
+      },
+    });
     return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      email?.removeEventListener("focus", onFocus);
       autofill.current = undefined;
-      void current.stop();
+      unwire();
     };
   }, [supported, lang, next]);
 
@@ -170,7 +198,7 @@ export function PasskeySignIn({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const run = () => signInWithPasskey(rememberTicked());
-    go(autofill.current ? await passkeyButton(autofill.current, run) : await run());
+    go(lang, next, autofill.current ? await passkeyButton(autofill.current, run) : await run());
   }
 
   return <PasskeySignInForm messages={messages} onSubmit={onSubmit} />;

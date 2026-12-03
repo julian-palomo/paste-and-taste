@@ -66,6 +66,8 @@
   "signInChangeAddress": "Use another address",
   "signInOr": "or",
   "signInWithPasskey": "Sign in with a passkey",
+  "signInWithYourPasskey": "Sign in with your passkey",
+  "signInUseEmail": "Use my email address",
   "signInSignedInHeading": "You're signed in",
   "signInSignedInAs": "Signed in as",
   "signInSignOut": "Sign out",

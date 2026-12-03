@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   type AutofillSteps,
   createPasskeyAutofill,
+  type PasskeyAutofill,
   passkeyButton,
+  wireAutofill,
 } from "../src/sign-in/passkey-autofill.ts";
 import type { Options, Result } from "../src/sign-in/passkey-flow.ts";
 
@@ -401,5 +403,102 @@ describe("the passkey autofill", () => {
     expect(h.gets).toHaveLength(0);
     expect(h.done).toEqual([]);
     expect(h.timers.size).toBe(0);
+  });
+});
+
+// Nothing starts by itself: no sheet on load for someone with no passkey, nor
+// after a sign-out, which lands on a fresh load of the sign-in page. The
+// person starts it by focusing the email field.
+describe("wireAutofill", () => {
+  function page(visible = true) {
+    const listeners = { visibility: [] as (() => void)[], focus: [] as (() => void)[] };
+    const state = { visible, focused: false };
+    return {
+      state,
+      fire: (kind: keyof typeof listeners) => {
+        for (const run of listeners[kind]) run();
+      },
+      page: {
+        visible: () => state.visible,
+        emailFocused: () => state.focused,
+        onVisibility: (run: () => void) => {
+          listeners.visibility.push(run);
+          return () => listeners.visibility.splice(listeners.visibility.indexOf(run), 1);
+        },
+        onEmailFocus: (run: () => void) => {
+          listeners.focus.push(run);
+          return () => listeners.focus.splice(listeners.focus.indexOf(run), 1);
+        },
+      },
+    };
+  }
+  function recorded() {
+    const calls: string[] = [];
+    const autofill: PasskeyAutofill = {
+      start: () => {
+        calls.push("start");
+      },
+      stop: async () => {
+        calls.push("stop");
+      },
+    };
+    return { calls, autofill };
+  }
+
+  it("starts nothing when wired, even on a page that is shown", () => {
+    const { calls, autofill } = recorded();
+    wireAutofill(autofill, page(true).page);
+
+    expect(calls).toEqual([]);
+  });
+
+  // The field takes the focus by itself after an error, before any listener.
+  it("starts at once when the email field already has the focus", () => {
+    const { calls, autofill } = recorded();
+    const p = page();
+    p.state.focused = true;
+    wireAutofill(autofill, p.page);
+
+    expect(calls).toEqual(["start"]);
+  });
+
+  it("starts when the email field gets the focus", () => {
+    const { calls, autofill } = recorded();
+    const p = page();
+    wireAutofill(autofill, p.page);
+
+    p.fire("focus");
+
+    expect(calls).toEqual(["start"]);
+  });
+
+  it("on a tab shown again, resumes only what a focus had started", () => {
+    const { calls, autofill } = recorded();
+    const p = page();
+    wireAutofill(autofill, p.page);
+
+    p.state.visible = false;
+    p.fire("visibility");
+    p.state.visible = true;
+    p.fire("visibility");
+    expect(calls).toEqual(["stop"]);
+
+    p.fire("focus");
+    p.state.visible = false;
+    p.fire("visibility");
+    p.state.visible = true;
+    p.fire("visibility");
+    expect(calls).toEqual(["stop", "start", "stop", "start"]);
+  });
+
+  it("unwires its listeners and stops", () => {
+    const { calls, autofill } = recorded();
+    const p = page();
+    const unwire = wireAutofill(autofill, p.page);
+
+    unwire();
+    p.fire("focus");
+
+    expect(calls).toEqual(["stop"]);
   });
 });

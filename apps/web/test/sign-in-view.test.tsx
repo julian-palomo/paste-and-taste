@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type Language, messagesFor } from "../src/i18n/i18n.ts";
+import { PasskeyFirstForm } from "../src/sign-in/passkey-view.tsx";
 import type { SignInErrorKind } from "../src/sign-in/relay.ts";
 import type { Session } from "../src/sign-in/sign-in.ts";
 import { SignInView } from "../src/sign-in/sign-in-view.tsx";
@@ -15,6 +16,7 @@ const signedOut: Session = { kind: "signed-out" };
 const signedIn: Session = {
   kind: "signed-in",
   user: { id: "u1", email: "ana@example.com", name: "Ana" },
+  hasPasskey: false,
 };
 const sent = { email: "ana@example.com", sentAt: 1 };
 const resent = { ...sent, resent: true as const };
@@ -25,9 +27,10 @@ function render(
     session?: Session;
     pending?: { email: string; sentAt?: number; resent?: true; remember?: true };
     error?: SignInErrorKind;
-    step?: "passkey" | "passkey-added";
+    step?: "passkey" | "passkey-added" | "email";
     next?: string;
     byInvitation?: boolean;
+    passkeyUsed?: boolean;
   } = {},
 ) {
   return renderToString(
@@ -43,6 +46,8 @@ function render(
       actions={actions}
       passkeySignIn={null}
       passkeyRegister={null}
+      passkeyUsed={props.passkeyUsed ?? false}
+      passkeyFirst={<PasskeyFirstForm lang={lang} messages={messagesFor(lang)} next={props.next} />}
     />,
   );
 }
@@ -529,6 +534,17 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toMatch(new RegExp(`href="/${lang}"[^>]*>${escaped(m.signInNotNow)}</a>`));
     });
 
+    // An account that has a passkey isn't offered another.
+    it("offers no passkey to an account that has one", () => {
+      const html = render(lang, {
+        session: { ...signedIn, hasPasskey: true },
+        step: "passkey",
+      });
+
+      expect(html).not.toContain(escaped(m.signInPasskeyOfferBody));
+      expect(html).toContain(`<h1>${escaped(m.signInSignedInHeading)}</h1>`);
+    });
+
     it("says when the passkey is ready, on a centred line", () => {
       const html = render(lang, { session: signedIn, step: "passkey-added" });
       const line = new RegExp(`<p[^>]*>${escapeRegExp(escaped(m.signInPasskeyAdded))}</p>`).exec(
@@ -607,12 +623,70 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     });
   });
 
+  // With the mark that a passkey was used in this browser, the page opens with
+  // the passkey; the email step is one tap away, and works with no JavaScript.
+  describe("passkey-first", () => {
+    const form = (html: string) => /<form[^>]*method="get"[^>]*>.*?<\/form>/.exec(html)?.[0] ?? "";
+
+    it("opens with the passkey as the one main button, and the email a tap away", () => {
+      const html = render(lang, { passkeyUsed: true, next: "/es/recipes" });
+      const emailLink =
+        new RegExp(`<a [^>]*>${escapeRegExp(escaped(m.signInUseEmail))}</a>`).exec(html)?.[0] ?? "";
+
+      expect(html.match(/<h1>/g)).toHaveLength(1);
+      expect(html).toContain(`<h1>${m.signInHeading}</h1>`);
+      expect(form(html)).toContain(escaped(m.signInWithYourPasskey));
+      expect(html).not.toContain('name="email"');
+      expect(attribute(emailLink, "href")).toBe(
+        `/${lang}/sign-in?step=email&amp;next=%2Fes%2Frecipes`,
+      );
+      expect(html).not.toContain(escaped(m.signInInvitedOnly));
+    });
+
+    // Outside the form: with no JavaScript the button goes to the email
+    // step, whose address would drop the tick.
+    it("asks to keep the session once, under the button and outside its form", () => {
+      const html = render(lang, { passkeyUsed: true });
+      const boxes = inputs(html).filter((tag) => attribute(tag, "name") === "remember");
+
+      expect(boxes).toHaveLength(1);
+      expect(form(html)).not.toContain('name="remember"');
+      expect(html.indexOf('name="remember"')).toBeGreaterThan(html.indexOf("</form>"));
+    });
+
+    it("says a failed passkey under the button", () => {
+      const html = render(lang, { passkeyUsed: true, error: "passkey-failed" });
+
+      expect(html).toContain(`<p role="alert">${escaped(m.signInErrorPasskeyFailed)}</p>`);
+      expect(html.indexOf('role="alert"')).toBeGreaterThan(html.indexOf("</form>"));
+    });
+
+    it.each([
+      ["the email asked for", { step: "email" as const }],
+      ["an address being signed in with", { pending: { email: "ana@" } }],
+      ["a code sent", { pending: sent }],
+    ])("gives way to the email step with %s", (_, props) => {
+      const html = render(lang, { passkeyUsed: true, ...props });
+
+      expect(html).not.toContain(escaped(m.signInWithYourPasskey));
+      expect(html).toMatch(/name="(email|code)"/);
+    });
+
+    it("isn't there without the mark", () => {
+      const html = render(lang);
+
+      expect(html).not.toContain(escaped(m.signInWithYourPasskey));
+      expect(html).toContain('name="email"');
+    });
+  });
+
   describe("the privacy link", () => {
     it.each([
       ["the address step", {}],
       ["the code step", { pending: sent }],
       ["the signed-in page", { session: signedIn }],
       ["the passkey offer", { session: signedIn, step: "passkey" as const }],
+      ["passkey-first", { passkeyUsed: true }],
     ])("ends the column on %s, small and centred", (_, props) => {
       const html = render(lang, props);
       const links = html.match(/<a [^>]*>[^<]*<\/a>/g) ?? [];

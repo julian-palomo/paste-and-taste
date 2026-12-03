@@ -18,7 +18,7 @@ type Props = {
   session: Session;
   pending: Pending | undefined;
   error: SignInErrorKind | undefined;
-  step: "passkey" | "passkey-added" | undefined;
+  step: "passkey" | "passkey-added" | "email" | undefined;
   // The page to go back to after signing in, sent back by every form.
   next: string | undefined;
   // Only invited addresses get a code: the address step says so.
@@ -27,6 +27,10 @@ type Props = {
   // The passkey buttons, which need JavaScript; null when rendered without.
   passkeySignIn: ReactNode;
   passkeyRegister: ReactNode;
+  // The mark that a passkey was used in this browser, and passkey-first's
+  // button (passkey.tsx), rendered on the server too.
+  passkeyUsed: boolean;
+  passkeyFirst: ReactNode;
 };
 
 function errorText(messages: Messages, kind: SignInErrorKind): string {
@@ -57,14 +61,25 @@ const ADDRESS_FIELD_KINDS: readonly SignInErrorKind[] = [
   "code-not-sent",
 ];
 const CODE_FIELD_KINDS: readonly SignInErrorKind[] = ["wrong-code", "too-many", "unreachable"];
+// What a passkey sign-in can come back with, shown under passkey-first's button.
+const PASSKEY_FIRST_KINDS: readonly SignInErrorKind[] = [
+  "passkey-failed",
+  "too-many",
+  "unreachable",
+];
 const fieldErrorOf = (error: SignInErrorKind | undefined, kinds: readonly SignInErrorKind[]) =>
   error && kinds.includes(error) ? error : undefined;
 
 // <h1> and <p role="alert"> carry no class: tests match them exactly.
 export function SignInView(props: Props) {
-  if (props.session.kind === "signed-in") return <SignedIn {...props} user={props.session.user} />;
+  if (props.session.kind === "signed-in")
+    return <SignedIn {...props} user={props.session.user} hasPasskey={props.session.hasPasskey} />;
   if (props.pending?.sentAt !== undefined)
     return <CodeStep {...props} email={props.pending.email} />;
+  // With the mark, the passkey first; an address being signed in with, or the
+  // email asked for, is the email step's.
+  if (props.passkeyUsed && props.step !== "email" && props.pending === undefined)
+    return <PasskeyFirstStep {...props} />;
   return <AddressStep {...props} />;
 }
 
@@ -134,6 +149,36 @@ function PrivacyLink({ lang, messages }: { lang: Language; messages: Messages })
     >
       {messages.signInPrivacy}
     </a>
+  );
+}
+
+// A link drawn as a text action: bold accent text, underlined, a touch tall.
+const textActionLink =
+  "inline-flex min-h-touch items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text";
+
+function PasskeyFirstStep({ lang, messages, error, next, passkeyFirst }: Props) {
+  const shownError = fieldErrorOf(error, PASSKEY_FIRST_KINDS);
+  const emailStep = `/${lang}/sign-in?${new URLSearchParams({ step: "email", ...(next ? { next } : {}) })}`;
+  return (
+    <section className={column}>
+      <div className="flex flex-col gap-2 text-center">
+        <h1>{messages.signInHeading}</h1>
+      </div>
+      <div className="flex flex-col gap-4">
+        {passkeyFirst}
+        {/* Outside the button's form: the passkey reads it by its name. */}
+        <div className="flex w-full justify-center">
+          <Checkbox label={messages.signInRemember} name="remember" value="on" />
+        </div>
+        {shownError && <Alert text={errorText(messages, shownError)} />}
+      </div>
+      <div className="flex justify-center">
+        <a href={emailStep} className={textActionLink}>
+          {messages.signInUseEmail}
+        </a>
+      </div>
+      <PrivacyLink lang={lang} messages={messages} />
+    </section>
   );
 }
 
@@ -280,9 +325,12 @@ function SignedIn({
   actions,
   passkeyRegister,
   user,
-}: Props & { user: { email: string } }) {
+  hasPasskey,
+}: Props & { user: { email: string }; hasPasskey: boolean }) {
   // A code that couldn't be sent belongs to the email step only.
   const shownError = error === "code-not-sent" ? undefined : error;
+  // An account that has a passkey isn't offered another.
+  const offered = step === "passkey" && !hasPasskey;
   return (
     <section className={column}>
       <div className="flex flex-col gap-2 text-center">
@@ -291,7 +339,7 @@ function SignedIn({
           {messages.signInSignedInAs} <strong>{user.email}</strong>
         </p>
       </div>
-      {step === "passkey" && (
+      {offered && (
         <Card>
           {/* Everything centred; the main button spans the card, and "not
               now" is text. */}
@@ -311,10 +359,7 @@ function SignedIn({
             {shownError && <Alert text={errorText(messages, shownError)} />}
             <div className="flex justify-center">
               {/* A link, since it only goes home, drawn as the text button. */}
-              <a
-                href={`/${lang}`}
-                className="inline-flex min-h-touch items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
-              >
+              <a href={`/${lang}`} className={textActionLink}>
                 {messages.signInNotNow}
               </a>
             </div>
@@ -324,7 +369,7 @@ function SignedIn({
       {step === "passkey-added" && (
         <p className="text-center text-body">{messages.signInPasskeyAdded}</p>
       )}
-      {step !== "passkey" && shownError && <Alert text={errorText(messages, shownError)} />}
+      {!offered && shownError && <Alert text={errorText(messages, shownError)} />}
       <div className="flex justify-center">
         <PostForm action={actions.signOut} lang={lang}>
           <Button kind="text" type="submit">
