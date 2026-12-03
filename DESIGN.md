@@ -231,10 +231,14 @@ and one small highlight. The reference drawings are in
   mushroom, avocado, strawberry, broccoli, bread, cheese, pitted olives and a
   sprig of green olives. They are also a recipe's icon, by their file names:
   the one the user chose, or the one the API guesses from the ingredients,
-  and `plate` when none fits, which has no drawing yet (decided on design
-  round 15; the icon's look on a screen is open).
+  and `plate` when none fits (decided on design round 15).
 - `utensils/`: wooden spoon, pot, apron, salt shaker, oil cruet, mortar, pan
-  with an egg, oven mitt.
+  with an egg, oven mitt, and the plate: a recipe's icon when no ingredient
+  fits, flat, a cream rim and well with a highlight (approved by the owner on
+  3 December 2026, issue #134).
+
+A screen that shows a drawing uses its copy in `apps/web/src/drawings/`, kept
+byte for byte equal to the reference here by `apps/web/test/drawings.test.ts`.
 - `states/`: the rating in spoons, the broken egg, and the envelope sent.
 - `loaders/`: the four waits, animated as mock-ups (section 8).
 - `screens/`: the mock-ups of rounds 11 and 12 (section 10), one file per
