@@ -27,6 +27,11 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             {messages.showcaseContinue}
           </Button>
         </State>
+        <State name={messages.showcaseMainWaiting}>
+          <Button kind="main" type="button" waiting>
+            {messages.showcaseContinue}
+          </Button>
+        </State>
         <State name={messages.showcaseMainDisabled}>
           <Button kind="main" type="button" disabled>
             {messages.showcaseContinue}

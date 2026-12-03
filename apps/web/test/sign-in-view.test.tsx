@@ -31,6 +31,7 @@ type RenderProps = {
   byInvitation?: boolean;
   passkeyUsed?: boolean;
   codeWritten?: boolean;
+  codeMissing?: boolean;
 };
 
 function SignInViewFor({ lang, ...props }: RenderProps & { lang: Language }) {
@@ -49,6 +50,7 @@ function SignInViewFor({ lang, ...props }: RenderProps & { lang: Language }) {
       passkeyRegister={null}
       passkeyUsed={props.passkeyUsed ?? false}
       codeWritten={props.codeWritten}
+      codeMissing={props.codeMissing}
       passkeyFirst={<PasskeyFirstForm lang={lang} messages={messagesFor(lang)} next={props.next} />}
     />
   );
@@ -287,6 +289,23 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
 
       expect(enter).toContain('aria-disabled="true"');
       expect(enter).not.toMatch(/\sdisabled=""/);
+    });
+
+    // A press before the six digits says why on the field, which is marked
+    // invalid and names the words, so a screen reader reads them with it.
+    it("after a press before the code, says why on the field", () => {
+      const html = render(lang, { pending: sent, codeWritten: false, codeMissing: true });
+      const code = inputs(html).find((tag) => attribute(tag, "name") === "code") ?? "";
+      const described = attribute(code, "aria-describedby")?.split(" ") ?? [];
+
+      expect(attribute(code, "aria-invalid")).toBe("true");
+      expect(described.map((id) => textOf(html, id))).toContain(escaped(m.signInCodeMissing));
+    });
+
+    it("says nothing of it before a press", () => {
+      const html = render(lang, { pending: sent, codeWritten: false });
+
+      expect(html).not.toContain(escaped(m.signInCodeMissing));
     });
 
     it("has the words for a press before the code", () => {

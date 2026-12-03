@@ -23,9 +23,11 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
   it("has its heading and every piece in every state", () => {
     expect(html).toContain(`<h1>${messages.showcaseHeading}</h1>`);
     // Buttons: main, secondary and text, each normal and disabled, main working,
-    // danger as a button and as a link, and the form's submit.
-    expect(count(html, /<button type="button"/)).toBe(8);
+    // main waiting for something typed, danger as a button and as a link, and
+    // the form's submit.
+    expect(count(html, /<button type="button"/)).toBe(9);
     expect(count(html, /<button[^>]*aria-busy="true"/)).toBe(1);
+    expect(count(html, /<button[^>]*aria-disabled="true"/)).toBe(1);
     expect(count(html, /<a href="[^"]*"[^>]*bg-danger-button/)).toBe(1);
     expect(html).toContain(messages.showcaseDanger);
     expect(html).toContain(messages.showcaseDangerLink);

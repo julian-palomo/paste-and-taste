@@ -36,6 +36,8 @@ type Props = {
   // Whether the code is written, as the code step's script last saw it;
   // undefined on the server, where the button is active. Tests set it.
   codeWritten?: boolean | undefined;
+  // Whether a press came before the six digits; tests set it.
+  codeMissing?: boolean | undefined;
 };
 
 function errorText(messages: Messages, kind: SignInErrorKind): string {
@@ -296,11 +298,12 @@ function CodeStep({
   email,
   next,
   codeWritten,
+  codeMissing,
 }: Props & { email: string }) {
   // The button waits for the six digits: what the script sees in the field,
   // from hydration on, and whether a press came before them.
   const [written, setWritten] = useState(codeWritten);
-  const [missing, setMissing] = useState(false);
+  const [missing, setMissing] = useState(codeMissing ?? false);
   useEffect(() => {
     const field = document.querySelector<HTMLInputElement>('input[name="code"]');
     if (!field) return;

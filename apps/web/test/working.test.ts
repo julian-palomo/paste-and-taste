@@ -17,9 +17,10 @@ describe("working", () => {
     expect(working(first, { type: "started", label: "Enviando…", on: "/send" })).toBe(first);
   });
 
-  // A failed action, and a page brought back by the back button, are ready
-  // again: nobody is left on "Entrando…".
-  it.each(["failed", "restored"] as const)("ends on %s", (type) => {
-    expect(working({ label: "Entrando…", on: "main" }, { type })).toBeNull();
+  // A page brought back by the back button is ready again: nobody is left on
+  // "Entrando…". A failure needs no event: it always goes to a page that
+  // shows it, and the working state holds until then.
+  it("ends when the page comes back from the back/forward cache", () => {
+    expect(working({ label: "Entrando…", on: "main" }, { type: "restored" })).toBeNull();
   });
 });

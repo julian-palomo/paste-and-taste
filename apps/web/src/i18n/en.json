@@ -25,6 +25,7 @@
   "showcaseMain": "Main",
   "showcaseMainWorking": "Main, working",
   "showcaseWorking": "One moment…",
+  "showcaseMainWaiting": "Main, waiting for something typed",
   "showcaseMainDisabled": "Main, disabled",
   "showcaseSecondary": "Secondary",
   "showcaseSecondaryDisabled": "Secondary, disabled",

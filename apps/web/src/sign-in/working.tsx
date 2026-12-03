@@ -7,14 +7,12 @@ import { createContext, type ReactNode, useContext, useEffect, useReducer } from
 // started it (passkey autofill).
 export type Working = { label: string; on: string } | null;
 
-export type WorkingEvent =
-  | { type: "started"; label: string; on: string }
-  | { type: "failed" }
-  | { type: "restored" };
+export type WorkingEvent = { type: "started"; label: string; on: string } | { type: "restored" };
 
-// The first action holds until the page changes: nothing else on the step can
-// be pressed meanwhile. A failure, or the page brought back by the browser's
-// back button, makes the step ready again, so nobody is left waiting.
+// The first action holds until the page changes, a failure included, which
+// always goes to a page that shows it: nothing else on the step can be
+// pressed meanwhile. A page the browser's back button brings back from its
+// back/forward cache is made ready again, so nobody is left waiting.
 export function working(state: Working, event: WorkingEvent): Working {
   if (event.type === "started") return state ?? { label: event.label, on: event.on };
   return null;
