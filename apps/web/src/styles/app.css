@@ -45,7 +45,8 @@
 
 /* The passage between pages (DESIGN.md, section 7): a cross-fade the browser
    draws between the old page and the new, on every same-origin navigation,
-   the code's forms with no JavaScript included. It lasts a duration token.
+   the code's forms with no JavaScript included. It lasts its own duration
+   token, 300 ms, and only fades: a slide was rejected (DESIGN.md, 12).
    Under reduced motion it is switched off: the browser would run it anyway,
    and the tokens' zero durations alone don't stop it everywhere. */
 @view-transition {
@@ -54,7 +55,7 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--transition-duration-base);
+  animation-duration: var(--transition-duration-page);
 }
 
 @media (prefers-reduced-motion: reduce) {

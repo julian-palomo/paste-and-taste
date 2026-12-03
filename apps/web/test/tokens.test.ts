@@ -231,11 +231,26 @@ it("declares the radius of a row", () => {
 describe("the view transition between pages", () => {
   const app = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8");
 
-  it("runs on navigations, for the base duration", () => {
+  // 300 ms: a token of its own, so the base duration stays 200 ms elsewhere.
+  it("runs on navigations, for the page's own duration", () => {
     expect(app).toMatch(/@view-transition\s*{\s*navigation:\s*auto;\s*}/);
     expect(app).toMatch(
-      /::view-transition-old\(root\),\s*::view-transition-new\(root\)\s*{[^}]*animation-duration:\s*var\(--transition-duration-base\)/,
+      /::view-transition-old\(root\),\s*::view-transition-new\(root\)\s*{[^}]*animation-duration:\s*var\(--transition-duration-page\)/,
     );
+    expect(css).toMatch(/--transition-duration-page:\s*300ms;/);
+    expect(css).toMatch(/--transition-duration-base:\s*200ms;/);
+  });
+
+  // No slide between pages (DESIGN.md, section 12): the browser's own
+  // cross-fade, with only its duration set. This guards; it can't fail first.
+  it("only fades: the rules set nothing but the duration, and no keyframes move a page", () => {
+    const rules = [...app.matchAll(/::view-transition-[a-z-]+\([^)]*\)[^{]*{([^}]*)}/g)].map(
+      ([, body = ""]) => body.trim(),
+    );
+
+    expect(rules.length).toBeGreaterThan(0);
+    for (const body of rules) expect(body).toMatch(/^animation-duration:\s*var\([^)]*\);$/);
+    expect(app).not.toMatch(/@keyframes/);
   });
 
   it("is off under reduced motion", () => {

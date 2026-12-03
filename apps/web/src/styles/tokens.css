@@ -73,6 +73,8 @@
   --transition-duration-patience: 1000ms;
   /* One turn of the spinner. */
   --transition-duration-turn: 800ms;
+  /* The cross-fade between two pages (app.css, @view-transition). */
+  --transition-duration-page: 300ms;
 
   /* The spinner of a working button: its size, its distance from the words,
      its ring, and how much of the text colour its track keeps. */
@@ -232,6 +234,7 @@
     --transition-duration-reaction: 0s;
     --transition-duration-patience: 0s;
     --transition-duration-turn: 0s;
+    --transition-duration-page: 0s;
     --default-transition-duration: 0s;
   }
 }
