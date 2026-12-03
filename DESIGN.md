@@ -618,8 +618,10 @@ them (issue #134):
   the recipe will have and "Cambiar", which opens every icon as a tile, the
   dashed "Automático" first (with JavaScript the line follows the tile
   picked); "Raciones" and "Tiempo" side by side with "personas" and "min"
-  inside the field; "De dónde viene"; each ingredient one row of "Nº",
-  "Cantidad", "Unidad" and "Nombre" under column headings, the one place
+  inside the field; "De dónde viene"; each ingredient one row of its number,
+  quantity, unit and name under the headings "Nº", "Cantidad" (over the
+  quantity and the unit, which needs the room for "cucharadas" at 390 px;
+  "Unidad" is its name for screen readers) and "Nombre", the one place
   labels sit above a column rather than each field; each step its number
   and a text area; "Guardar receta" in a bar fixed at the bottom, "Cancelar"
   as text under it, saying "Guardando…" while it saves.

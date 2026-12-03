@@ -239,7 +239,7 @@
   "recipeMinutes": "{minutes} min",
   "recipeFormIcon": "Icon",
   "recipeFormIconAuto": "Automatic",
-  "recipeFormIconAutoHint": "Automatic: we pick it from the ingredients.",
+  "recipeFormIconAutoHint": "We pick it from the ingredients.",
   "recipeFormIconGuessed": "From the ingredients: {icon}",
   "recipeFormIconChosen": "Chosen",
   "recipeFormIconChange": "Change",

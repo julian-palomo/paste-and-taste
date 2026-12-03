@@ -184,7 +184,8 @@ edit is a body the API refuses and goes back to the form as a new recipe's
 does. Ingredients and steps are rows: spare empty rows to add, a cleared row
 to remove, and a `Nº` number to reorder; an ingredient is one row of fields
 under column headings, each named by its heading and the row's hidden
-legend (`TextField`'s `labelledBy`). The icon is a radio group named `icon`
+legend (`TextField`'s `labelledBy`); "Cantidad" heads the quantity and the
+unit, whose own heading, "Unidad", is only for screen readers. The icon is a radio group named `icon`
 in a `<details>` (`src/recipes/icon-choice.tsx`), "Automático" (`""`, the
 API's guess) first; only a name in `RECIPE_ICONS` is kept, and the draft
 carries it. With JavaScript the line above it follows the tile picked.
@@ -233,7 +234,10 @@ no header: the avatar sits at the top right, beside the page's first row, and
 the bottom navigation (`src/layout/bottom-navigation.tsx`) holds "Mis
 recetas" and "Añadir", with `"recipes"` current on the list, `"none"` on a
 recipe and the account, and `false`, no navigation and no avatar, on the form
-(its own bar holds "Guardar receta") and the delete page (a question). Any
+(its own bar holds "Guardar receta") and the delete page (a question). An
+app screen's `<html>` keeps `scroll-pb-36` (`scrollPaddingOf`), so a field
+that takes the focus by keyboard is scrolled clear of the fixed bars, never
+under them (WCAG 2.2, 2.4.11). Any
 other page keeps the header, with the avatar when its loader returns
 `account`: the sign-in does.
 

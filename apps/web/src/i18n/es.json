@@ -239,7 +239,7 @@
   "recipeMinutes": "{minutes} min",
   "recipeFormIcon": "Icono",
   "recipeFormIconAuto": "Automático",
-  "recipeFormIconAutoHint": "Automático: lo elegimos por los ingredientes.",
+  "recipeFormIconAutoHint": "Lo elegimos por los ingredientes.",
   "recipeFormIconGuessed": "Por los ingredientes: {icon}",
   "recipeFormIconChosen": "Elegido",
   "recipeFormIconChange": "Cambiar",

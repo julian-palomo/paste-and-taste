@@ -395,6 +395,21 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(html).not.toMatch(/<label[^>]*>[^<]*<\/label><input[^>]*name="ingredient-quantity-2"/);
     });
 
+    // At 390 px the unit needs the room ("cucharadas"): "Cantidad" heads the
+    // quantity and the unit together, and the unit keeps its own name for
+    // screen readers, not as a visible heading (the owner, 3 Dec 2026).
+    it("heads quantity and unit with Cantidad, and names the unit Unidad for screen readers", () => {
+      const html = render();
+      const unit = inputs(html).find((t) => attribute(t, "name") === "ingredient-unit-2") ?? "";
+      const ids = attribute(unit, "aria-labelledby")?.split(" ") ?? [];
+
+      expect(ids.map((id) => textOf(html, id))).toEqual([
+        escaped(m.recipeFormUnit),
+        escaped(`${m.recipeFormIngredient} 3`),
+      ]);
+      expect(html).toMatch(new RegExp(`<span id="${ids[0]}" class="sr-only">`));
+    });
+
     it("saves with the main button in a bar at the bottom, and cancels as text", () => {
       const html = render();
 

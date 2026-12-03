@@ -143,7 +143,9 @@ export function RecipeFormView({
   const focus = (name: string) => error?.field === name;
   const cancel = recipe ? `/${lang}/recipes/${recipe.id}` : `/${lang}/recipes`;
   // The ingredients' column headings, which name each row's fields with the
-  // row's legend.
+  // row's legend. At 390 px the unit needs the room ("cucharadas"), so
+  // "Cantidad" heads the quantity and the unit together, and the unit's own
+  // name is only for screen readers (the owner, 3 Dec 2026).
   const column = {
     order: `${id}-order`,
     quantity: `${id}-quantity`,
@@ -230,13 +232,13 @@ export function RecipeFormView({
               <span id={column.order} className="col-span-2">
                 {messages.recipeFormOrder}
               </span>
-              <span id={column.quantity} className="col-span-3">
+              <span id={column.quantity} className="col-span-6">
                 {messages.recipeFormQuantity}
               </span>
-              <span id={column.unit} className="col-span-2">
+              <span id={column.unit} className="sr-only">
                 {messages.recipeFormUnit}
               </span>
-              <span id={column.name} className="col-span-5">
+              <span id={column.name} className="col-span-4">
                 {messages.recipeFormName}
               </span>
             </div>
@@ -255,7 +257,7 @@ export function RecipeFormView({
                     defaultValue={row.order}
                   />
                 </div>
-                <div className="col-span-3">
+                <div className="col-span-2">
                   <TextField
                     labelledBy={`${column.quantity} ${ingredientRow(i)}`}
                     name={`ingredient-quantity-${i}`}
@@ -264,7 +266,7 @@ export function RecipeFormView({
                     defaultValue={row.quantity}
                   />
                 </div>
-                <div className="col-span-2">
+                <div className="col-span-4">
                   <TextField
                     labelledBy={`${column.unit} ${ingredientRow(i)}`}
                     name={`ingredient-unit-${i}`}
@@ -273,7 +275,7 @@ export function RecipeFormView({
                     defaultValue={row.unit}
                   />
                 </div>
-                <div className="col-span-5">
+                <div className="col-span-4">
                   <TextField
                     labelledBy={`${column.name} ${ingredientRow(i)}`}
                     name={`ingredient-name-${i}`}
