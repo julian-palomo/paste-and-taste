@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { working } from "../src/sign-in/working.tsx";
+import { working } from "../src/pieces/working.tsx";
 
 // The working state of an action that waits on the server: its words, and
 // which button carries them, from the moment it starts until the next page.

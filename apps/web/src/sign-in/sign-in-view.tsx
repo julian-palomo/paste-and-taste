@@ -4,12 +4,12 @@ import { Button } from "../pieces/button.tsx";
 import { Card } from "../pieces/card.tsx";
 import { Checkbox } from "../pieces/checkbox.tsx";
 import { TextField } from "../pieces/text-field.tsx";
+import { useWorking } from "../pieces/working.tsx";
 import { pressBeforeCode, watchCode } from "./code.ts";
 import { EnvelopeSent } from "./notice-drawing.tsx";
 import { OrDivider } from "./passkey-view.tsx";
 import type { Pending, SignInErrorKind } from "./relay.ts";
 import type { Session } from "./sign-in.ts";
-import { useWorking } from "./working.tsx";
 
 // Where each form posts: a server function's address. The forms work with
 // no JavaScript, and each answers with a redirect back to this page.

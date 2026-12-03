@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type Language, messagesFor } from "../src/i18n/i18n.ts";
+import { type Working, WorkingContext } from "../src/pieces/working.tsx";
 import { RecipeDeleteView } from "../src/recipes/recipe-delete-view.tsx";
 import { readRecipeForm } from "../src/recipes/recipe-form.ts";
 import { RecipeFormView } from "../src/recipes/recipe-form-view.tsx";
@@ -35,6 +37,19 @@ const attribute = (tag: string, name: string) =>
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const textOf = (html: string, id: string) =>
   new RegExp(`id="${escapeRegExp(id)}"[^>]*>([^<]*)<`).exec(html)?.[1];
+
+// A view as it renders once its action has started: the working state.
+const whileWorking = (working: Working, node: ReactNode) =>
+  renderToString(
+    <WorkingContext.Provider value={{ working, dispatch: () => {} }}>
+      {node}
+    </WorkingContext.Provider>,
+  );
+// The button whose working words are these.
+const busyButton = (html: string, label: string) =>
+  (html.match(/<button[^>]*>.*?<\/button>/g) ?? []).find((tag) =>
+    tag.includes(`>${escaped(label)}<`),
+  ) ?? "";
 
 describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
   const m = messagesFor(lang);
@@ -148,6 +163,17 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
         ),
       );
       expect(page).not.toContain("<form");
+    });
+
+    it("in its sheet, says it is deleting once its form is sent", () => {
+      const working = whileWorking(
+        { label: m.workingDeleting, on: DELETE },
+        <RecipeView lang={lang} messages={m} recipe={recipe} deleteAction={DELETE} />,
+      );
+      const inside = /<dialog[^>]*>(.*)<\/dialog>/.exec(working)?.[1] ?? "";
+
+      expect(busyButton(inside, m.workingDeleting)).toMatch(/aria-busy="true"/);
+      expect(inside).toMatch(/<section[^>]*inert=""/);
     });
 
     it("asks in its sheet with the delete page's form, the focus on cancel", () => {
@@ -382,6 +408,28 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       );
     });
 
+    // DESIGN.md's screen rules: an action that waits on the server shows its
+    // working state, and nothing else on the step can be pressed.
+    it("while saving, says so on its button, and can't be typed in or pressed", () => {
+      const html = whileWorking(
+        { label: m.workingSaving, on: "/_serverFn/save" },
+        <RecipeFormView
+          lang={lang}
+          messages={m}
+          action="/_serverFn/save"
+          recipe={undefined}
+          draft={undefined}
+          error={undefined}
+        />,
+      );
+
+      expect(busyButton(html, m.workingSaving)).toMatch(/aria-busy="true"/);
+      expect(html).toMatch(/<section[^>]*inert=""[^>]*aria-busy="true"/);
+      expect(html).toContain(`<p role="status" class="sr-only">${escaped(m.workingSaving)}</p>`);
+      const title = inputs(html).find((tag) => attribute(tag, "name") === "title") ?? "";
+      expect(title).toMatch(/\sreadOnly=""/i);
+    });
+
     it("says what was typed couldn't be kept when an error comes with no draft", () => {
       const html = render({ error: { kind: "unreachable", field: "title" } });
 
@@ -442,6 +490,23 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
           `<button type="submit"[^>]*bg-danger-button[^>]*w-full[^>]*>${escaped(m.recipeDelete)}</button>`,
         ),
       );
+    });
+
+    it("while deleting, says so on its button, and nothing else can be pressed", () => {
+      const html = whileWorking(
+        { label: m.workingDeleting, on: "/_serverFn/delete" },
+        <RecipeDeleteView
+          lang={lang}
+          messages={m}
+          action="/_serverFn/delete"
+          recipe={recipe}
+          error={undefined}
+        />,
+      );
+
+      expect(busyButton(html, m.workingDeleting)).toMatch(/aria-busy="true"/);
+      expect(html).toMatch(/<section[^>]*inert=""[^>]*aria-busy="true"/);
+      expect(html).toContain(`<p role="status" class="sr-only">${escaped(m.workingDeleting)}</p>`);
     });
 
     it("cancels with a link back to the recipe", () => {

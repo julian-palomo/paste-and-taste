@@ -109,7 +109,10 @@ address, the page is passkey-first: `PasskeyFirstForm`, a GET form to
 the email step; "Mantener la sesión iniciada" sits outside that form. The
 session's `hasPasskey` hides the passkey offer from an account that has one.
 Every action that waits on the server shows its working state
-(`src/sign-in/working.tsx`): a form's submit, or a passkey handed over
+(`src/pieces/working.tsx`, around each page that has one: the sign-in, a
+recipe, its delete page and its form, where "Guardar receta" says
+"Guardando…" and "Borrar receta", on the page or in the sheet,
+"Borrando…"): a form's submit, or a passkey handed over
 (`handedOver`), starts it; the step's `<section>` is `inert` and
 `aria-busy`, its fields `readOnly`, the button that carries the words says
 them, and a `role="status"` line after the section, outside what is inert,

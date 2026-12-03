@@ -1,11 +1,11 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type Language, messagesFor } from "../src/i18n/i18n.ts";
+import { type Working, WorkingContext } from "../src/pieces/working.tsx";
 import { PasskeyFirstForm } from "../src/sign-in/passkey-view.tsx";
 import type { SignInErrorKind } from "../src/sign-in/relay.ts";
 import type { Session } from "../src/sign-in/sign-in.ts";
 import { SignInView } from "../src/sign-in/sign-in-view.tsx";
-import { type Working, WorkingContext } from "../src/sign-in/working.tsx";
 
 const actions = {
   sendCode: "/_serverFn/send-code",

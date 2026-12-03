@@ -265,5 +265,7 @@
   "iconRedOnion": "Onion",
   "iconStrawberry": "Strawberry",
   "iconPlate": "Plate",
-  "recipeFormIconAutoTile": "Auto"
+  "recipeFormIconAutoTile": "Auto",
+  "workingSaving": "Saving…",
+  "workingDeleting": "Deleting…"
 }

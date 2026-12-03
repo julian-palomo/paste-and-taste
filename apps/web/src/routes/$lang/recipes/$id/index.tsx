@@ -2,6 +2,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { pageHead } from "../../../../head.ts";
 import { messagesFor, parseLanguage } from "../../../../i18n/i18n.ts";
 import { keepErrorOnServer } from "../../../../layout/keep-error-on-server.ts";
+import { WorkingProvider } from "../../../../pieces/working.tsx";
 import { RecipeUnavailable, RecipeView } from "../../../../recipes/recipe-view.tsx";
 import { deleteRecipeForm, getRecipe } from "../../../../recipes/recipes.functions.ts";
 import { signInFor } from "../../../../recipes/recipes.ts";
@@ -42,12 +43,14 @@ function RecipePage() {
   const { state } = Route.useLoaderData();
   const messages = messagesFor(lang);
   return state.kind === "ok" ? (
-    <RecipeView
-      lang={lang}
-      messages={messages}
-      recipe={state.recipe}
-      deleteAction={deleteRecipeForm.url}
-    />
+    <WorkingProvider>
+      <RecipeView
+        lang={lang}
+        messages={messages}
+        recipe={state.recipe}
+        deleteAction={deleteRecipeForm.url}
+      />
+    </WorkingProvider>
   ) : (
     <RecipeUnavailable messages={messages} kind={state.kind} />
   );
