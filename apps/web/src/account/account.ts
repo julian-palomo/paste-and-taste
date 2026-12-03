@@ -2,11 +2,13 @@ import { ApiError, ApiUnreachableError } from "@paste-and-taste/api-client";
 import type { Language } from "../i18n/i18n.ts";
 import { type FormResult, relayed } from "../session/relay.ts";
 import { readSignedInUser, type SessionDeps } from "../session/signed-in-user.ts";
+import { clearPasskeyMarkCookie } from "../sign-in/passkey-mark.ts";
 
 // The work of each account server function, with no Start import, so tests
 // call it with a client and a fake fetch. Where `shown` is false, the login
 // doesn't run, and each function calls nothing.
-export type AccountDeps = SessionDeps & { shown: boolean };
+// `origin` is the page's, which says whether the site is served over HTTPS.
+export type AccountDeps = SessionDeps & { shown: boolean; origin: string };
 
 const DELETE_ERRORS = ["sign-in-again", "unreachable", "api-error"] as const;
 export type DeleteError = (typeof DELETE_ERRORS)[number];
@@ -48,6 +50,10 @@ export async function deleteAccount(
   if (!deps.shown) return { notFound: true };
   try {
     await deps.client.delete("/login/account", relayed(deps.headers, deps.appendSetCookie));
+    // Its passkeys went with it: the sign-in page no longer opens with one.
+    deps.appendSetCookie(
+      clearPasskeyMarkCookie({ secure: new URL(deps.origin).protocol === "https:" }),
+    );
     return { redirect: `/${lang}/account/deleted` };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {

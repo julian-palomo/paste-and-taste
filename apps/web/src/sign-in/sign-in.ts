@@ -1,6 +1,7 @@
 import { type ApiClient, ApiError, ApiUnreachableError } from "@paste-and-taste/api-client";
 import type { Language } from "../i18n/i18n.ts";
 import { type FormResult, relayed } from "../session/relay.ts";
+import { clearPasskeyMarkCookie, passkeyMarkCookie } from "./passkey-mark.ts";
 import {
   afterSignIn,
   clearPendingCookie,
@@ -200,6 +201,7 @@ export async function registerPasskey(
   if (!response) return { ok: false, error: "passkey-not-created" };
   try {
     await deps.client.post("/login/passkey/registration", { ...call(deps), body: { response } });
+    deps.appendSetCookie(passkeyMarkCookie(secure(deps)));
     return { ok: true };
   } catch (error) {
     return { ok: false, error: registrationError(error) };
@@ -232,8 +234,14 @@ export async function passkeySignIn(
       ...call(deps),
       body: { response, rememberMe },
     });
+    deps.appendSetCookie(passkeyMarkCookie(secure(deps)));
     return { ok: true };
   } catch (error) {
+    // A 401 is a passkey the API doesn't know, or a check that failed (an
+    // expired challenge too): the passkey-first page would only fail again.
+    if (error instanceof ApiError && error.status === 401) {
+      deps.appendSetCookie(clearPasskeyMarkCookie(secure(deps)));
+    }
     return { ok: false, error: passkeyError(error) };
   }
 }

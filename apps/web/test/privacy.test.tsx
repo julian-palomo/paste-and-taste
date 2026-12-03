@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { messagesFor } from "../src/i18n/i18n.ts";
 import { PrivacyView } from "../src/privacy/privacy-view.tsx";
+import { PASSKEY_MARK_MAX_AGE_S } from "../src/sign-in/passkey-mark.ts";
 
 // Text as renderToString writes it.
 const escaped = (text: string) =>
@@ -37,6 +38,13 @@ describe.each([
   it("names who is responsible and where to write", () => {
     expect(html).toContain(responsible);
     expect(html).toContain("privacy@pasteandtaste.app");
+  });
+
+  // The mark that a passkey was used here: named, and its year is the code's.
+  it("names the passkey mark, for the year the code keeps it", () => {
+    expect(html).toContain(escaped(m.privacyCookiePasskeyMark));
+    expect(m.privacyCookiePasskeyMark).toContain(lang === "es" ? "un año" : "a year");
+    expect(PASSKEY_MARK_MAX_AGE_S).toBe(365 * 24 * 60 * 60);
   });
 
   it("gives the code's figures for how long a session lasts", () => {

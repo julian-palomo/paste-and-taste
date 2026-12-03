@@ -122,8 +122,11 @@ reviewer.
   to numbers in steps: add the new columns, copy, then drop the old ones, so
   the deployed code never meets a column it doesn't expect.
 - **No cookie banner.** There are no analytics, advertising or tracking
-  cookies, only the login's, and staying signed in for 90 days is a box you
-  tick ([the record](docs/adr/2026-11-24-staying-signed-in.md)).
+  cookies, only the app's own: the login's, and a mark that a passkey was used
+  in this browser, which says nothing about who you are
+  ([the record](docs/adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md)).
+  Staying signed in for 90 days is a box you tick
+  ([the record](docs/adr/2026-11-24-staying-signed-in.md)).
 
 Every choice like these has a short record, with the options that lost, in
 [`docs/adr/`](docs/adr/README.md).
