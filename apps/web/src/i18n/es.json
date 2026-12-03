@@ -216,5 +216,11 @@
   "accountDeletedDescription": "Tu cuenta de Paste & Taste se ha borrado.",
   "accountDeletedHeading": "Tu cuenta se ha borrado",
   "accountDeletedBody": "Hemos borrado tu cuenta y tus recetas. Gracias por cocinar con nosotros.",
-  "accountDeletedHome": "Ir al inicio"
+  "accountDeletedHome": "Ir al inicio",
+  "navigationLabel": "Navegación principal",
+  "navigationRecipes": "Mis recetas",
+  "navigationAdd": "Añadir",
+  "accountLanguage": "Idioma",
+  "accountLanguageName": "Español",
+  "accountLanguageSwitch": "Idioma: español. Cambiar a English"
 }

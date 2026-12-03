@@ -6,10 +6,10 @@ import {
   useLocation,
   useMatches,
 } from "@tanstack/react-router";
-import { avatarOf } from "../layout/avatar.ts";
 import { languageOfPath } from "../layout/language-path.ts";
 import { Layout } from "../layout/layout.tsx";
 import { NotFoundPage } from "../layout/not-found-page.tsx";
+import { chromeOf } from "../layout/page-chrome.ts";
 import appCss from "../styles/app.css?url";
 import { fontPreloads } from "../styles/fonts.ts";
 
@@ -32,14 +32,14 @@ export const Route = createRootRoute({
 function RootDocument() {
   const { pathname } = useLocation();
   const lang = languageOfPath(pathname);
-  const account = avatarOf(useMatches());
+  const { account, app } = chromeOf(useMatches());
   return (
     <html lang={lang}>
       <head>
         <HeadContent />
       </head>
       <body>
-        <Layout lang={lang} path={pathname} account={account}>
+        <Layout lang={lang} path={pathname} account={account} app={app}>
           <Outlet />
         </Layout>
         <Scripts />

@@ -28,7 +28,8 @@ it holds no logic of its own.
 **The layout comes from the root.** `src/routes/__root.tsx` reads the
 language from the address with `languageOfPath` and wraps every page in
 `Layout` (`src/layout/`): the header with the app's name and the link to the
-same page in the other language, and `<main>`. There is no footer until it has
+same page in the other language, and `<main>`; a signed-in app screen gets
+the avatar and the bottom navigation instead of the header (below). There is no footer until it has
 something to hold, such as the legal links at launch. A page renders only its
 own content, starting with its one `<h1>`; it never renders `<main>`, a header
 or a footer. `Layout` also provides the page's language and address,
@@ -178,11 +179,21 @@ the click is for a new tab; its cancel is a
 `method="dialog"` form, which sends nothing, and the one control marked
 `autoFocus`, so the sheet opens on it: `showModal()` otherwise focuses the
 first control, the confirm, and Enter twice would delete the account. The pages answer
-where the login runs (`signInShown`). Every signed-in page's loader returns
-`account`, the initial of the address (`src/session/signed-in-user.ts`),
-read beside the page's own call; the root finds it with `avatarOf`
-(`src/layout/avatar.ts`) and `Layout` shows the avatar, a link to the
-account page. A page with no `account` shows none.
+where the login runs (`signInShown`). The account page also changes the
+language: an "Idioma" row links to the same page in the other one.
+
+**Signed-in app screens.** The recipes and the account are app screens: their
+loaders return `app: { navigation }` and, where the avatar shows, `account`,
+the initial of the address (`src/session/signed-in-user.ts`), read beside
+the page's own call. The root finds both with `chromeOf`
+(`src/layout/page-chrome.ts`) and passes them to `Layout`. An app screen has
+no header: the avatar sits at the top right, beside the page's first row, and
+the bottom navigation (`src/layout/bottom-navigation.tsx`) holds "Mis
+recetas" and "Añadir", with `"recipes"` current on the list, `"none"` on a
+recipe and the account, and `false`, no navigation and no avatar, on the form
+(its own bar holds "Guardar receta") and the delete page (a question). Any
+other page keeps the header, with the avatar when its loader returns
+`account`: the sign-in does.
 
 **Where the login runs is the API's rule.** `signInShown` and `recipesShown`
 call `loginRunsIn` from `@paste-and-taste/api/login-environments`, the same

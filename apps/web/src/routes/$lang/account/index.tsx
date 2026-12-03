@@ -28,7 +28,7 @@ export const Route = createFileRoute("/$lang/account/")({
         href: `/${params.lang}/sign-in?${new URLSearchParams({ next: location.pathname })}`,
       });
     }
-    return page;
+    return { ...page, app: { navigation: "none" } as const };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) =>

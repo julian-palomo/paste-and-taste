@@ -93,16 +93,13 @@ export const getRecipeForm = createServerFn({ method: "GET" })
       return draft;
     };
     if (data.id === null) {
-      const [state, account] = await Promise.all([readSignedIn(recipeDeps), avatar(recipeDeps)]);
+      const state = await readSignedIn(recipeDeps);
       const draft = state.kind === "ok" ? takeDraft("new") : undefined;
-      return { kind: "new" as const, state, draft, origin: context.origin, account };
+      return { kind: "new" as const, state, draft, origin: context.origin };
     }
-    const [state, account] = await Promise.all([
-      readRecipe(recipeDeps, data.id),
-      avatar(recipeDeps),
-    ]);
+    const state = await readRecipe(recipeDeps, data.id);
     const draft = state.kind === "ok" ? takeDraft(data.id) : undefined;
-    return { kind: "edit" as const, state, draft, origin: context.origin, account };
+    return { kind: "edit" as const, state, draft, origin: context.origin };
   });
 
 // The form's language comes with it; anything else goes back in English.

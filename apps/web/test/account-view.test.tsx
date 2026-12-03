@@ -37,6 +37,18 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toMatch(new RegExp(`${postForm(ACTIONS.signOut)}.*?${m.signInSignOut}`));
     });
 
+    // The language moved here from the top row: a link to this same page in
+    // the other language, named by where it goes.
+    it("changes the language with a row linking to this page in the other one", () => {
+      const other = lang === "en" ? "es" : "en";
+      const row = new RegExp(
+        `<a href="/${other}/account" hrefLang="${other}" aria-label="${escaped(m.accountLanguageSwitch)}"[^>]*>.*?${escaped(m.accountLanguage)}.*?${escaped(m.accountLanguageName)}.*?</a>`,
+        "i",
+      );
+
+      expect(html).toMatch(row);
+    });
+
     // A link, so with no JavaScript it opens the question's own page.
     it("has the red button, a link to the question", () => {
       expect(html).toContain(escaped(m.accountDeleteSummary));
