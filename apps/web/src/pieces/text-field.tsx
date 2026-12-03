@@ -75,11 +75,19 @@ export function TextField({
           {hint}
         </p>
       )}
-      {error && (
-        <p id={errorId} className="text-small text-danger">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={errorId} text={error} />}
     </div>
+  );
+}
+
+// A field's error, under it (DESIGN.md, section 10): centred while it fits on
+// one line, and read from the left edge once it wraps, as the width it fills
+// is the field's. The label above stays at the left. Every field's error is
+// this, a text area's too, so all of them read the same.
+export function FieldError({ id, text }: { id: string; text: string }) {
+  return (
+    <p id={id} className="mx-auto w-fit text-left text-small text-danger">
+      {text}
+    </p>
   );
 }

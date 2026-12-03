@@ -388,6 +388,28 @@ describe("Button waiting", () => {
   });
 });
 
+// A field's error (DESIGN.md, section 10): centred under the field while it
+// fits on one line, read from the left edge once it wraps, as the sign-in's
+// alerts are. The label stays at the left.
+describe("TextField error", () => {
+  const html = renderToString(
+    <TextField label="Code" name="code" type="text" error="Type the 6 digits of the code." />,
+  );
+
+  it("sits centred while short, and reads from the left once it wraps", () => {
+    const error = /<p id="[^"]*-error" class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(error).toEqual(expect.arrayContaining(["mx-auto", "w-fit", "text-left"]));
+  });
+
+  it("keeps the label at the left", () => {
+    const label = /<label[^>]*class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(label).not.toContain("text-center");
+    expect(label).not.toContain("mx-auto");
+  });
+});
+
 describe("TextField read-only", () => {
   it("can't be typed in while its step is working", () => {
     const html = renderToString(<TextField label="Email" name="email" type="email" readOnly />);
