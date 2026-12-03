@@ -11,6 +11,17 @@ const pages = {
   showcase: { path: "/showcase", title: "showcaseTitle", description: "showcaseDescription" },
   signIn: { path: "/sign-in", title: "signInTitle", description: "signInDescription" },
   privacy: { path: "/privacy", title: "privacyTitle", description: "privacyDescription" },
+  account: { path: "/account", title: "accountTitle", description: "accountDescription" },
+  accountDelete: {
+    path: "/account/delete",
+    title: "accountDeleteTitle",
+    description: "accountDeleteDescription",
+  },
+  accountDeleted: {
+    path: "/account/deleted",
+    title: "accountDeletedTitle",
+    description: "accountDeletedDescription",
+  },
 } as const satisfies Record<
   string,
   { path: string; title: keyof Messages; description: keyof Messages }

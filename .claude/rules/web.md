@@ -142,6 +142,22 @@ goes to the recipe's page, not found; a 401 goes to the sign-in and back to
 the question, never to a delete; any other failure goes back to it with
 `?error=`.
 
+**The account, in `src/account/`.** `/<lang>/account` shows the address,
+signing out (the sign-in's `signOutForm`) and the red button, a link to
+`/<lang>/account/delete`, which only reads the session: the delete is that
+page's form, posted to `deleteAccountForm`, never a link. It answers a 303 to
+`/<lang>/account/deleted` with the API's cookies, which sign the browser
+out; a 401 goes to the sign-in and back to the question; a 403, a session
+older than a day, goes back to it with `?error=sign-in-again`, whose one
+button, `signInAgainForm`, signs out first and then opens the sign-in with
+the question as `next`, since the sign-in sends a signed-in user with `next`
+straight back; any other failure goes back with `?error=`. The pages answer
+where the login runs (`signInShown`). Every signed-in page's loader returns
+`account`, the initial of the address (`src/session/signed-in-user.ts`),
+read beside the page's own call; the root finds it with `avatarOf`
+(`src/layout/avatar.ts`) and `Layout` shows the avatar, a link to the
+account page. A page with no `account` shows none.
+
 **Where the login runs is the API's rule.** `signInShown` and `recipesShown`
 call `loginRunsIn` from `@paste-and-taste/api/login-environments`, the same
 function the API mounts `/login` and `/recipes` by, never a list of their own;
@@ -165,8 +181,9 @@ shows, and a destructive action confirmed the same way everywhere. A change
 to a screen meets them, and a plan that touches a screen lists each screen it
 changes with how it meets each rule, or which it breaks and why.
 
-**Shared pieces live in `src/pieces/`**: the button (main, secondary or
-text, and `wide` to span its column), the text field, the checkbox and the
+**Shared pieces live in `src/pieces/`**: the button (main, secondary,
+danger or text, `wide` to span its column, and `href` for a link that looks
+the same and opens a page), the text field, the checkbox and the
 card, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a

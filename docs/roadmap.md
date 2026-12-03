@@ -94,7 +94,8 @@ needs, and a phase gets its issues when it is next.
    confirmation. #128 deletes an account and everything in it, in the API,
    after a sign-in in the last day
    ([the record](adr/2026-12-02-deleting-an-account-needs-a-recent-sign-in.md));
-   #129 is the web's button and confirmation.
+   Since #129 the web app deletes it, from an account page the avatar opens,
+   after a confirmation that works with no JavaScript.
 5. **The real import.** Workflows in the background, the limit per user, and
    a daily ceiling on imports for the whole app.
    Web pages first, the cheapest source to read, then Instagram, then YouTube.

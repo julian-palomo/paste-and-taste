@@ -65,6 +65,17 @@ describe.each([
     expect(m.privacyCloudflare).toContain(appDomain);
   });
 
+  // The account page is a 404 where the login doesn't run, production
+  // included, and this page answers everywhere: it names the page, with no link.
+  it("says the account is deleted from the account page, with no link to it", () => {
+    expect(m.privacyDelete).toContain(m.accountHeading);
+    expect(m.privacyDelete).toContain(m.accountDelete);
+    expect(m.privacyDelete).toContain("privacy@pasteandtaste.app");
+    expect(m.privacyDelete).not.toMatch(/no button|no hay un botón/);
+    expect(html).toContain(escaped(m.privacyDelete));
+    expect(html).not.toMatch(/href="\/(en|es)\/account/);
+  });
+
   it("names the three processors, and the inbox the contact forwards to", () => {
     for (const name of ["Cloudflare", "Neon", "Resend", "Gmail"]) expect(html).toContain(name);
     expect(html).toMatch(/href="https:\/\/policies\.google\.com\/privacy"/);

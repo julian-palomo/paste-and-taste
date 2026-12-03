@@ -33,7 +33,7 @@ function deps(
   const { baseUrl, fetch } = context.config.api;
   return {
     client: createApiClient(fetch ? { baseUrl, fetch } : { baseUrl }),
-    // Start types the names it knows; these three are ordinary headers.
+    // Start types the names it knows; these two are ordinary headers.
     headers: relayHeaders((name) => getRequestHeader(name as "cookie")),
     appendSetCookie,
     now: Date.now,

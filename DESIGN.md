@@ -419,9 +419,11 @@ and finding recipes (round 12).
 - "Últimas guardadas" in Mis recetas.
 - Settings as drawn.
 
-**Proposed, with no answer yet:** your own avatar, top right of the main
-screens, opens your account and settings; an avatar without a photo is the
-initial on a soft tint; the invitation link, opened by someone who already
+**Decided** (issue #134, 2 December 2026; built with #129): your own avatar,
+the initial of your address on a soft tint, at the top right of every
+signed-in screen, opens your account page.
+
+**Proposed, with no answer yet:** an avatar with your photo; the invitation link, opened by someone who already
 has an account, becomes a friend request ("Lucía quiere ser tu amiga",
 "Coincidís en el grupo Piso"); the app suggests the fixed tags on import and
 never sets a diet label (vegetarian, gluten free) by itself, since a wrong

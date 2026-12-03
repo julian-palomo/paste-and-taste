@@ -1,20 +1,24 @@
 import type { ReactNode } from "react";
 import { type Language, messagesFor } from "../i18n/i18n.ts";
+import type { Avatar } from "../session/signed-in-user.ts";
 import { pathInLanguage } from "./language-path.ts";
 import { PageContext } from "./page-context.ts";
 
-// What every page shares: a header with the app's name and a link to the same
-// page in the other language, and the page's own content in <main>. No footer
+// What every page shares: a header with the app's name, a link to the same
+// page in the other language and, on a signed-in page, the avatar that opens
+// the account page; and the page's own content in <main>. No footer
 // until it has something to hold, such as the legal links at launch.
 // The language link is a plain <a>, not the router's <Link>: it works without
 // JavaScript, and a full page load on a language switch is fine.
 export function Layout({
   lang,
   path,
+  account,
   children,
 }: {
   lang: Language;
   path: string;
+  account?: Avatar | undefined;
   children: ReactNode;
 }) {
   const messages = messagesFor(lang);
@@ -28,14 +32,27 @@ export function Layout({
             <a href={`/${lang}`} className="font-display font-extrabold text-text">
               {messages.appName}
             </a>
-            <a
-              className="text-accent underline underline-offset-4 transition-colors hover:text-text"
-              href={pathInLanguage(path, other)}
-              hrefLang={other}
-              lang={other}
-            >
-              {messages.otherLanguage}
-            </a>
+            <div className="flex items-center gap-4">
+              <a
+                className="text-accent underline underline-offset-4 transition-colors hover:text-text"
+                href={pathInLanguage(path, other)}
+                hrefLang={other}
+                lang={other}
+              >
+                {messages.otherLanguage}
+              </a>
+              {account && (
+                // The initial on a soft tint, a touch target, named for
+                // screen readers by where it goes.
+                <a
+                  href={`/${lang}/account`}
+                  aria-label={messages.accountHeading}
+                  className="inline-flex size-touch items-center justify-center rounded-control bg-accent-soft font-display font-bold text-on-accent-soft transition-colors hover:bg-accent-middle"
+                >
+                  {account.initial}
+                </a>
+              )}
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">{children}</main>
