@@ -63,9 +63,20 @@ flowchart LR
 ## How a change is built
 
 ```mermaid
-flowchart LR
-  I[Issue] --> P[Plan] --> R[Plan review] --> T[Test first] --> C[Code]
-  C --> H[Checks and docs] --> PR[Pull request] --> CR[Second review] --> M[I merge] --> DP[Deploy]
+flowchart TB
+  subgraph plan [Before any code]
+    direction LR
+    I[Issue] --> P[Plan] --> R[Plan review]
+  end
+  subgraph build [Building it]
+    direction LR
+    T[Test first] --> C[Code] --> H[Checks and docs]
+  end
+  subgraph ship [Shipping it]
+    direction LR
+    PR[Pull request] --> CR[Second review] --> M[I merge] --> D[Deploy]
+  end
+  plan --> build --> ship
 ```
 
 | Step | In plain words | For developers |
