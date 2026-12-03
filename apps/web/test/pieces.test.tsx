@@ -233,6 +233,23 @@ describe("Button", () => {
     expect(classes.filter((c) => /^(enabled|disabled):/.test(c))).toEqual([]);
   });
 
+  // A destructive action written as text, such as deleting a recipe: the
+  // text action's shape in the danger colour.
+  it("of kind danger-text is a text action in the danger colour", () => {
+    const html = renderToString(
+      <Button kind="danger-text" href="/en/recipes/1/delete">
+        Delete recipe
+      </Button>,
+    );
+    const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(classes).toEqual(
+      expect.arrayContaining(["min-h-touch", "underline", "text-danger", "font-bold"]),
+    );
+    expect(classes).not.toContain("text-accent");
+    expect(classes.filter((c) => /^(hover:)?bg-|^border(-|$)/.test(c))).toEqual([]);
+  });
+
   it("is disabled as a form control", () => {
     const html = renderToString(
       <Button kind="secondary" type="button" disabled>

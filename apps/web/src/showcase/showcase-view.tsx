@@ -3,6 +3,7 @@ import type { Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
 import { Card } from "../pieces/card.tsx";
 import { Checkbox } from "../pieces/checkbox.tsx";
+import { Sheet } from "../pieces/sheet.tsx";
 import { TextField } from "../pieces/text-field.tsx";
 
 // Every piece in every state, each named in words, for the owner to look at
@@ -46,6 +47,19 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
           <Button kind="danger" href="#">
             {messages.showcaseDelete}
           </Button>
+        </State>
+        <State name={messages.showcaseDangerText}>
+          <Button kind="danger-text" href="#">
+            {messages.showcaseDelete}
+          </Button>
+        </State>
+        <State name={messages.showcaseSheet}>
+          <Sheet
+            trigger={{ href: "#", text: messages.showcaseDelete, kind: "danger-text" }}
+            label={messages.showcaseSheet}
+          >
+            <p className="text-center text-body">{messages.showcaseCardBody}</p>
+          </Sheet>
         </State>
         <State name={messages.showcaseText}>
           <Button kind="text" type="button">

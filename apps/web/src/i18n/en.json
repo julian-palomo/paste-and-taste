@@ -29,6 +29,8 @@
   "showcaseDanger": "Danger",
   "showcaseDangerLink": "Danger, as a link",
   "showcaseDelete": "Delete",
+  "showcaseDangerText": "Danger, as text",
+  "showcaseSheet": "A sheet, opened by its button",
   "showcaseText": "Text",
   "showcaseTextDisabled": "Text, disabled",
   "showcaseWithHint": "With a hint",

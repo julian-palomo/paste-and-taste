@@ -28,6 +28,12 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(count(html, /<a href="[^"]*"[^>]*bg-danger-button/)).toBe(1);
     expect(html).toContain(messages.showcaseDanger);
     expect(html).toContain(messages.showcaseDangerLink);
+    expect(html).toContain(messages.showcaseDangerText);
+    // Danger as text, and the sheet's trigger, drawn the same.
+    expect(count(html, /<a href="[^"]*"[^>]*text-danger/)).toBe(2);
+    // The sheet: its trigger, and the dialog that holds its content.
+    expect(html).toContain(messages.showcaseSheet);
+    expect(count(html, /<dialog /)).toBe(1);
     expect(count(html, /<button type="submit"/)).toBe(1);
     expect(count(html, /<button[^>]*\sdisabled=""/)).toBe(3);
     expect(html).toContain(messages.showcaseText);

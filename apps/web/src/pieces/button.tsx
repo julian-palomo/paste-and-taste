@@ -13,6 +13,10 @@ const kinds = {
   // An action beside the main one: underlined accent text with no fill and no
   // border, still a touch target. Disabled, it loses the underline.
   text: "min-h-touch px-3 text-accent underline underline-offset-4 enabled:hover:text-text disabled:no-underline",
+  // A destructive action written as text, such as deleting a recipe: it reads
+  // as one before its question.
+  "danger-text":
+    "min-h-touch px-3 text-danger underline underline-offset-4 enabled:hover:text-text disabled:no-underline",
 };
 
 const shared = "inline-flex items-center justify-center font-bold text-body transition-colors";

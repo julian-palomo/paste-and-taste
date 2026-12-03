@@ -166,7 +166,7 @@ _Avoid_: comment, note (as names for it).
 
 ## Building the interface
 
-**Piece**: A button, text field, checkbox or card that screens are made of,
+**Piece**: A button, text field, checkbox, card or sheet that screens are made of,
 in the look `DESIGN.md` describes. A screen arranges pieces and picks no
 colour or size of its own.\
 _Avoid_: widget, primitive.

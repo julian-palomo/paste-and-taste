@@ -171,9 +171,10 @@ button, `signInAgainForm`, signs out first and then opens the sign-in with
 the question as `next`, since the sign-in sends a signed-in user with `next`
 straight back; any other failure goes back with `?error=`. With
 JavaScript, the red button opens the same question in a sheet over the
-account page (`src/account/delete-sheet.tsx`): a `<dialog>` opened with
-`showModal`, which `openSheet` (`delete-sheet-flow.ts`) does in place of
-following the link, unless the click is for a new tab; its cancel is a
+account page (`src/account/delete-sheet.tsx`, from the `Sheet` piece): a
+`<dialog>` opened with `showModal`, which `openSheet`
+(`src/pieces/sheet-flow.ts`) does in place of following the link, unless
+the click is for a new tab; its cancel is a
 `method="dialog"` form, which sends nothing, and the one control marked
 `autoFocus`, so the sheet opens on it: `showModal()` otherwise focuses the
 first control, the confirm, and Enter twice would delete the account. The pages answer
@@ -207,9 +208,9 @@ to a screen meets them, and a plan that touches a screen lists each screen it
 changes with how it meets each rule, or which it breaks and why.
 
 **Shared pieces live in `src/pieces/`**: the button (main, secondary,
-danger or text, `wide` to span its column, and `href` for a link that looks
-the same and opens a page), the text field, the checkbox and the
-card, one file each. A piece is plain React with no router
+danger, text or danger-text, `wide` to span its column, and `href` for a
+link that looks the same and opens a page), the text field, the checkbox,
+the card, and the sheet that confirms a destructive action, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a
 piece moves to `src/pieces/` when a second feature needs it. A screen
