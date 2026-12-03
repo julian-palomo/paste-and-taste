@@ -413,6 +413,10 @@ each rule (`.claude/rules/web.md`).
   modal? es por alguna razón?", 2 December 2026). Built so far: the page,
   for a recipe and for the account; the sheet, for the account (#129), a
   native `<dialog>` that rises from the bottom edge (`animate-rise`).
+- **Settings and information live on the account page** on signed-in
+  screens, as rows: the language, the privacy page. No signed-in screen has
+  a footer of such links (the owner, 3 December 2026, issue #134). The
+  sign-in screens keep their own privacy link.
 - **Drawings are flat food and utensils with no faces** (section 6). Faces
   are "muy infantil" (2 December 2026).
 - **An action that waits on the server shows its working state.** From the
@@ -585,10 +589,44 @@ owner hasn't said which holds.
 
 The built screens: the sign-in's email step, passkey-first step, code step,
 signed-in page and passkey offer follow the rules (issues #132 and #148),
-the working state included. The recipe pages (the list, a recipe, its form
-and the page that asks before a delete) were built before them: their titles
-sit at the left and their main buttons don't span the column. They and the
-account page wait on the server with no working state yet.
+the working state included. The recipe screens follow them as round 15 drew
+them (issue #134):
+
+- **Signed-in app screens** (the recipes and the account) have no header:
+  the avatar, the initial on a soft tint, sits at the top right beside the
+  page's first row, and the bottom navigation holds "Mis recetas" and
+  "Añadir", the current one on the soft green pill. The form and the page
+  that asks before a delete show neither, only their own way back. The
+  sign-in keeps its header.
+- **Mis recetas:** the heading at the left of the top row, the one departure
+  from a centred column, as drawn; one card of rows, each the recipe's icon
+  on its own tile (section 3), its title and a chevron, the whole row a
+  link. With no recipes, a card with the apron, the wooden spoon and the
+  tomato, "Ponte el delantal y escribe tu primera receta." and the main
+  button "Añadir una receta".
+- **A recipe:** "Mis recetas" back at the top; the icon large and centred,
+  the title under it; "Raciones" and "Tiempo" in two soft boxes, time in
+  minutes ("50 min"); the ingredients in a card, quantity and unit bold;
+  the steps with numbered circles; "De dónde viene"; then "Editar" and
+  "Borrar receta", text actions, the second in the danger colour so it reads
+  as destructive before its question.
+- **Deleting a recipe:** the sheet over the recipe, or its own page with no
+  JavaScript: the icon, "¿Borrar esta receta?", the title, the warning, the
+  red "Borrar receta" as wide as the column, and "Cancelar", which takes the
+  focus in the sheet. While it deletes, it says "Borrando…".
+- **The form:** the heading centred; "Título"; the icon, a line with the one
+  the recipe will have and "Cambiar", which opens every icon as a tile, the
+  dashed "Automático" first (with JavaScript the line follows the tile
+  picked); "Raciones" and "Tiempo" side by side with "personas" and "min"
+  inside the field; "De dónde viene"; each ingredient one row of "Nº",
+  "Cantidad", "Unidad" and "Nombre" under column headings, the one place
+  labels sit above a column rather than each field; each step its number
+  and a text area; "Guardar receta" in a bar fixed at the bottom, "Cancelar"
+  as text under it, saying "Guardando…" while it saves.
+- **Tu cuenta:** the address, a card with the "Idioma" and "Privacidad"
+  rows, "Cerrar sesión", and the delete section with its red button and
+  sheet. Its own delete and "Cerrar sesión" wait on the server with no
+  working state yet.
 
 All the screens live on the owner's private design canvas. A copy of the
 screens of rounds 11 and 12 is in [`docs/design/screens/`](docs/design/screens),

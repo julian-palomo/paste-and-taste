@@ -81,6 +81,18 @@ export function AccountView({
             <span aria-hidden="true">›</span>
           </span>
         </a>
+        {/* Settings and information live here on signed-in screens, not in a
+            footer on each one (DESIGN.md): the privacy page, like the
+            language. */}
+        <a
+          href={`/${lang}/privacy`}
+          className="flex min-h-touch items-center justify-between gap-4 border-t border-border text-body"
+        >
+          <span className="font-bold">{messages.accountPrivacy}</span>
+          <span className="text-text-muted">
+            <span aria-hidden="true">›</span>
+          </span>
+        </a>
       </Card>
       <div className="flex justify-center">
         <PostForm action={actions.signOut} lang={lang}>

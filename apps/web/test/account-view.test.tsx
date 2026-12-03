@@ -49,6 +49,18 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toMatch(row);
     });
 
+    // Settings and information live here on signed-in screens, not in a
+    // footer on each one (DESIGN.md): privacy is a row like the language's.
+    it("links the privacy page with a row in the same card as the language", () => {
+      const card = /<div class="[^"]*rounded-card[^"]*">(.*?)<\/div>/.exec(html)?.[1] ?? "";
+      const rows = card.match(/<a [^>]*>.*?<\/a>/g) ?? [];
+
+      expect(rows).toHaveLength(2);
+      expect(rows[1]).toMatch(new RegExp(`^<a href="/${lang}/privacy"`));
+      expect(rows[1]).toContain(`>${escaped(m.accountPrivacy)}</span>`);
+      expect(rows[1]).toMatch(/<span aria-hidden="true">›<\/span>/);
+    });
+
     // A link, so with no JavaScript it opens the question's own page.
     it("has the red button, a link to the question", () => {
       expect(html).toContain(escaped(m.accountDeleteSummary));

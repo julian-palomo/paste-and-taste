@@ -219,7 +219,10 @@ the click is for a new tab; its cancel is a
 `autoFocus`, so the sheet opens on it: `showModal()` otherwise focuses the
 first control, the confirm, and Enter twice would delete the account. The pages answer
 where the login runs (`signInShown`). The account page also changes the
-language: an "Idioma" row links to the same page in the other one.
+language: an "Idioma" row links to the same page in the other one, and a
+"Privacidad" row links to the privacy page. Settings and information live
+there on signed-in screens, never in a footer on each one (DESIGN.md, the
+screen rules); the sign-in keeps its own privacy link.
 
 **Signed-in app screens.** The recipes and the account are app screens: their
 loaders return `app: { navigation }` and, where the avatar shows, `account`,
