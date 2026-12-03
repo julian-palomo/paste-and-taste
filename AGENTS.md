@@ -5,7 +5,7 @@ shared from Instagram, YouTube or a web page so it can be kept, edited and
 cooked from. It will be a monorepo with a mobile app, a web app and an API.
 So far the API's skeleton exists, in `apps/api`, with the typed client the two
 apps call it through, in `packages/api-client`, and the web app's skeleton, in
-`apps/web`; `README.md` has the status and what is decided.
+`apps/web`; `README.md` has what works today and how it is built.
 
 This file is the single source of agent instructions. `CLAUDE.md` only imports
 it, so Claude Code and every other agent read the same text. Never copy a rule
@@ -111,7 +111,7 @@ A workspace gets a line here in the PR that creates it.
 
 ## 5. Docs map
 
-- `README.md`: what the project is, its status and what is decided. Read first by outsiders.
+- `README.md`: what the project is, what works today, how a page reaches the user and how a change is built, and the choices that started as constraints. Read first by outsiders.
 - `.claude/README.md`: how the Claude Code setup works and where a new rule goes.
 - `.claude/rules/*.md`: per-area rules. Each starts with a `paths:` list; before editing a file, read every rule whose paths match it.
 - `.claude/skills/*/SKILL.md`: step-by-step procedures (implementing an issue, handoff, opening a PR).
