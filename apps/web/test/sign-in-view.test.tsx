@@ -536,16 +536,41 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(classesOf(signOut)).not.toContain("bg-chip");
     });
 
-    it("offers the passkey with its heading centred and its text from the left", () => {
+    // Short enough to centre (two lines at 390px), and a muted line under it
+    // for whoever distrusts a passkey (docs/product.md).
+    it("offers the passkey in two short centred lines, the second muted", () => {
       const html = render(lang, { session: signedIn, step: "passkey" });
+      const paragraph = (text: string) =>
+        new RegExp(`<p[^>]*>${escapeRegExp(escaped(text))}</p>`).exec(html)?.[0];
       const heading = /<h2[^>]*>/.exec(html)?.[0];
-      const body = new RegExp(
-        `<p[^>]*>${escapeRegExp(escaped(m.signInPasskeyOfferBody))}</p>`,
-      ).exec(html)?.[0];
+      const body = paragraph(m.signInPasskeyOfferBody);
+      const reassurance = paragraph(m.signInPasskeyOfferReassurance);
 
       expect(classesOf(heading)).toContain("text-center");
-      expect(body).toBeDefined();
-      expect(classesOf(body)).not.toContain("text-center");
+      expect(classesOf(body)).toContain("text-center");
+      expect(classesOf(reassurance)).toEqual(
+        expect.arrayContaining(["text-center", "text-small", "text-text-muted"]),
+      );
+      expect(html.indexOf(reassurance ?? "<none>")).toBeGreaterThan(html.indexOf(body ?? "<none>"));
+    });
+
+    it.each([
+      [
+        "es",
+        "Entra con la huella, la cara o el bloqueo de pantalla, sin esperar un código.",
+        "La llave no sale de tu dispositivo, y el código te seguirá sirviendo.",
+      ],
+      [
+        "en",
+        "Sign in with your fingerprint, face or screen lock, without waiting for a code.",
+        "The passkey never leaves your device, and the code will still work.",
+      ],
+    ] as const)("in %s, says it in the owner's words", (language, body, reassurance) => {
+      if (language !== lang) return;
+      const html = render(lang, { session: signedIn, step: "passkey" });
+
+      expect(html).toContain(escaped(body));
+      expect(html).toContain(escaped(reassurance));
     });
 
     it("says 'not now' as a centred text action, as tall as a touch", () => {

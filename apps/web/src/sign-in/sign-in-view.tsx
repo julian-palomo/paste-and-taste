@@ -291,13 +291,20 @@ function SignedIn({
       </div>
       {step === "passkey" && (
         <Card>
-          {/* The heading centred, its explanation, four lines and more, from
-              the left; the main button spans the card, "not now" is text. */}
+          {/* Everything centred; the main button spans the card, and "not
+              now" is text. */}
           <div className="flex flex-col gap-4">
             <h2 className="text-center font-display text-xl font-bold">
               {messages.signInPasskeyOfferHeading}
             </h2>
-            <p className="text-body">{messages.signInPasskeyOfferBody}</p>
+            {/* Two short lines, so centred; the second, muted, is for whoever
+                distrusts a passkey (docs/product.md). */}
+            <div className="flex flex-col gap-2">
+              <p className="text-center text-body">{messages.signInPasskeyOfferBody}</p>
+              <p className="text-center text-small text-text-muted">
+                {messages.signInPasskeyOfferReassurance}
+              </p>
+            </div>
             {passkeyRegister}
             {shownError && <Alert text={errorText(messages, shownError)} />}
             <div className="flex justify-center">
