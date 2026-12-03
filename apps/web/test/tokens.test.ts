@@ -76,6 +76,8 @@ describe.each(["light", "dark"] as const)("the %s colour tokens", (mode) => {
     ["danger", "surface-raised"],
     ["on-main-button", "main-button"],
     ["on-main-button", "main-button-hover"],
+    ["on-danger-button", "danger-button"],
+    ["on-danger-button", "danger-button-hover"],
   ])("%s on %s reaches 4.5:1", (foreground, background) => {
     expect(contrast(mode, foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
@@ -88,6 +90,8 @@ describe.each(["light", "dark"] as const)("the %s colour tokens", (mode) => {
     ["focus", "surface-raised"],
     ["main-button", "surface"],
     ["main-button-hover", "surface"],
+    ["danger-button", "surface"],
+    ["danger-button-hover", "surface"],
   ])("%s on %s reaches 3:1", (foreground, background) => {
     expect(contrast(mode, foreground, background)).toBeGreaterThanOrEqual(3);
   });
@@ -122,6 +126,14 @@ it.each([
   ["dark", "main-button", "#456f37"],
   ["dark", "on-main-button", "#f4f8ef"],
   ["dark", "main-button-hover", "#4a7639"],
+  // The danger button's own: in dark, danger itself is too pale to fill under
+  // light text.
+  ["light", "danger-button", "#b93226"],
+  ["light", "on-danger-button", "#ffffff"],
+  ["light", "danger-button-hover", "#8a2219"],
+  ["dark", "danger-button", "#b3463a"],
+  ["dark", "on-danger-button", "#f4f8ef"],
+  ["dark", "danger-button-hover", "#bb4d40"],
 ] as const)("the %s %s is %s", (mode, name, hex) => {
   expect(color(mode, name)).toBe(hex);
 });

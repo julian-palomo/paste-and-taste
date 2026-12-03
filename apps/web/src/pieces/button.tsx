@@ -8,32 +8,46 @@ const filled =
 const kinds = {
   main: `${filled} bg-main-button text-on-main-button enabled:hover:bg-main-button-hover`,
   secondary: `${filled} bg-chip text-text enabled:hover:bg-accent-middle`,
+  // The one filled red action of a page, such as deleting the account.
+  danger: `${filled} bg-danger-button text-on-danger-button enabled:hover:bg-danger-button-hover`,
   // An action beside the main one: underlined accent text with no fill and no
   // border, still a touch target. Disabled, it loses the underline.
   text: "min-h-touch px-3 text-accent underline underline-offset-4 enabled:hover:text-text disabled:no-underline",
 };
 
+const shared = "inline-flex items-center justify-center font-bold text-body transition-colors";
+
 // A button. `type` has no default: HTML's is "submit", so a button written
 // without one would submit its form by accident. `wide` makes it as wide as
-// its column, for the one main action of a step.
-export function Button({
-  kind,
-  type,
-  disabled,
-  wide,
-  children,
-}: {
-  kind: keyof typeof kinds;
-  type: "submit" | "button";
-  disabled?: boolean;
-  wide?: boolean;
-  children: ReactNode;
-}) {
+// its column, for the one main action of a step. With `href` it is a link
+// that looks the same, for an action that opens a page: it works with no
+// JavaScript. A link is never disabled, so its states drop `enabled:` and
+// `disabled:`.
+export function Button(
+  props: { kind: keyof typeof kinds; wide?: boolean; children: ReactNode } & (
+    | { type: "submit" | "button"; disabled?: boolean; href?: never }
+    | { href: string; type?: never; disabled?: never }
+  ),
+) {
+  const { kind, wide, children } = props;
+  const width = wide ? " w-full" : "";
+  if (props.href !== undefined) {
+    const link = kinds[kind]
+      .split(" ")
+      .filter((name) => !name.startsWith("disabled:"))
+      .map((name) => name.replace(/^enabled:/, ""))
+      .join(" ");
+    return (
+      <a href={props.href} className={`${shared} ${link}${width} cursor-pointer`}>
+        {children}
+      </a>
+    );
+  }
   return (
     <button
-      type={type}
-      disabled={disabled}
-      className={`inline-flex items-center justify-center font-bold text-body transition-colors ${kinds[kind]}${wide ? " w-full" : ""} enabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted`}
+      type={props.type}
+      disabled={props.disabled}
+      className={`${shared} ${kinds[kind]}${width} enabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted`}
     >
       {children}
     </button>

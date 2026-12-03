@@ -31,6 +31,9 @@
   --color-main-button: #3b7a1e;
   --color-on-main-button: #ffffff;
   --color-main-button-hover: #1f2a17;
+  --color-danger-button: #b93226;
+  --color-on-danger-button: #ffffff;
+  --color-danger-button-hover: #8a2219;
 
   --font-*: initial;
   /* Each first family is one fonts.css declares; the rest is the system's. */
@@ -171,6 +174,9 @@
     --color-main-button: #456f37;
     --color-on-main-button: #f4f8ef;
     --color-main-button-hover: #4a7639;
+    --color-danger-button: #b3463a;
+    --color-on-danger-button: #f4f8ef;
+    --color-danger-button-hover: #bb4d40;
   }
 }
 

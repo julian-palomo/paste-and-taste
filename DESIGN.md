@@ -83,6 +83,9 @@ look adds.
 | `main-button`           | `#3B7A1E` | `#456F37` | The main button's fill                    |
 | `on-main-button`        | `#FFFFFF` | `#F4F8EF` | Text on the main button                   |
 | `main-button-hover`     | `#1F2A17` | `#4A7639` | The main button's fill under the pointer  |
+| `danger-button`         | `#B93226` | `#B3463A` | The danger button's fill                  |
+| `on-danger-button`      | `#FFFFFF` | `#F4F8EF` | Text on the danger button                 |
+| `danger-button-hover`   | `#8A2219` | `#BB4D40` | The danger button's fill under the pointer |
 
 Contrast, computed with WCAG 2's formula, in light and in dark: `text` and
 `text-muted` on both surfaces, the accent as text on both surfaces,
@@ -113,6 +116,14 @@ asks for dark (`prefers-color-scheme`).
   sage accent; under the pointer it turns slightly lighter, `#4A7639` (1.10:1
   against the fill), since the text colour there would leave its text at
   1.09:1.
+- **Decided** on 3 December 2026 (issue #129): the danger button, the one
+  filled red action of a page, such as deleting the account, has colours of
+  its own. In light it is filled with `danger` and white text (5.92:1),
+  darker under the pointer, `#8A2219` (9.04:1). In dark, `danger` itself,
+  `#F2A093`, is too pale to fill under light text, so the fill is a deeper
+  red, `#B3463A`, with the main button's light text (5.06:1), and slightly
+  lighter under the pointer, `#BB4D40` (4.59:1). Both fills reach 3:1 on the
+  page: 5.50:1 and 8.40:1 in light, 3.33:1 and 3.67:1 in dark.
 - **Decided:** settings let the user choose how the app looks: "Como el
   móvil" (the default), "Claro" or "Oscuro". It is not built yet; today the
   device decides.

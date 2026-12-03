@@ -37,6 +37,16 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             {messages.showcaseBack}
           </Button>
         </State>
+        <State name={messages.showcaseDanger}>
+          <Button kind="danger" type="button">
+            {messages.showcaseDelete}
+          </Button>
+        </State>
+        <State name={messages.showcaseDangerLink}>
+          <Button kind="danger" href="#">
+            {messages.showcaseDelete}
+          </Button>
+        </State>
         <State name={messages.showcaseText}>
           <Button kind="text" type="button">
             {messages.showcaseBack}
