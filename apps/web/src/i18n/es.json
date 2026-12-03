@@ -222,5 +222,6 @@
   "navigationAdd": "Añadir",
   "accountLanguage": "Idioma",
   "accountLanguageName": "Español",
-  "accountLanguageSwitch": "Idioma: español. Cambiar a English"
+  "accountLanguageSwitch": "Idioma: español. Cambiar a English",
+  "recipeMinutes": "{minutes} min"
 }

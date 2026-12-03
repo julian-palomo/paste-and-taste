@@ -156,7 +156,9 @@ a new one takes the page's, an edited one sends back its own from a hidden
 field, and its content carries its `lang`, which may not be the interface's.
 A recipe's page links to `/<id>/delete`, which only reads the recipe: the
 delete is that page's form, posted to `deleteRecipeForm`, never a link, which
-preloading or a crawler could follow. It answers a 303 to the list; a 404
+preloading or a crawler could follow. With JavaScript the link opens the same
+question in a `Sheet` over the recipe (`RecipeDeleteQuestion`, the page's and
+the sheet's one component), with the same form and its cancel focused. It answers a 303 to the list; a 404
 goes to the recipe's page, not found; a 401 goes to the sign-in and back to
 the question, never to a delete; any other failure goes back to it with
 `?error=`.

@@ -8,6 +8,7 @@ import { RecipeListView } from "../src/recipes/recipe-list-view.tsx";
 import { RecipeView } from "../src/recipes/recipe-view.tsx";
 
 const ID = "7c0c1f9e-2d0a-4e5b-9f1a-0b2c3d4e5f60";
+const DELETE = "/_serverFn/delete-recipe";
 const recipe = {
   id: ID,
   title: "Tortilla de patatas",
@@ -111,16 +112,23 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
   });
 
   describe("a recipe", () => {
-    const html = renderToString(<RecipeView lang={lang} messages={m} recipe={recipe} />);
+    const html = renderToString(
+      <RecipeView lang={lang} messages={m} recipe={recipe} deleteAction={DELETE} />,
+    );
+    // What the page shows outside the sheet's dialog.
+    const page = html.replace(/<dialog[^>]*>.*<\/dialog>/, "");
+    const sheet = /<dialog[^>]*>(.*)<\/dialog>/.exec(html)?.[1] ?? "";
 
-    it("shows its title, servings and time, ingredients and numbered steps", () => {
-      expect(html).toMatch(/<h1[^>]*lang="es"[^>]*>Tortilla de patatas<\/h1>/);
-      expect(html).toContain("4");
-      expect(html).toMatch(/<dd[^>]*>40<\/dd>/);
-      expect(html).toMatch(/500 g patatas/);
-      expect(html).toMatch(/4 huevos/);
+    it("shows its icon large, its title, servings and time in minutes, ingredients and numbered steps", () => {
+      expect(page).toMatch(/<img[^>]*src="[^"]*plate[^"]*"[^>]*alt=""/);
+      expect(page).toMatch(/<h1[^>]*lang="es"[^>]*>Tortilla de patatas<\/h1>/);
+      expect(page).toMatch(/<dd[^>]*>4<\/dd>/);
+      expect(page).toMatch(/<dd[^>]*>40 min<\/dd>/);
+      // Quantity and unit bold, the name beside.
+      expect(page).toMatch(/<strong>500 g<\/strong> patatas/);
+      expect(page).toMatch(/<strong>4<\/strong> huevos/);
       expect(html).toMatch(
-        /<ol[^>]*lang="es"[^>]*><li[^>]*>Pela y corta las patatas\.<\/li><li[^>]*>Cuaja la tortilla\.<\/li><\/ol>/,
+        /<ol[^>]*lang="es"[^>]*><li[^>]*><span aria-hidden="true"[^>]*>1<\/span><span>Pela y corta las patatas\.<\/span><\/li><li[^>]*><span aria-hidden="true"[^>]*>2<\/span><span>Cuaja la tortilla\.<\/span><\/li><\/ol>/,
       );
     });
 
@@ -132,17 +140,37 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
     });
 
     // A link only asks: preloading or a crawler following it deletes nothing.
-    it("links its delete confirmation, and holds no form", () => {
-      expect(html).toMatch(
-        new RegExp(`href="/${lang}/recipes/${ID}/delete"[^>]*>${escaped(m.recipeDelete)}<`),
+    // With JavaScript a click opens the sheet, whose form is the delete page's.
+    it("links its delete confirmation in the danger colour, and holds no form outside the sheet", () => {
+      expect(page).toMatch(
+        new RegExp(
+          `<a href="/${lang}/recipes/${ID}/delete"[^>]*text-danger[^>]*>${escaped(m.recipeDelete)}</a>`,
+        ),
       );
-      expect(html).not.toContain("<form");
+      expect(page).not.toContain("<form");
+    });
+
+    it("asks in its sheet with the delete page's form, the focus on cancel", () => {
+      expect(sheet).toContain(escaped(m.recipeDeleteHeading));
+      expect(sheet).toMatch(/<img[^>]*alt=""/);
+      expect(sheet).toMatch(
+        new RegExp(
+          `<form(?=[^>]*\\saction="${DELETE}")(?=[^>]*\\smethod="post")[^>]*><input type="hidden" name="lang" value="${lang}"/><input type="hidden" name="id" value="${ID}"/>`,
+        ),
+      );
+      expect(sheet).toMatch(/<form method="dialog"[^>]*><button[^>]*autofocus=""/i);
+      expect(sheet.match(/autofocus/gi)).toHaveLength(1);
     });
 
     // The recipe keeps the language it was written in, whatever the interface's.
     it("marks its own content with the recipe's language", () => {
       const html = renderToString(
-        <RecipeView lang={lang} messages={m} recipe={{ ...recipe, language: "it" }} />,
+        <RecipeView
+          lang={lang}
+          messages={m}
+          recipe={{ ...recipe, language: "it" }}
+          deleteAction={DELETE}
+        />,
       );
       expect(html).toMatch(/<h1[^>]*lang="it"/);
       expect(html).toMatch(/<ul[^>]*lang="it"/);
@@ -155,6 +183,7 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
           lang={lang}
           messages={m}
           recipe={{ ...recipe, servings: null, time: null, source: null }}
+          deleteAction={DELETE}
         />,
       );
       expect(bare).not.toContain(escaped(m.recipeServings));
@@ -293,6 +322,17 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(value("lang")).toBe(lang);
       expect(html).toMatch(
         new RegExp(`<button[^>]*type="submit"[^>]*>${escaped(m.recipeDelete)}</button>`),
+      );
+    });
+
+    // The same content and look as the sheet: the icon, and the red button
+    // as wide as the column.
+    it("shows the recipe's icon and the red button, wide", () => {
+      expect(html).toMatch(/<img[^>]*alt=""/);
+      expect(html).toMatch(
+        new RegExp(
+          `<button type="submit"[^>]*bg-danger-button[^>]*w-full[^>]*>${escaped(m.recipeDelete)}</button>`,
+        ),
       );
     });
 

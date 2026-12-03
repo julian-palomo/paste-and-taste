@@ -1,31 +1,47 @@
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
+import { RecipeIcon } from "./recipe-icon-view.tsx";
 import type { Recipe } from "./recipes.ts";
 
-// Asks before a recipe is deleted, and works with no JavaScript: the one
-// form posts to the delete's server function, and cancelling is a link back.
-export function RecipeDeleteView({
+type DeleteError = "unreachable" | "api-error" | undefined;
+
+// The question before a recipe is deleted: on its own page with no
+// JavaScript, and in the sheet over the recipe page with it; both send the
+// same form, posted to the delete's server function. On the page, cancelling
+// is a link back; in the sheet, a button in a method="dialog" form, which
+// closes it, submits nothing and takes the focus, since showModal() would
+// otherwise focus the delete.
+export function RecipeDeleteQuestion({
   lang,
   messages,
   action,
   recipe,
   error,
+  cancel,
 }: {
   lang: Language;
   messages: Messages;
   action: string;
   recipe: Recipe;
-  error: "unreachable" | "api-error" | undefined;
+  error: DeleteError;
+  cancel: "link" | "dialog";
 }) {
   return (
-    <section className="flex flex-col gap-6">
-      <h1>{messages.recipeDeleteHeading}</h1>
-      <p lang={recipe.language} className="font-display text-xl font-bold">
-        {recipe.title}
-      </p>
+    <section className="mx-auto flex w-full max-w-sm flex-col items-center gap-6 text-center">
+      <RecipeIcon icon={recipe.icon} size="large" />
+      <div className="flex flex-col gap-2">
+        {cancel === "link" ? (
+          <h1>{messages.recipeDeleteHeading}</h1>
+        ) : (
+          <h2 className="font-display text-xl font-bold">{messages.recipeDeleteHeading}</h2>
+        )}
+        <p lang={recipe.language} className="font-display text-xl font-bold">
+          {recipe.title}
+        </p>
+      </div>
       <p className="text-body">{messages.recipeDeleteWarning}</p>
       {error && (
-        <div className="text-body text-danger">
+        <div className="mx-auto w-fit text-left text-body text-danger">
           <p role="alert">
             {error === "unreachable"
               ? messages.recipeDeleteUnreachable
@@ -37,20 +53,39 @@ export function RecipeDeleteView({
         action={action}
         method="post"
         encType="multipart/form-data"
-        className="flex flex-wrap items-center gap-4"
+        className="flex w-full flex-col"
       >
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="id" value={recipe.id} />
-        <Button kind="main" type="submit">
+        <Button kind="danger" type="submit" wide>
           {messages.recipeDelete}
         </Button>
+      </form>
+      {cancel === "link" ? (
         <a
           href={`/${lang}/recipes/${recipe.id}`}
-          className="text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
+          className="inline-flex min-h-touch items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
         >
           {messages.recipeDeleteCancel}
         </a>
-      </form>
+      ) : (
+        <form method="dialog">
+          <Button kind="text" type="submit" autoFocus>
+            {messages.recipeDeleteCancel}
+          </Button>
+        </form>
+      )}
     </section>
   );
+}
+
+// The question's own page, for a browser with no JavaScript.
+export function RecipeDeleteView(props: {
+  lang: Language;
+  messages: Messages;
+  action: string;
+  recipe: Recipe;
+  error: DeleteError;
+}) {
+  return <RecipeDeleteQuestion {...props} cancel="link" />;
 }
