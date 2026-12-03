@@ -53,8 +53,8 @@ _Avoid_: instruction (as the name for one), direction.
 _Avoid_: duration, cook time (for the whole).
 
 **Icon**: The food drawing that stands for a recipe in the lists: the one the
-user chose, or the one guessed from its ingredients; **plate** when none has
-a drawing.\
+user chose, or the one guessed from its ingredients (**Automático** on the
+form); **plate** when none fits. It sits on a tile of its own colour.\
 _Avoid_: image, picture, thumbnail (a picture of the dish is a photo).
 
 **Photo**: A picture on a recipe, from its source or added by a user.\
