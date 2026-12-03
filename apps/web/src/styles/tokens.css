@@ -31,6 +31,9 @@
   --color-main-button: #3b7a1e;
   --color-on-main-button: #ffffff;
   --color-main-button-hover: #1f2a17;
+  --color-danger-button: #b93226;
+  --color-on-danger-button: #ffffff;
+  --color-danger-button-hover: #8a2219;
 
   --font-*: initial;
   /* Each first family is one fonts.css declares; the rest is the system's. */
@@ -87,6 +90,8 @@
     var(--transition-duration-base) both;
   --animate-draw-late: draw var(--transition-duration-base) var(--ease-standard)
     calc(var(--transition-duration-base) + var(--transition-duration-reaction)) both;
+  /* The sheet that confirms a destructive action, up from the bottom edge. */
+  --animate-rise: rise var(--transition-duration-base) var(--ease-standard) both;
 
   @keyframes bounce {
     from {
@@ -113,6 +118,15 @@
     }
     to {
       opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 100%;
+    }
+    to {
       translate: 0 0;
     }
   }
@@ -171,6 +185,9 @@
     --color-main-button: #456f37;
     --color-on-main-button: #f4f8ef;
     --color-main-button-hover: #4a7639;
+    --color-danger-button: #b3463a;
+    --color-on-danger-button: #f4f8ef;
+    --color-danger-button-hover: #bb4d40;
   }
 }
 

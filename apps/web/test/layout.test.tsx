@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { messagesFor } from "../src/i18n/i18n.ts";
+import { avatarOf } from "../src/layout/avatar.ts";
 import { Layout } from "../src/layout/layout.tsx";
 
 // Text as renderToString writes it: "Paste & Taste" becomes "Paste &amp; Taste".
@@ -49,4 +50,56 @@ describe("Layout", () => {
       expect(html).not.toContain("<footer");
     },
   );
+});
+
+describe("the avatar", () => {
+  it.each(["en", "es"] as const)(
+    "in %s, with an account, is the initial, linking to the account page",
+    (lang) => {
+      const html = renderToString(
+        <Layout lang={lang} path={`/${lang}/recipes`} account={{ initial: "C" }}>
+          <h1>Page</h1>
+        </Layout>,
+      );
+
+      expect(html).toMatch(
+        new RegExp(
+          `<a href="/${lang}/account" aria-label="${escaped(messagesFor(lang).accountHeading)}"[^>]*>C</a>`,
+        ),
+      );
+    },
+  );
+
+  it("isn't there without an account", () => {
+    const html = renderToString(
+      <Layout lang="en" path="/en/privacy">
+        <h1>Page</h1>
+      </Layout>,
+    );
+
+    expect(html).not.toContain('href="/en/account"');
+  });
+});
+
+// The root finds the avatar in the deepest page's loader data.
+describe("avatarOf", () => {
+  it("takes the deepest match's account", () => {
+    expect(
+      avatarOf([
+        { loaderData: undefined },
+        { loaderData: { account: { initial: "A" } } },
+        { loaderData: { account: { initial: "C" }, state: {} } },
+      ]),
+    ).toEqual({ initial: "C" });
+  });
+
+  it.each([
+    [[]],
+    [[{ loaderData: undefined }]],
+    [[{ loaderData: { state: {} } }]],
+    [[{ loaderData: { account: undefined } }]],
+    [[{ loaderData: { account: { initial: 3 } } }]],
+  ])("is nothing when no page gives one: %j", (matches) => {
+    expect(avatarOf(matches)).toBeUndefined();
+  });
 });

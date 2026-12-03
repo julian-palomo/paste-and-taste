@@ -190,6 +190,49 @@ describe("Button", () => {
     }
   });
 
+  // The one filled red action of a page, such as deleting the account.
+  it("of kind danger is filled from the danger button's tokens", () => {
+    const html = renderToString(
+      <Button kind="danger" type="submit">
+        Delete account
+      </Button>,
+    );
+    const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "bg-danger-button",
+        "text-on-danger-button",
+        "enabled:hover:bg-danger-button-hover",
+      ]),
+    );
+  });
+
+  // A link that looks like the button: it goes to a page, so it works with no
+  // JavaScript, and a link is never disabled, so its hover needs no `enabled:`.
+  it("with href is a link with the same look, and no type", () => {
+    const html = renderToString(
+      <Button kind="danger" href="/en/account/delete">
+        Delete account
+      </Button>,
+    );
+    const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(html).toMatch(/^<a href="\/en\/account\/delete"[^>]*>Delete account<\/a>$/);
+    expect(html).not.toMatch(/\stype=/);
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "h-control",
+        "rounded-control",
+        "bg-danger-button",
+        "text-on-danger-button",
+        "hover:bg-danger-button-hover",
+        "cursor-pointer",
+      ]),
+    );
+    expect(classes.filter((c) => /^(enabled|disabled):/.test(c))).toEqual([]);
+  });
+
   it("is disabled as a form control", () => {
     const html = renderToString(
       <Button kind="secondary" type="button" disabled>

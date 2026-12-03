@@ -2,6 +2,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { pageHead } from "../../head.ts";
 import { messagesFor, parseLanguage } from "../../i18n/i18n.ts";
 import { keepErrorOnServer } from "../../layout/keep-error-on-server.ts";
+import { initialOf } from "../../session/signed-in-user.ts";
 import { PasskeyRegister, PasskeySignIn } from "../../sign-in/passkey.tsx";
 import { parseErrorKind, parseNext } from "../../sign-in/relay.ts";
 import {
@@ -37,7 +38,12 @@ export const Route = createFileRoute("/$lang/sign-in")({
     if (!page.shown) throw notFound();
     // Already signed in, and sent here from a page: straight back to it.
     if (page.session.kind === "signed-in" && deps.next) throw redirect({ href: deps.next });
-    return page;
+    // Signed in, the header shows the avatar.
+    const account =
+      page.session.kind === "signed-in"
+        ? { initial: initialOf(page.session.user.email) }
+        : undefined;
+    return { ...page, account };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) =>

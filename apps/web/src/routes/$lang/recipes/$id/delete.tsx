@@ -20,11 +20,11 @@ export const Route = createFileRoute("/$lang/recipes/$id/delete")({
   },
   validateSearch: deleteErrorSearch,
   loader: async ({ params, location }) => {
-    const { state, origin } = await getRecipe({ data: { id: params.id } });
+    const { state, origin, account } = await getRecipe({ data: { id: params.id } });
     if (state.kind === "not-shown" || state.kind === "not-found") throw notFound();
     if (state.kind === "signed-out")
       throw redirect({ href: signInFor(params.lang, location.pathname) });
-    return { state, origin };
+    return { state, origin, account };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) => {

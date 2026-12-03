@@ -31,7 +31,9 @@ also how I'm learning: every task names the concept it practises.
 - **Your recipes:** list, open, add by hand, edit and delete them. Time and
   servings are numbers, and each recipe gets an icon guessed from its main
   ingredient.
-- **Delete your account** with everything in it, after a recent sign-in.
+- **Delete your account** with everything in it, from the account page your
+  initial at the top right opens, after a question; a session older than a
+  day signs in again first.
 - **A privacy page** that says what is kept, for how long and why.
 - **Spanish and English** from day one: every page has an address in each,
   `/es/…` and `/en/…`.

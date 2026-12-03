@@ -15,6 +15,9 @@ import { Route as LangHealthRouteImport } from './routes/$lang/health'
 import { Route as LangPrivacyRouteImport } from './routes/$lang/privacy'
 import { Route as LangShowcaseRouteImport } from './routes/$lang/showcase'
 import { Route as LangSignInRouteImport } from './routes/$lang/sign-in'
+import { Route as LangAccountIndexRouteImport } from './routes/$lang/account/index'
+import { Route as LangAccountDeleteRouteImport } from './routes/$lang/account/delete'
+import { Route as LangAccountDeletedRouteImport } from './routes/$lang/account/deleted'
 import { Route as LangRecipesIndexRouteImport } from './routes/$lang/recipes/index'
 import { Route as LangRecipesNewRouteImport } from './routes/$lang/recipes/new'
 import { Route as LangRecipesIdIndexRouteImport } from './routes/$lang/recipes/$id/index'
@@ -51,6 +54,21 @@ const LangSignInRoute = LangSignInRouteImport.update({
   path: '/$lang/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangAccountIndexRoute = LangAccountIndexRouteImport.update({
+  id: '/$lang/account/',
+  path: '/$lang/account/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangAccountDeleteRoute = LangAccountDeleteRouteImport.update({
+  id: '/$lang/account/delete',
+  path: '/$lang/account/delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangAccountDeletedRoute = LangAccountDeletedRouteImport.update({
+  id: '/$lang/account/deleted',
+  path: '/$lang/account/deleted',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LangRecipesIndexRoute = LangRecipesIndexRouteImport.update({
   id: '/$lang/recipes/',
   path: '/$lang/recipes/',
@@ -84,7 +102,10 @@ export interface FileRoutesByFullPath {
   '/$lang/showcase': typeof LangShowcaseRoute
   '/$lang/sign-in': typeof LangSignInRoute
   '/$lang/': typeof LangIndexRoute
+  '/$lang/account/delete': typeof LangAccountDeleteRoute
+  '/$lang/account/deleted': typeof LangAccountDeletedRoute
   '/$lang/recipes/new': typeof LangRecipesNewRoute
+  '/$lang/account/': typeof LangAccountIndexRoute
   '/$lang/recipes/': typeof LangRecipesIndexRoute
   '/$lang/recipes/$id/delete': typeof LangRecipesIdDeleteRoute
   '/$lang/recipes/$id/edit': typeof LangRecipesIdEditRoute
@@ -97,7 +118,10 @@ export interface FileRoutesByTo {
   '/$lang/showcase': typeof LangShowcaseRoute
   '/$lang/sign-in': typeof LangSignInRoute
   '/$lang': typeof LangIndexRoute
+  '/$lang/account/delete': typeof LangAccountDeleteRoute
+  '/$lang/account/deleted': typeof LangAccountDeletedRoute
   '/$lang/recipes/new': typeof LangRecipesNewRoute
+  '/$lang/account': typeof LangAccountIndexRoute
   '/$lang/recipes': typeof LangRecipesIndexRoute
   '/$lang/recipes/$id/delete': typeof LangRecipesIdDeleteRoute
   '/$lang/recipes/$id/edit': typeof LangRecipesIdEditRoute
@@ -111,7 +135,10 @@ export interface FileRoutesById {
   '/$lang/showcase': typeof LangShowcaseRoute
   '/$lang/sign-in': typeof LangSignInRoute
   '/$lang/': typeof LangIndexRoute
+  '/$lang/account/delete': typeof LangAccountDeleteRoute
+  '/$lang/account/deleted': typeof LangAccountDeletedRoute
   '/$lang/recipes/new': typeof LangRecipesNewRoute
+  '/$lang/account/': typeof LangAccountIndexRoute
   '/$lang/recipes/': typeof LangRecipesIndexRoute
   '/$lang/recipes/$id/delete': typeof LangRecipesIdDeleteRoute
   '/$lang/recipes/$id/edit': typeof LangRecipesIdEditRoute
@@ -126,7 +153,10 @@ export interface FileRouteTypes {
     | '/$lang/showcase'
     | '/$lang/sign-in'
     | '/$lang/'
+    | '/$lang/account/delete'
+    | '/$lang/account/deleted'
     | '/$lang/recipes/new'
+    | '/$lang/account/'
     | '/$lang/recipes/'
     | '/$lang/recipes/$id/delete'
     | '/$lang/recipes/$id/edit'
@@ -139,7 +169,10 @@ export interface FileRouteTypes {
     | '/$lang/showcase'
     | '/$lang/sign-in'
     | '/$lang'
+    | '/$lang/account/delete'
+    | '/$lang/account/deleted'
     | '/$lang/recipes/new'
+    | '/$lang/account'
     | '/$lang/recipes'
     | '/$lang/recipes/$id/delete'
     | '/$lang/recipes/$id/edit'
@@ -152,7 +185,10 @@ export interface FileRouteTypes {
     | '/$lang/showcase'
     | '/$lang/sign-in'
     | '/$lang/'
+    | '/$lang/account/delete'
+    | '/$lang/account/deleted'
     | '/$lang/recipes/new'
+    | '/$lang/account/'
     | '/$lang/recipes/'
     | '/$lang/recipes/$id/delete'
     | '/$lang/recipes/$id/edit'
@@ -166,7 +202,10 @@ export interface RootRouteChildren {
   LangShowcaseRoute: typeof LangShowcaseRoute
   LangSignInRoute: typeof LangSignInRoute
   LangIndexRoute: typeof LangIndexRoute
+  LangAccountDeleteRoute: typeof LangAccountDeleteRoute
+  LangAccountDeletedRoute: typeof LangAccountDeletedRoute
   LangRecipesNewRoute: typeof LangRecipesNewRoute
+  LangAccountIndexRoute: typeof LangAccountIndexRoute
   LangRecipesIndexRoute: typeof LangRecipesIndexRoute
   LangRecipesIdDeleteRoute: typeof LangRecipesIdDeleteRoute
   LangRecipesIdEditRoute: typeof LangRecipesIdEditRoute
@@ -217,6 +256,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang/account/': {
+      id: '/$lang/account/'
+      path: '/$lang/account'
+      fullPath: '/$lang/account/'
+      preLoaderRoute: typeof LangAccountIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/account/delete': {
+      id: '/$lang/account/delete'
+      path: '/$lang/account/delete'
+      fullPath: '/$lang/account/delete'
+      preLoaderRoute: typeof LangAccountDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/account/deleted': {
+      id: '/$lang/account/deleted'
+      path: '/$lang/account/deleted'
+      fullPath: '/$lang/account/deleted'
+      preLoaderRoute: typeof LangAccountDeletedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$lang/recipes/': {
       id: '/$lang/recipes/'
       path: '/$lang/recipes'
@@ -262,7 +322,10 @@ const rootRouteChildren: RootRouteChildren = {
   LangShowcaseRoute: LangShowcaseRoute,
   LangSignInRoute: LangSignInRoute,
   LangIndexRoute: LangIndexRoute,
+  LangAccountDeleteRoute: LangAccountDeleteRoute,
+  LangAccountDeletedRoute: LangAccountDeletedRoute,
   LangRecipesNewRoute: LangRecipesNewRoute,
+  LangAccountIndexRoute: LangAccountIndexRoute,
   LangRecipesIndexRoute: LangRecipesIndexRoute,
   LangRecipesIdDeleteRoute: LangRecipesIdDeleteRoute,
   LangRecipesIdEditRoute: LangRecipesIdEditRoute,

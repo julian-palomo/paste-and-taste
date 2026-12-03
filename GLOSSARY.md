@@ -80,6 +80,14 @@ _Avoid_: member, customer.
 Better Auth's own table of that name is `auth_account` in the database and
 `authAccount` in code, and is never shown.
 
+**Account page** (Tu cuenta): The page with the address a user signs in
+with, signing out and deleting the account, opened from the avatar.
+
+**Avatar**: The round tile at the top right of every signed-in screen that
+opens the account page: the initial of the user's email address on a soft
+tint, until a photo can be chosen.\
+_Avoid_: profile picture, user icon.
+
 **Sign-in code** (código): The six digits sent to a user's email address to
 sign in. It lasts 5 minutes and allows 3 tries.\
 _Avoid_: OTP, token, PIN (in the app's words; OTP stays in Better Auth's own

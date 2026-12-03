@@ -16,11 +16,11 @@ export const Route = createFileRoute("/$lang/recipes/")({
     },
   },
   loader: async ({ params, location }) => {
-    const { state, origin } = await getRecipeList();
+    const { state, origin, account } = await getRecipeList();
     if (state.kind === "not-shown") throw notFound();
     if (state.kind === "signed-out")
       throw redirect({ href: signInFor(params.lang, location.pathname) });
-    return { state, origin };
+    return { state, origin, account };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) =>

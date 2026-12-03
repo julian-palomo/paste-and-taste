@@ -26,7 +26,7 @@ export const Route = createFileRoute("/$lang/recipes/$id/edit")({
     if (state.kind === "not-shown" || state.kind === "not-found") throw notFound();
     if (state.kind === "signed-out")
       throw redirect({ href: signInFor(params.lang, location.pathname) });
-    return { state, draft: page.draft, origin: page.origin };
+    return { state, draft: page.draft, origin: page.origin, account: page.account };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) => {
