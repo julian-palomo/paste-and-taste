@@ -24,6 +24,8 @@ export type AutofillSteps = {
   getOptions: () => Promise<Options>;
   // The conditional request: the passkey's JSON, null for none, or a rejection.
   get: (optionsJson: string, signal: AbortSignal) => Promise<string | null>;
+  // The browser handed a passkey over: the page shows it is signing in.
+  handedOver: () => void;
   signIn: (responseJson: string) => Promise<Result>;
   done: (result: Result) => void;
   now: () => number;
@@ -115,7 +117,11 @@ export function createPasskeyAutofill(
     halt();
     generation += 1;
     running = false;
-    steps.done(await steps.signIn(response));
+    steps.handedOver();
+    // A call that rejects (no connection) still ends in a page: its error.
+    steps.done(
+      await steps.signIn(response).catch((): Result => ({ ok: false, error: "unreachable" })),
+    );
   }
 
   return {
@@ -131,6 +137,39 @@ export function createPasskeyAutofill(
       halt();
       await inFlight;
     },
+  };
+}
+
+// What the autofill needs from the page: whether it is shown, and when the
+// email field gets the focus.
+// `onEmailTouched` is what the person does in the email field: a tap
+// (pointerdown) or a key (keydown). A focus the page gave isn't one.
+export type AutofillPage = {
+  visible: () => boolean;
+  onVisibility: (run: () => void) => () => void;
+  onEmailTouched: (run: () => void) => () => void;
+};
+
+// Nothing starts by itself: a sheet on load would ask someone with no
+// passkey, or someone who just signed out, for what they didn't ask, and so
+// would the focus the page gives the field after an error, for someone who
+// only mistyped an address. The person starts it with a tap in the email
+// field or its first key; a hidden tab stops it, and showing the tab again
+// resumes it only if a touch had started it. Returns what unwires it.
+export function wireAutofill(autofill: PasskeyAutofill, page: AutofillPage): () => void {
+  let wanted = false;
+  const offTouch = page.onEmailTouched(() => {
+    wanted = true;
+    autofill.start();
+  });
+  const offVisibility = page.onVisibility(() => {
+    if (!page.visible()) void autofill.stop();
+    else if (wanted) autofill.start();
+  });
+  return () => {
+    offTouch();
+    offVisibility();
+    void autofill.stop();
   };
 }
 

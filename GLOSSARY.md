@@ -201,6 +201,28 @@ choosing it signs in.\
 _Avoid_: conditional UI, conditional mediation (WebAuthn's names, not the
 app's).
 
+**Passkey mark**: The web app's cookie that says only that a passkey was used
+in this browser, with no address and no id, so the sign-in opens with the
+passkey. Named on the privacy page.\
+_Avoid_: remember-device cookie, trusted device.
+
+**Passkey-first sign-in**: The sign-in step a browser with the passkey mark
+gets: one main button, "Entrar con tu llave de acceso", and "Usar mi correo
+electrónico" one tap away.\
+_Avoid_: passkey login page, quick sign-in.
+
+**Working state**: What an action that waits on the server shows from the
+moment it starts until the next page: its words in the gerund ("Entrando…"),
+the step inert and its fields read-only, and the spinner after a second
+(`DESIGN.md`, section 10).\
+_Avoid_: loading, busy, wait (a wait is `DESIGN.md` section 8's longer
+kitchen wait).
+
+**Spinner**: The ring that turns beside a working button's words once a
+server action has taken more than a second; it takes no room, and under
+reduced motion it isn't shown.\
+_Avoid_: loader (the kitchen waits of `DESIGN.md` section 8), throbber.
+
 **Notice**: A short line on a page that says an action worked, shown when the
 page comes back from a form: "Has pedido otro código." It is not an alert,
 which reports an error.\

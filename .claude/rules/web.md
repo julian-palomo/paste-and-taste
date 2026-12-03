@@ -91,10 +91,38 @@ options are renewed every 4 minutes (the challenge lasts 5) from a budget of
 share, because each counts against the API's login limit per IP; a request
 that ends with no passkey within 10 seconds of starting waits for the next
 start instead, since only a browser that can't keep one ends it so soon; a
-hidden tab stops it, and showing the tab or focusing the field starts it
-again.
-Nothing marks on the device that a passkey exists: the browser shows one only
-where there is one. The code path works with no JavaScript: each
+hidden tab stops it. It never starts on load, nor on the focus the page gives
+the field after an error: a tap in the email field or its first key starts
+it (`wireAutofill`, `pointerdown` and `keydown`), and showing the tab again
+resumes it only after one, so nothing asks someone with no passkey, who has
+just signed out, or who only mistyped an address. A server function's call
+that rejects (no connection: TanStack Start's `serverFnFetcher` rethrows the
+failed `fetch`) ends a passkey as `unreachable` (`passkey-flow.ts`, the
+autofill), so the page still goes to its error.
+The passkey mark (`src/sign-in/passkey-mark.ts`,
+`docs/adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md`) is a cookie
+of the web app's own, `passkey_used`, never relayed to the API: `passkeySignIn`
+sets it on success and clears it on a 401, `registerPasskey` sets it, and
+deleting the account clears it. With it, signed out and with no pending
+address, the page is passkey-first: `PasskeyFirstForm`, a GET form to
+`?step=email` that a script turns into the passkey's sign-in, and a link to
+the email step; "Mantener la sesión iniciada" sits outside that form. The
+session's `hasPasskey` hides the passkey offer from an account that has one.
+Every action that waits on the server shows its working state
+(`src/sign-in/working.tsx`): a form's submit, or a passkey handed over
+(`handedOver`), starts it; the step's `<section>` is `inert` and
+`aria-busy`, its fields `readOnly`, the button that carries the words says
+them, and a `role="status"` line after the section, outside what is inert,
+says them too. A failed passkey keeps it until the next page shows the error
+(`goAfterPasskey`); a page restored from the back/forward cache ends it. The
+code step's "Entrar" waits for the six digits (`src/sign-in/code.ts`): with
+scripts, `app.css` gives it the waiting look from the first frame while the
+field is empty (`@media (scripting: enabled)`, `:has()` and
+`:placeholder-shown`, the field's placeholder a space), the script adds
+`aria-disabled` and covers one to five digits, and its click, before the
+browser's validation and the form's submit, stops an early press, focuses
+the field and says `signInCodeMissing` there. With no JavaScript it is
+active and the server checks. The code path works with no JavaScript: each
 step is a form posted to a server function's `url`, which answers with a 303
 back to the page, the cookies on it, and `?error=<kind>` when it failed; the
 field with the error is rendered with `autoFocus`, which React writes into
@@ -227,10 +255,17 @@ to a screen meets them, and a plan that touches a screen lists each screen it
 changes with how it meets each rule, or which it breaks and why.
 
 **Shared pieces live in `src/pieces/`**: the button (main, secondary,
-danger, text or danger-text, `wide` to span its column, and `href` for a
-link that looks the same and opens a page), the text field (with a `suffix`
-inside it, or `labelledBy` in place of its label), the checkbox,
-the card, and the sheet that confirms a destructive action, one file each. A piece is plain React with no router
+danger, text or danger-text, `wide` to span its column, `href` for a link
+that looks the same and opens a page, `busy` for its working state, its words
+laid over its own and the spinner hanging off them, taking no room, and
+`waiting` for `aria-disabled` with the disabled look), the text field
+(`readOnly`, a `placeholder` that is only ever a space, `shortCode` for a
+short code of a fixed length, shown centred and spaced by `tracking-code`, a
+`suffix` written inside it, `labelledBy` in place of its own label, and its
+error, `FieldError`, centred while it fits on one line and from the left once
+it wraps, which a feature's own field, such as the recipe form's text area,
+uses too), the checkbox, the card, and the sheet that confirms a destructive
+action, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a
 piece moves to `src/pieces/` when a second feature needs it. A screen
@@ -301,9 +336,16 @@ on its own. An animation is an `--animate-*` token with its `@keyframes` in
 from a duration token and fills `both`, and the element's own style is its
 last frame, so with the durations at zero it shows that frame and doesn't
 move. `test/tokens.test.ts` fails when an animation reads anything else, or a
-duration token isn't zeroed for reduced motion. Page transitions, springs and
-gestures come with the screens that need them: the Web Animations API, View
-Transitions and a small spring of our own.
+duration token isn't zeroed for reduced motion. The passage between pages is
+a cross-document view transition from `app.css` (`@view-transition`), lasting
+`--transition-duration-page` (300 ms), switched off under reduced motion
+there, since browsers run it regardless, and only a fade (no keyframes);
+`test/tokens.test.ts` holds all three. The spinner's turn (`--animate-turn`)
+is the one animation that loops: it can't fill, so under reduced motion its
+element is hidden (`motion-reduce:invisible`) instead, and it shows only after
+`--transition-duration-patience` (1 s). Springs and
+gestures come with the screens that need them: the Web Animations API and a
+small spring of our own.
 
 **Every text a person sees is in `src/i18n/en.json` and `src/i18n/es.json`.**
 `en.json` is the shape: a key missing from `es.json` fails `typecheck`. A

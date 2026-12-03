@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
-import { TextField } from "../pieces/text-field.tsx";
+import { FieldError, TextField } from "../pieces/text-field.tsx";
 import { IconChoice } from "./icon-choice.tsx";
 import type { RecipeErrorKind, RecipeFormValues } from "./recipe-form.ts";
 import type { Recipe } from "./recipes.ts";
@@ -107,11 +107,7 @@ function StepText({
         autoFocus={error !== undefined}
         className="w-full rounded-card border-2 border-border-control bg-surface-raised px-5 py-3 text-body text-text aria-invalid:border-danger"
       />
-      {error && (
-        <p id={errorId} className="text-small text-danger">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={errorId} text={error} />}
     </div>
   );
 }

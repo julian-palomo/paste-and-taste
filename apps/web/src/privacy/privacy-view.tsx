@@ -63,6 +63,7 @@ export function PrivacyView({ messages: m }: { messages: Messages }) {
             m.privacyCookieSession,
             m.privacyCookieDontRemember,
             m.privacyCookiePasskey,
+            m.privacyCookiePasskeyMark,
             m.privacyCookieSignIn,
             m.privacyCookieDraft,
           ]}

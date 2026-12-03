@@ -195,8 +195,10 @@ How people meet and pass recipes is recorded in
 - How a user who loses access to their email address gets back in.
 - What the native app does that the web app doesn't. The owner sees sharing a
   post from Instagram as the main one, and perhaps Facebook or TikTok later.
-- Whether the privacy page states a minimum age, and what the qualified review
-  before launch changes in it.
+- Whether the privacy page states a minimum age, what the qualified review
+  before launch changes in it, and whether the mark that a passkey was used in
+  a browser needs consent
+  ([the record](adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md)).
 - Which formats the export and the file import use, which other apps' files
   are read, and whether an export keeps what no standard format holds:
   variants, a user's own tags and the rating.

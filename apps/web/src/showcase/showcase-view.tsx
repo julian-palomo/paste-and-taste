@@ -23,6 +23,16 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             {messages.showcaseContinue}
           </Button>
         </State>
+        <State name={messages.showcaseMainWorking}>
+          <Button kind="main" type="button" busy={messages.showcaseWorking}>
+            {messages.showcaseContinue}
+          </Button>
+        </State>
+        <State name={messages.showcaseMainWaiting}>
+          <Button kind="main" type="button" waiting>
+            {messages.showcaseContinue}
+          </Button>
+        </State>
         <State name={messages.showcaseMainDisabled}>
           <Button kind="main" type="button" disabled>
             {messages.showcaseContinue}
@@ -104,6 +114,25 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
         </State>
         <State name={messages.showcaseDisabled}>
           <TextField label={messages.showcaseCode} name="code-disabled" type="text" disabled />
+        </State>
+        <State name={messages.showcaseShortCode}>
+          <TextField
+            label={messages.showcaseCode}
+            name="code-short"
+            type="text"
+            inputMode="numeric"
+            defaultValue="123456"
+            shortCode
+          />
+        </State>
+        <State name={messages.showcaseReadOnly}>
+          <TextField
+            label={messages.showcaseEmail}
+            name="email-read-only"
+            type="email"
+            defaultValue="name@example.com"
+            readOnly
+          />
         </State>
         <State name={messages.showcaseWithSuffix}>
           <TextField

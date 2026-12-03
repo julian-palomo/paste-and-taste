@@ -272,6 +272,10 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(attribute(tag, "name")).toBe("step-text-0");
       const described = attribute(tag, "aria-describedby")?.split(" ") ?? [];
       expect(described.map((id) => textOf(html, id))).toContain(escaped(m.recipeErrorStepsMissing));
+      // Centred while short, from the left once it wraps, as every field's.
+      const [errorId = ""] = described;
+      const error = new RegExp(`<p id="${errorId}" class="([^"]*)"`).exec(html)?.[1]?.split(" ");
+      expect(error).toEqual(expect.arrayContaining(["mx-auto", "w-fit", "text-left"]));
     });
 
     // The icon, version C: the line of what the recipe will have, and a

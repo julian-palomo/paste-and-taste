@@ -51,6 +51,7 @@ function api(answer: (request: Request) => Response | Promise<Response>, shown =
     headers: browser,
     appendSetCookie: (cookie) => setCookies.push(cookie),
     shown,
+    origin: "http://localhost:5173",
   };
   return { deps, requests, setCookies };
 }
@@ -130,7 +131,13 @@ describe("deleteAccount", () => {
     expect(requests[0]?.headers.get("cookie")).toBe(browser.cookie);
     expect(requests[0]?.headers.get("cf-connecting-ip")).toBe(browser["cf-connecting-ip"]);
     expect(result).toEqual({ redirect: "/es/account/deleted" });
-    expect(setCookies).toEqual([first, second]);
+    // The API's cookies that sign out, then the passkey mark, gone with the
+    // passkeys the account had.
+    expect(setCookies).toEqual([
+      first,
+      second,
+      "passkey_used=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
+    ]);
   });
 
   it("with no session, goes to the sign-in and back to the question", async () => {

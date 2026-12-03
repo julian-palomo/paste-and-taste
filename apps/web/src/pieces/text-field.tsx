@@ -28,6 +28,9 @@ export function TextField({
   autoFocus,
   maxLength,
   describedBy,
+  readOnly,
+  placeholder,
+  shortCode,
 }: ({ label: string; labelledBy?: never } | { label?: never; labelledBy: string }) & {
   suffix?: string;
   name: string;
@@ -42,6 +45,14 @@ export function TextField({
   autoFocus?: boolean;
   maxLength?: number;
   describedBy?: string | undefined;
+  // While its step is working: can't be typed in, and looks it.
+  readOnly?: boolean;
+  // Only a space, never words in place of the label: it lets CSS tell an
+  // empty field (:placeholder-shown), and shows nothing.
+  placeholder?: " ";
+  // Its content is a short code of a fixed length, such as the six digits:
+  // shown centred and a little spaced. Every other field reads from the left.
+  shortCode?: boolean;
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -70,10 +81,12 @@ export function TextField({
           // biome-ignore lint/a11y/noAutofocus: a field is given the focus only after its form was sent, when it has an error or a notice to read out, so a screen reader reads the field with it.
           autoFocus={autoFocus}
           maxLength={maxLength}
+          readOnly={readOnly}
+          placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={described || undefined}
           aria-labelledby={labelledBy}
-          className={`h-control w-full rounded-control border-2 border-border-control bg-surface-raised text-body text-text aria-invalid:border-danger disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted ${labelledBy ? "px-3" : "px-5"} ${suffix ? "pr-20" : ""}`}
+          className={`h-control w-full rounded-control border-2 border-border-control bg-surface-raised text-body text-text aria-invalid:border-danger${shortCode ? " text-center tracking-code" : ""} read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted ${labelledBy ? "px-3" : "px-5"}${suffix ? " pr-20" : ""}`}
         />
         {suffix && (
           <span
@@ -89,11 +102,19 @@ export function TextField({
           {hint}
         </p>
       )}
-      {error && (
-        <p id={errorId} className="text-small text-danger">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={errorId} text={error} />}
     </div>
+  );
+}
+
+// A field's error, under it (DESIGN.md, section 10): centred while it fits on
+// one line, and read from the left edge once it wraps, as the width it fills
+// is the field's. The label above stays at the left. Every field's error is
+// this, a text area's too, so all of them read the same.
+export function FieldError({ id, text }: { id: string; text: string }) {
+  return (
+    <p id={id} className="mx-auto w-fit text-left text-small text-danger">
+      {text}
+    </p>
   );
 }

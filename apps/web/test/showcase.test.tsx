@@ -22,9 +22,12 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
 
   it("has its heading and every piece in every state", () => {
     expect(html).toContain(`<h1>${messages.showcaseHeading}</h1>`);
-    // Buttons: main, secondary and text, each normal and disabled, danger as a
-    // button and as a link, and the form's submit.
-    expect(count(html, /<button type="button"/)).toBe(7);
+    // Buttons: main, secondary and text, each normal and disabled, main working,
+    // main waiting for something typed, danger as a button and as a link, and
+    // the form's submit.
+    expect(count(html, /<button type="button"/)).toBe(9);
+    expect(count(html, /<button[^>]*aria-busy="true"/)).toBe(1);
+    expect(count(html, /<button[^>]*aria-disabled="true"/)).toBe(1);
     expect(count(html, /<a href="[^"]*"[^>]*bg-danger-button/)).toBe(1);
     expect(html).toContain(messages.showcaseDanger);
     expect(html).toContain(messages.showcaseDangerLink);
@@ -37,9 +40,11 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(count(html, /<button type="submit"/)).toBe(1);
     expect(count(html, /<button[^>]*\sdisabled=""/)).toBe(3);
     expect(html).toContain(messages.showcaseText);
-    // Text fields: with a hint, plain, with an error, disabled, with a unit
-    // inside, and named by a column heading.
-    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(6);
+    // Text fields: with a hint, plain, with an error, disabled, read-only, a
+    // short code, centred, with a unit inside, and named by a column heading.
+    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(8);
+    expect(count(html, /<input[^>]*class="[^"]*\btext-center\b/)).toBe(1);
+    expect(count(html, /<input[^>]*\sreadOnly=""/i)).toBe(1);
     expect(html).toContain(messages.showcaseWithSuffix);
     expect(html).toContain(messages.showcaseLabelledBy);
     expect(count(html, /aria-labelledby=/)).toBe(1);

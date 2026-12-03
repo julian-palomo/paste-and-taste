@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   type AutofillSteps,
   createPasskeyAutofill,
+  type PasskeyAutofill,
   passkeyButton,
+  wireAutofill,
 } from "../src/sign-in/passkey-autofill.ts";
 import type { Options, Result } from "../src/sign-in/passkey-flow.ts";
 
@@ -51,8 +53,10 @@ function harness(steps: Partial<AutofillSteps> = {}) {
         });
         gets.push({ optionsJson, signal, answer: resolve });
       }),
+    handedOver: () => log.push("handed over"),
     signIn: async (json) => {
       signIns.push(json);
+      log.push("sign in");
       return { ok: true };
     },
     done: (result) => done.push(result),
@@ -316,6 +320,8 @@ describe("the passkey autofill", () => {
     expect(h.signIns).toEqual(['{"id":"k"}']);
     expect(h.done).toEqual([{ ok: true }]);
     expect(h.timers.size).toBe(0);
+    // The page says it is signing in before the API is asked.
+    expect(h.log.slice(-2)).toEqual(["handed over", "sign in"]);
   });
 
   // An aborted request may still complete; its challenge was replaced, so
@@ -402,4 +408,111 @@ describe("the passkey autofill", () => {
     expect(h.done).toEqual([]);
     expect(h.timers.size).toBe(0);
   });
+});
+
+// Nothing starts by itself: no sheet on load for someone with no passkey, nor
+// after a sign-out, which lands on a fresh load of the sign-in page. The
+// person starts it by focusing the email field.
+// Nothing starts by itself: no sheet on load for someone with no passkey, nor
+// after a sign-out, nor from the focus the page gives the field after an
+// error. The person starts it, with a tap in the email field or its first key.
+describe("wireAutofill", () => {
+  function page(visible = true) {
+    const listeners = { visibility: [] as (() => void)[], touch: [] as (() => void)[] };
+    const state = { visible };
+    return {
+      state,
+      fire: (kind: keyof typeof listeners) => {
+        for (const run of listeners[kind]) run();
+      },
+      page: {
+        visible: () => state.visible,
+        onVisibility: (run: () => void) => {
+          listeners.visibility.push(run);
+          return () => listeners.visibility.splice(listeners.visibility.indexOf(run), 1);
+        },
+        onEmailTouched: (run: () => void) => {
+          listeners.touch.push(run);
+          return () => listeners.touch.splice(listeners.touch.indexOf(run), 1);
+        },
+      },
+    };
+  }
+  function recorded() {
+    const calls: string[] = [];
+    const autofill: PasskeyAutofill = {
+      start: () => {
+        calls.push("start");
+      },
+      stop: async () => {
+        calls.push("stop");
+      },
+    };
+    return { calls, autofill };
+  }
+
+  // The page's own focus, after an error, is no touch: only wiring happens.
+  it("starts nothing when wired, whatever has the focus", () => {
+    const { calls, autofill } = recorded();
+    wireAutofill(autofill, page(true).page);
+
+    expect(calls).toEqual([]);
+  });
+
+  it("starts on a tap in the email field, or its first key", () => {
+    const { calls, autofill } = recorded();
+    const p = page();
+    wireAutofill(autofill, p.page);
+
+    p.fire("touch");
+
+    expect(calls).toEqual(["start"]);
+  });
+
+  it("on a tab shown again, resumes only what a touch had started", () => {
+    const { calls, autofill } = recorded();
+    const p = page();
+    wireAutofill(autofill, p.page);
+
+    p.state.visible = false;
+    p.fire("visibility");
+    p.state.visible = true;
+    p.fire("visibility");
+    expect(calls).toEqual(["stop"]);
+
+    p.fire("touch");
+    p.state.visible = false;
+    p.fire("visibility");
+    p.state.visible = true;
+    p.fire("visibility");
+    expect(calls).toEqual(["stop", "start", "stop", "start"]);
+  });
+
+  it("unwires its listeners and stops", () => {
+    const { calls, autofill } = recorded();
+    const p = page();
+    const unwire = wireAutofill(autofill, p.page);
+
+    unwire();
+    p.fire("touch");
+
+    expect(calls).toEqual(["stop"]);
+  });
+});
+
+// With no connection, the server function's call rejects. A passkey handed
+// over must still end in a page: the sign-in's result is "unreachable".
+it("signs in to an unreachable result when the call rejects", async () => {
+  const h = harness({
+    signIn: async () => {
+      throw new TypeError("Failed to fetch");
+    },
+  });
+  createPasskeyAutofill(h.steps, limits).start();
+  await settle();
+
+  h.gets[0]?.answer('{"id":"k"}');
+  await settle();
+
+  expect(h.done).toEqual([{ ok: false, error: "unreachable" }]);
 });

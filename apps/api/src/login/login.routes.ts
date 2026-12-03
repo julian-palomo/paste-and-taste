@@ -12,6 +12,7 @@ import {
   PasskeyRefusedError,
   SignInAgainError,
 } from "./login-errors.ts";
+import { hasPasskey } from "./passkeys.repository.ts";
 import { REMEMBER_ME_HEADER } from "./remember-me.ts";
 import { LIMITS, type LimitRule, type RequestLimiter } from "./request-limiter.ts";
 import { mayGetCode, type SignUp } from "./sign-up.ts";
@@ -28,6 +29,9 @@ type LoginDeps = {
 
 const User = z.object({ id: z.string(), email: z.string(), name: z.string() }).openapi("User");
 const SignedIn = z.object({ user: User }).openapi("SignedIn");
+// The session also says whether the account has a passkey, so the web app
+// offers one only to an account that has none.
+const Session = SignedIn.extend({ hasPasskey: z.boolean() }).openapi("Session");
 const CodeRequest = z
   .object({
     email: z.email(),
@@ -102,8 +106,8 @@ const readSession = createRoute({
   responses: {
     200: {
       description:
-        "The signed-in user. When the session is renewed, the response carries the renewed cookie.",
-      content: { "application/json": { schema: SignedIn } },
+        "The signed-in user, and whether the account has a passkey. When the session is renewed, the response carries the renewed cookie.",
+      content: { "application/json": { schema: Session } },
     },
     401: problem("There is no session."),
     503: problem("Login is not configured on this server."),
@@ -332,14 +336,15 @@ export function loginRoutes({
   );
 
   app.openapi(readSession, (c) =>
-    withAuth(c.req.raw, async (auth) => {
+    withAuth(c.req.raw, async (auth, db) => {
       const result = await auth.api.getSession({
         headers: forwardedHeaders(c),
         returnHeaders: true,
       });
       if (!result.response) throw new NotSignedInError();
       relayCookies(c, result.headers);
-      return c.json({ user: toUser(result.response.user) }, 200);
+      const user = toUser(result.response.user);
+      return c.json({ user, hasPasskey: await hasPasskey(db, user.id) }, 200);
     }),
   );
 
