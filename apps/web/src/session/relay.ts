@@ -3,11 +3,12 @@
 // answer when it was posted with no JavaScript.
 
 // What the web app's server passes on to the API about the browser. Only
-// these three, so a browser can't set anything else on the API's request.
+// these two, so a browser can't set anything else on the API's request, and
+// never its user agent, which the API doesn't keep.
 // The IP is read as the cf-connecting-ip header, never with Start's
 // getRequestIP, which reads x-forwarded-for or the socket's address and finds
 // nothing on Workers.
-const RELAYED = ["cookie", "cf-connecting-ip", "user-agent"] as const;
+const RELAYED = ["cookie", "cf-connecting-ip"] as const;
 
 export function relayHeaders(get: (name: string) => string | undefined): Record<string, string> {
   const headers: Record<string, string> = {};

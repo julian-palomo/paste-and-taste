@@ -53,7 +53,18 @@ export function createAuth(db: Database, settings: AuthSettings) {
     // The app's own limiter replaces this one: auth.api calls skip it anyway.
     rateLimit: { enabled: false },
     telemetry: { enabled: false },
-    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
+    // A session keeps no IP address and no browser: the app never reads them
+    // (docs/adr/2026-12-02-sessions-keep-no-ip-or-browser.md). Better Auth
+    // writes "" when it has none; null is what migration 0007 leaves in older
+    // sessions. Its own reader of the IP, the rate limiter, is off above.
+    advanced: { ipAddress: { disableIpTracking: true } },
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: null } }),
+        },
+      },
+    },
     plugins: [
       emailOTP({
         // Better Auth's defaults, written out so an upgrade can't change them.

@@ -10,9 +10,9 @@ const escaped = (text: string) =>
 // The view takes only its texts: no session, no cookie and no API, so it
 // renders the same for anyone, signed in or not.
 describe.each([
-  ["en", "Julian Palomo"],
-  ["es", "Julián Palomo"],
-] as const)("the privacy page in %s", (lang, responsible) => {
+  ["en", "Julian Palomo", "close the browser", "the app's domain", "sessions"],
+  ["es", "Julián Palomo", "cerrar el navegador", "el dominio de la app", "sesiones"],
+] as const)("the privacy page in %s", (lang, responsible, closing, appDomain, sessions) => {
   const m = messagesFor(lang);
   const html = renderToString(<PrivacyView messages={m} />);
 
@@ -42,6 +42,27 @@ describe.each([
   it("gives the code's figures for how long a session lasts", () => {
     expect(html).toContain(escaped(m.privacyKeptSessions));
     expect(m.privacyKeptSessions).toContain("90");
+  });
+
+  // A session keeps no IP address or browser
+  // (docs/adr/2026-12-02-sessions-keep-no-ip-or-browser.md). Closing the
+  // browser still ends one, so that phrase is the only mention left.
+  it("says a session keeps neither the IP address nor the browser", () => {
+    const rest = m.privacyKeptSessions.replace(closing, "");
+
+    expect(m.privacyKeptSessions).toContain(closing);
+    expect(rest).not.toMatch(/\bIP\b/);
+    expect(rest).not.toMatch(/browser|navegador/i);
+  });
+
+  it("gives no reason for an IP address or browser a session doesn't keep", () => {
+    expect(Object.keys(m)).not.toContain("privacyBasesSession");
+    expect(m.privacyBasesService).toContain(sessions);
+    expect(html).toContain(escaped(m.privacyBasesService));
+  });
+
+  it("says Cloudflare runs the app's domain, not its own", () => {
+    expect(m.privacyCloudflare).toContain(appDomain);
   });
 
   it("names the three processors, and the inbox the contact forwards to", () => {

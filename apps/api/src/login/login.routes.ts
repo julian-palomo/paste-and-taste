@@ -245,14 +245,13 @@ function clientIp(c: Context): string {
   return c.req.header("cf-connecting-ip") ?? "unknown";
 }
 
-// What Better Auth may see of the request: its cookies, the IP and the user
-// agent. Nothing else is forwarded, so a caller can't set our own headers.
+// What Better Auth may see of the request: only its cookies. It keeps no IP
+// or browser, and nothing else is forwarded, so a caller can't set our own
+// headers.
 function forwardedHeaders(c: Context): Headers {
   const headers = new Headers();
-  for (const name of ["cookie", "cf-connecting-ip", "user-agent"]) {
-    const value = c.req.header(name);
-    if (value) headers.set(name, value);
-  }
+  const cookie = c.req.header("cookie");
+  if (cookie) headers.set("cookie", cookie);
   return headers;
 }
 
