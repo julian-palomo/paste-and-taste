@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 // A pill with a fill loses the fill when disabled and gets a dashed outline:
 // its shape changes, not only its colour.
@@ -26,7 +26,12 @@ const shared = "inline-flex items-center justify-center font-bold text-body tran
 export function Button(
   props: { kind: keyof typeof kinds; wide?: boolean; children: ReactNode } & (
     | { type: "submit" | "button"; disabled?: boolean; href?: never }
-    | { href: string; type?: never; disabled?: never }
+    | {
+        href: string;
+        onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+        type?: never;
+        disabled?: never;
+      }
   ),
 ) {
   const { kind, wide, children } = props;
@@ -38,7 +43,11 @@ export function Button(
       .map((name) => name.replace(/^enabled:/, ""))
       .join(" ");
     return (
-      <a href={props.href} className={`${shared} ${link}${width} cursor-pointer`}>
+      <a
+        href={props.href}
+        onClick={props.onClick}
+        className={`${shared} ${link}${width} cursor-pointer`}
+      >
         {children}
       </a>
     );

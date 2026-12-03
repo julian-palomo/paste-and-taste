@@ -6,6 +6,7 @@ import {
   AccountView,
   DeleteQuestion,
 } from "../src/account/account-view.tsx";
+import { DeleteSheet } from "../src/account/delete-sheet.tsx";
 import { messagesFor } from "../src/i18n/i18n.ts";
 
 // Text as renderToString writes it.
@@ -132,6 +133,44 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toContain(`>${escaped(m.accountSignInAgain)}</button>`);
       expect(html).not.toContain(`action="${DELETE}"`);
       expect(html.match(/(?<![\w:-])bg-(danger|main)-button(?![\w-])/g)).toHaveLength(1);
+    });
+  });
+
+  describe("the sheet", () => {
+    const html = renderToString(
+      <DeleteSheet lang={lang} messages={m} action={DELETE} actions={ACTIONS} />,
+    );
+    const inside = /<dialog[^>]*>(.*)<\/dialog>/.exec(html)?.[1] ?? "";
+
+    // With no JavaScript the link opens the question's page; once it runs, a
+    // click opens the dialog instead.
+    it("is opened by the red button, still a link to the question's page", () => {
+      expect(html).toMatch(
+        new RegExp(
+          `<a href="/${lang}/account/delete"[^>]*bg-danger-button[^>]*>${escaped(m.accountDelete)}</a>`,
+        ),
+      );
+    });
+
+    it("holds the same question and the same form, and rises from the bottom", () => {
+      expect(html).toMatch(/<dialog[^>]*class="[^"]*animate-rise/);
+      expect(inside).toContain(`<h2`);
+      expect(inside).toContain(escaped(m.accountDeleteQuestion));
+      expect(inside.match(/<li/g)).toHaveLength(4);
+      expect(inside).toMatch(
+        new RegExp(`${postForm(DELETE)}<input type="hidden" name="lang" value="${lang}"/>`),
+      );
+    });
+
+    // A method="dialog" form closes the dialog and submits nothing (MDN,
+    // <dialog>): cancelling sends no request.
+    it("cancels with a dialog form, which sends nothing", () => {
+      expect(inside).toMatch(
+        new RegExp(
+          `<form method="dialog"[^>]*><button type="submit"[^>]*>${escaped(m.accountDeleteCancel)}</button></form>`,
+        ),
+      );
+      expect(inside).not.toContain(`href="/${lang}/account"`);
     });
   });
 

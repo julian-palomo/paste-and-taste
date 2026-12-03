@@ -161,9 +161,17 @@ describe("motion", () => {
   );
 
   // The checkbox's bounce and draw; the sign-in notice's arrive, hop and
-  // late draw, which starts once the card has arrived and the envelope hopped.
-  it("has the checkbox's and the notice's animations", () => {
-    expect([...animations.keys()].sort()).toEqual(["arrive", "bounce", "draw", "draw-late", "hop"]);
+  // late draw, which starts once the card has arrived and the envelope hopped;
+  // and the sheet's rise from the bottom.
+  it("has the checkbox's, the notice's and the sheet's animations", () => {
+    expect([...animations.keys()].sort()).toEqual([
+      "arrive",
+      "bounce",
+      "draw",
+      "draw-late",
+      "hop",
+      "rise",
+    ]);
   });
 
   it("starts the notice's tick once the card and the hop are over", () => {

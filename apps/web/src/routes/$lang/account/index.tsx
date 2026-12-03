@@ -1,6 +1,11 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { getAccountPage } from "../../../account/account.functions.ts";
+import {
+  deleteAccountForm,
+  getAccountPage,
+  signInAgainForm,
+} from "../../../account/account.functions.ts";
 import { AccountUnavailable, AccountView } from "../../../account/account-view.tsx";
+import { DeleteSheet } from "../../../account/delete-sheet.tsx";
 import { pageHead } from "../../../head.ts";
 import { messagesFor, parseLanguage } from "../../../i18n/i18n.ts";
 import { keepErrorOnServer } from "../../../layout/keep-error-on-server.ts";
@@ -42,6 +47,14 @@ function AccountPage() {
       messages={messages}
       email={state.email}
       actions={{ signOut: signOutForm.url }}
+      deleteButton={
+        <DeleteSheet
+          lang={lang}
+          messages={messages}
+          action={deleteAccountForm.url}
+          actions={{ signOut: signOutForm.url, signInAgain: signInAgainForm.url }}
+        />
+      }
     />
   );
 }

@@ -90,6 +90,8 @@
     var(--transition-duration-base) both;
   --animate-draw-late: draw var(--transition-duration-base) var(--ease-standard)
     calc(var(--transition-duration-base) + var(--transition-duration-reaction)) both;
+  /* The sheet that confirms a destructive action, up from the bottom edge. */
+  --animate-rise: rise var(--transition-duration-base) var(--ease-standard) both;
 
   @keyframes bounce {
     from {
@@ -116,6 +118,15 @@
     }
     to {
       opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 100%;
+    }
+    to {
       translate: 0 0;
     }
   }

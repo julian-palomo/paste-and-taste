@@ -12,7 +12,7 @@ const column = "mx-auto flex w-full max-w-sm flex-col gap-8";
 const textAction =
   "inline-flex min-h-touch items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text";
 
-type Actions = { signOut: string; signInAgain: string };
+export type Actions = { signOut: string; signInAgain: string };
 
 // A form that posts to a server function, with the page's language, which
 // the redirect goes back to.
@@ -47,11 +47,15 @@ export function AccountView({
   messages,
   email,
   actions,
+  deleteButton,
 }: {
   lang: Language;
   messages: Messages;
   email: string;
   actions: Pick<Actions, "signOut">;
+  // The red button: the page passes the sheet, whose button is still a link
+  // to the question's page. With none, that link alone.
+  deleteButton?: ReactNode;
 }) {
   return (
     <section className={column}>
@@ -74,9 +78,11 @@ export function AccountView({
           <h2 className="font-display text-xl font-bold">{messages.accountDelete}</h2>
           <p className="text-body text-text-muted">{messages.accountDeleteSummary}</p>
         </div>
-        <Button kind="danger" href={`/${lang}/account/delete`} wide>
-          {messages.accountDelete}
-        </Button>
+        {deleteButton ?? (
+          <Button kind="danger" href={`/${lang}/account/delete`} wide>
+            {messages.accountDelete}
+          </Button>
+        )}
       </div>
     </section>
   );
@@ -93,25 +99,33 @@ export function AccountUnavailable({ messages }: { messages: Messages }) {
   );
 }
 
-// The question before the delete, on its own page: cancelling is a link
-// back, so it sends no form.
+// The question before the delete: the same content on its own page, with no
+// JavaScript, and in the sheet over the account page. Both send the same form.
+// On the page, cancelling is a link back; in the sheet, a button in a
+// method="dialog" form, which closes it and submits nothing (MDN, <dialog>).
 export function DeleteQuestion({
   lang,
   messages,
   action,
   actions,
   error,
+  cancel = "link",
 }: {
   lang: Language;
   messages: Messages;
   action: string;
   actions: Actions;
   error: DeleteError | undefined;
+  cancel?: "link" | "dialog";
 }) {
   return (
     <section className={column}>
       <div className="text-center">
-        <h1>{messages.accountDeleteQuestion}</h1>
+        {cancel === "link" ? (
+          <h1>{messages.accountDeleteQuestion}</h1>
+        ) : (
+          <h2 className="font-display text-xl font-bold">{messages.accountDeleteQuestion}</h2>
+        )}
       </div>
       <div className="flex flex-col gap-2 text-body">
         <p>{messages.accountDeleteBeforeList}</p>
@@ -153,9 +167,17 @@ export function DeleteQuestion({
         </>
       )}
       <div className="flex justify-center">
-        <a href={`/${lang}/account`} className={textAction}>
-          {messages.accountDeleteCancel}
-        </a>
+        {cancel === "link" ? (
+          <a href={`/${lang}/account`} className={textAction}>
+            {messages.accountDeleteCancel}
+          </a>
+        ) : (
+          <form method="dialog">
+            <Button kind="text" type="submit">
+              {messages.accountDeleteCancel}
+            </Button>
+          </form>
+        )}
       </div>
     </section>
   );

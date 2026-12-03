@@ -151,7 +151,12 @@ out; a 401 goes to the sign-in and back to the question; a 403, a session
 older than a day, goes back to it with `?error=sign-in-again`, whose one
 button, `signInAgainForm`, signs out first and then opens the sign-in with
 the question as `next`, since the sign-in sends a signed-in user with `next`
-straight back; any other failure goes back with `?error=`. The pages answer
+straight back; any other failure goes back with `?error=`. With
+JavaScript, the red button opens the same question in a sheet over the
+account page (`src/account/delete-sheet.tsx`): a `<dialog>` opened with
+`showModal`, which `openSheet` (`delete-sheet-flow.ts`) does in place of
+following the link, unless the click is for a new tab; its cancel is a
+`method="dialog"` form, which sends nothing. The pages answer
 where the login runs (`signInShown`). Every signed-in page's loader returns
 `account`, the initial of the address (`src/session/signed-in-user.ts`),
 read beside the page's own call; the root finds it with `avatarOf`

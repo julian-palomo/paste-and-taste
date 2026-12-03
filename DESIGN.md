@@ -352,7 +352,8 @@ each rule (`.claude/rules/web.md`).
   the page; without it, a page of its own with the same content. Both send
   the same form ("Borrar la receta es una pantalla pero borrar la cuenta un
   modal? es por alguna razón?", 2 December 2026). Built so far: the page,
-  for a recipe; the sheet is not built.
+  for a recipe and for the account; the sheet, for the account (#129), a
+  native `<dialog>` that rises from the bottom edge (`animate-rise`).
 - **Drawings are flat food and utensils with no faces** (section 6). Faces
   are "muy infantil" (2 December 2026).
 
