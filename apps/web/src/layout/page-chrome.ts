@@ -35,3 +35,12 @@ export function chromeOf(matches: readonly { loaderData?: unknown }[]): PageChro
   }
   return {};
 }
+
+// The room an app screen keeps clear at the bottom of the page's scroll, so a
+// field that takes the focus by keyboard is never left under the fixed bottom
+// navigation or the form's save bar (WCAG 2.2, 2.4.11 Focus Not Obscured):
+// the browser scrolls a focused field only to the window's bottom edge,
+// which the bar covers. One size, as tall as the taller bar, the form's.
+export function scrollPaddingOf(app: AppScreen | undefined): string | undefined {
+  return app ? "scroll-pb-36" : undefined;
+}

@@ -9,7 +9,7 @@ import {
 import { languageOfPath } from "../layout/language-path.ts";
 import { Layout } from "../layout/layout.tsx";
 import { NotFoundPage } from "../layout/not-found-page.tsx";
-import { chromeOf } from "../layout/page-chrome.ts";
+import { chromeOf, scrollPaddingOf } from "../layout/page-chrome.ts";
 import appCss from "../styles/app.css?url";
 import { fontPreloads } from "../styles/fonts.ts";
 
@@ -34,7 +34,7 @@ function RootDocument() {
   const lang = languageOfPath(pathname);
   const { account, app } = chromeOf(useMatches());
   return (
-    <html lang={lang}>
+    <html lang={lang} className={scrollPaddingOf(app)}>
       <head>
         <HeadContent />
       </head>
