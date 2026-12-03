@@ -76,6 +76,10 @@
   /* The cross-fade between two pages (app.css, @view-transition). */
   --transition-duration-page: 300ms;
 
+  /* A short code's characters, a little spaced so each reads on its own
+     (the six digits of the sign-in code; DESIGN.md, section 10). */
+  --tracking-code: 0.15em;
+
   /* The spinner of a working button: its size, its distance from the words,
      its ring, and how much of the text colour its track keeps. */
   --spacing-spinner: 1.125rem;

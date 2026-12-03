@@ -376,7 +376,16 @@ each rule (`.claude/rules/web.md`).
   dígitos para entrar", 1 December 2026).
 - **Boxes, labels and errors.** A checkbox's row is centred. A field's label
   stays at the left, above its field. An error reads from the left edge when
-  it wraps: centred while it fits on one line, left-aligned once it doesn't.
+  it wraps: centred while it fits on one line, left-aligned once it doesn't
+  (every field's, through the text field piece's `FieldError`).
+- **A short code is centred; everything else typed reads from the left.** A
+  field whose content is a short code of a fixed length (the sign-in's six
+  digits) shows it centred and a little spaced (0.15em). Every other field,
+  an email address among them, reads from the left: an address is long,
+  moves while it is typed, and is what the browser fills in (the owner, 3
+  December 2026). The label stays at the left either way; whether a short
+  code's label is centred too is open, for the owner to pick from
+  screenshots.
 - **A destructive action is confirmed the same way everywhere**, deleting a
   recipe or the account. With JavaScript, a sheet rises from the bottom over
   the page; without it, a page of its own with the same content. Both send

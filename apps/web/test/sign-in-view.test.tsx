@@ -308,6 +308,21 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).not.toContain(escaped(m.signInCodeMissing));
     });
 
+    // The six digits are a short code: centred and a little spaced. The
+    // email step's address stays at the left.
+    it("centres the code's digits, and only those", () => {
+      const classesOf = (html: string, name: string) =>
+        attribute(
+          inputs(html).find((tag) => attribute(tag, "name") === name) ?? "",
+          "class",
+        )?.split(" ") ?? [];
+
+      expect(classesOf(render(lang, { pending: sent }), "code")).toEqual(
+        expect.arrayContaining(["text-center", "tracking-code"]),
+      );
+      expect(classesOf(render(lang), "email")).not.toContain("text-center");
+    });
+
     it("has the words for a press before the code", () => {
       expect(m.signInCodeMissing).toBe(
         lang === "es" ? "Escribe los 6 dígitos del código." : "Type the 6 digits of the code.",

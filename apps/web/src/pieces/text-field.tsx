@@ -23,6 +23,7 @@ export function TextField({
   describedBy,
   readOnly,
   placeholder,
+  shortCode,
 }: {
   label: string;
   name: string;
@@ -42,6 +43,9 @@ export function TextField({
   // Only a space, never words in place of the label: it lets CSS tell an
   // empty field (:placeholder-shown), and shows nothing.
   placeholder?: " ";
+  // Its content is a short code of a fixed length, such as the six digits:
+  // shown centred and a little spaced. Every other field reads from the left.
+  shortCode?: boolean;
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -68,7 +72,7 @@ export function TextField({
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}
         aria-describedby={described || undefined}
-        className="h-control w-full rounded-control border-2 border-border-control bg-surface-raised px-5 text-body text-text aria-invalid:border-danger read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted"
+        className={`h-control w-full rounded-control border-2 border-border-control bg-surface-raised px-5 text-body text-text aria-invalid:border-danger${shortCode ? " text-center tracking-code" : ""} read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted`}
       />
       {hint && (
         <p id={hintId} className="text-small text-text-muted">

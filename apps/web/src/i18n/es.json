@@ -39,6 +39,7 @@
   "showcaseWithError": "Con un error",
   "showcaseDisabled": "Desactivado",
   "showcaseReadOnly": "Solo lectura, mientras se trabaja",
+  "showcaseShortCode": "Código corto, centrado",
   "showcaseUnticked": "Sin marcar",
   "showcaseTicked": "Marcada",
   "showcaseFormNote": "Las tres casillas están en un formulario: al enviarlo, las marcadas aparecen en la dirección.",

@@ -34,8 +34,10 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(count(html, /<button type="submit"/)).toBe(1);
     expect(count(html, /<button[^>]*\sdisabled=""/)).toBe(3);
     expect(html).toContain(messages.showcaseText);
-    // Text fields: with a hint, plain, with an error, disabled, read-only.
-    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(5);
+    // Text fields: with a hint, plain, with an error, disabled, read-only, and
+    // a short code, centred.
+    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(6);
+    expect(count(html, /<input[^>]*class="[^"]*\btext-center\b/)).toBe(1);
     expect(count(html, /<input[^>]*\sreadOnly=""/i)).toBe(1);
     expect(count(html, /aria-invalid="true"/)).toBe(1);
     expect(html).toContain(messages.showcaseEmailError);

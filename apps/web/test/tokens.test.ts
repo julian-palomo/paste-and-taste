@@ -219,6 +219,11 @@ describe("motion", () => {
   });
 });
 
+// A short code's digits, a little spaced (DESIGN.md, section 10).
+it("declares the spacing of a short code", () => {
+  expect(css).toMatch(/--tracking-code:\s*0\.15em;/);
+});
+
 // Rows and the sign-in notice's card: DESIGN.md section 5's 22px.
 it("declares the radius of a row", () => {
   expect(block("@theme static")).toMatch(/--radius-row:\s*1\.375rem;/);

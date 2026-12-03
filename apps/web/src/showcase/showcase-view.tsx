@@ -101,6 +101,16 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
         <State name={messages.showcaseDisabled}>
           <TextField label={messages.showcaseCode} name="code-disabled" type="text" disabled />
         </State>
+        <State name={messages.showcaseShortCode}>
+          <TextField
+            label={messages.showcaseCode}
+            name="code-short"
+            type="text"
+            inputMode="numeric"
+            defaultValue="123456"
+            shortCode
+          />
+        </State>
         <State name={messages.showcaseReadOnly}>
           <TextField
             label={messages.showcaseEmail}

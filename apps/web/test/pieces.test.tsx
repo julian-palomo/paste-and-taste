@@ -410,6 +410,26 @@ describe("TextField error", () => {
   });
 });
 
+// A field whose content is a short code of a fixed length shows it centred
+// and a little spaced; every other field reads from the left (DESIGN.md,
+// section 10). Its label stays at the left either way.
+describe("TextField short code", () => {
+  const input = (html: string) => /<input[^>]*class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+  it("centres its content and spaces it a little", () => {
+    const html = renderToString(<TextField label="Code" name="code" type="text" shortCode />);
+
+    expect(input(html)).toEqual(expect.arrayContaining(["text-center", "tracking-code"]));
+  });
+
+  it("reads from the left otherwise", () => {
+    const html = renderToString(<TextField label="Email" name="email" type="email" />);
+
+    expect(input(html)).not.toContain("text-center");
+    expect(input(html)).not.toContain("tracking-code");
+  });
+});
+
 describe("TextField read-only", () => {
   it("can't be typed in while its step is working", () => {
     const html = renderToString(<TextField label="Email" name="email" type="email" readOnly />);

@@ -39,6 +39,7 @@
   "showcaseWithError": "With an error",
   "showcaseDisabled": "Disabled",
   "showcaseReadOnly": "Read-only, while working",
+  "showcaseShortCode": "Short code, centred",
   "showcaseUnticked": "Unticked",
   "showcaseTicked": "Ticked",
   "showcaseFormNote": "The three boxes are in a form: sending it adds the ticked ones to the address.",

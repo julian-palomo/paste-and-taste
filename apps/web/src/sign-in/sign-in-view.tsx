@@ -381,6 +381,7 @@ function CodeStep({
           error={
             missing ? messages.signInCodeMissing : fieldError && errorText(messages, fieldError)
           }
+          shortCode
           placeholder=" "
           autoFocus={fieldError !== undefined || resent || tooSoon}
           describedBy={resent || tooSoon ? noticeId : undefined}

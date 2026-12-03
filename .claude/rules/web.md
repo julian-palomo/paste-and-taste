@@ -239,7 +239,9 @@ danger or text, `wide` to span its column, `href` for a link that looks the
 same and opens a page, `busy` for its working state, its words laid over its
 own and the spinner hanging off them, taking no room, and `waiting` for
 `aria-disabled` with the disabled look), the text field (`readOnly`, a
-`placeholder` that is only ever a space, and its error, `FieldError`, centred
+`placeholder` that is only ever a space, `shortCode` for a short code of a
+fixed length, shown centred and spaced by `tracking-code`, and its error,
+`FieldError`, centred
 while it fits on one line and from the left once it wraps, which a feature's
 own field, such as the recipe form's text area, uses too), the checkbox and the
 card, one file each. A piece is plain React with no router
