@@ -173,7 +173,10 @@ export function DeleteQuestion({
           </a>
         ) : (
           <form method="dialog">
-            <Button kind="text" type="submit">
+            {/* showModal() focuses the control marked autofocus, or else the
+                first one, the confirm: Enter to open and Enter again would
+                delete. Never move the focus to the confirm. */}
+            <Button kind="text" type="submit" autoFocus>
               {messages.accountDeleteCancel}
             </Button>
           </form>

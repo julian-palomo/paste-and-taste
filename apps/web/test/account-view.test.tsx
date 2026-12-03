@@ -172,6 +172,34 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       );
       expect(inside).not.toContain(`href="/${lang}/account"`);
     });
+
+    // showModal() focuses the control marked autofocus, or else the first one,
+    // which would be the confirm: Enter to open and Enter again would delete.
+    // The cancel takes the focus, so a second Enter only closes the sheet.
+    it("opens with the focus on cancel, never on the confirm", () => {
+      const buttons = [...inside.matchAll(/<button[^>]*>[^<]*<\/button>/g)].map(([tag]) => tag);
+      const confirm = buttons.find((tag) => tag.includes(escaped(m.accountDeleteConfirm))) ?? "";
+      const cancel = buttons.find((tag) => tag.includes(escaped(m.accountDeleteCancel))) ?? "";
+
+      expect(cancel).toMatch(/\sautofocus=""/i);
+      expect(confirm).not.toMatch(/autofocus/i);
+      expect(inside.match(/autofocus/gi)).toHaveLength(1);
+    });
+
+    // On its own page nothing takes the focus: opening it focuses nothing.
+    it("on its page, marks nothing to take the focus", () => {
+      const page = renderToString(
+        <DeleteQuestion
+          lang={lang}
+          messages={m}
+          action={DELETE}
+          actions={ACTIONS}
+          error={undefined}
+        />,
+      );
+
+      expect(page).not.toMatch(/autofocus/i);
+    });
   });
 
   it("the page after says the account is gone and links home", () => {

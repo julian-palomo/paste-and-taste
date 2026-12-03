@@ -156,7 +156,9 @@ JavaScript, the red button opens the same question in a sheet over the
 account page (`src/account/delete-sheet.tsx`): a `<dialog>` opened with
 `showModal`, which `openSheet` (`delete-sheet-flow.ts`) does in place of
 following the link, unless the click is for a new tab; its cancel is a
-`method="dialog"` form, which sends nothing. The pages answer
+`method="dialog"` form, which sends nothing, and the one control marked
+`autoFocus`, so the sheet opens on it: `showModal()` otherwise focuses the
+first control, the confirm, and Enter twice would delete the account. The pages answer
 where the login runs (`signInShown`). Every signed-in page's loader returns
 `account`, the initial of the address (`src/session/signed-in-user.ts`),
 read beside the page's own call; the root finds it with `avatarOf`

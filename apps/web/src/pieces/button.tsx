@@ -25,7 +25,7 @@ const shared = "inline-flex items-center justify-center font-bold text-body tran
 // `disabled:`.
 export function Button(
   props: { kind: keyof typeof kinds; wide?: boolean; children: ReactNode } & (
-    | { type: "submit" | "button"; disabled?: boolean; href?: never }
+    | { type: "submit" | "button"; disabled?: boolean; autoFocus?: boolean; href?: never }
     | {
         href: string;
         onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -56,6 +56,8 @@ export function Button(
     <button
       type={props.type}
       disabled={props.disabled}
+      // biome-ignore lint/a11y/noAutofocus: only a dialog's safe action asks for it, so showModal() focuses that one and never the first, the destructive one; a closed dialog isn't rendered, so the page's load moves no focus.
+      autoFocus={props.autoFocus}
       className={`${shared} ${kinds[kind]}${width} enabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted`}
     >
       {children}
