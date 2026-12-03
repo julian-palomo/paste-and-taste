@@ -75,7 +75,22 @@ iniciada" is asked once, on the email step, the page's only remember box:
 `sendCode` keeps it in the pending cookie as `remember: true`, after an error
 too, so the box comes back ticked; the code step shows no box and sends it on
 as a hidden `remember=on` in its code form and its "Enviar otro código" form;
-and the passkey's submit reads the email step's box from the page. The code path works with no JavaScript: each
+and the passkey's submit reads the email step's box from the page. With
+JavaScript, the email step also runs passkey autofill
+(`src/sign-in/passkey-autofill.ts`): where
+`isConditionalMediationAvailable()` is true, a conditional WebAuthn request
+waits, so the browser offers the passkey in the email field
+(`autocomplete="email webauthn"`), and a choice signs in through the
+passkey's route with the box as it is then. One request at a time: each
+start opens a generation and drops what an older one gets back, and the
+button stops the autofill, and waits for its options request, before asking
+for its own, since each options request replaces the challenge cookie. The
+options are renewed every 4 minutes (the challenge lasts 5) from a budget of
+4 options requests per page load, which renewals, restarts and failures
+share, because each counts against the API's login limit per IP; a hidden
+tab stops it, and showing the tab or focusing the field starts it again.
+Nothing marks on the device that a passkey exists: the browser shows one only
+where there is one. The code path works with no JavaScript: each
 step is a form posted to a server function's `url`, which answers with a 303
 back to the page, the cookies on it, and `?error=<kind>` when it failed; the
 field with the error is rendered with `autoFocus`, which React writes into

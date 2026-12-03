@@ -179,7 +179,13 @@ asks for dark (`prefers-color-scheme`).
   - the email step has no line under its field, and no heading over the
     passkey: a thin centred divider with "o", which screen readers skip,
     then "Entrar con una llave de acceso" as a text action (the owner, 1
-    December 2026, issue #132).
+    December 2026, issue #132);
+  - the email field offers the person's passkey among its own suggestions,
+    where the browser can and the device has one, so the passkey comes
+    first without a button that fails for someone who has none; "Entrar con
+    una llave de acceso" stays under the divider, for a passkey on another
+    device and for browsers without it (the owner, 3 December 2026, issue
+    #144).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
   and no shadows beyond a 2px line under a card. The web app's button, text
   field and card are built with these values; rows are not built yet.

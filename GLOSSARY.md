@@ -182,6 +182,12 @@ doesn't show).
 action, with JavaScript; without it, the same content is a page of its own.\
 _Avoid_: modal, dialog, popup.
 
+**Passkey autofill**: The browser offering a user's passkey among the email
+field's suggestions on the sign-in page, only where the device has one;
+choosing it signs in.\
+_Avoid_: conditional UI, conditional mediation (WebAuthn's names, not the
+app's).
+
 **Notice**: A short line on a page that says an action worked, shown when the
 page comes back from a form: "Has pedido otro código." It is not an alert,
 which reports an error.\
