@@ -22,6 +22,7 @@ export function TextField({
   maxLength,
   describedBy,
   readOnly,
+  placeholder,
 }: {
   label: string;
   name: string;
@@ -38,6 +39,9 @@ export function TextField({
   describedBy?: string | undefined;
   // While its step is working: can't be typed in, and looks it.
   readOnly?: boolean;
+  // Only a space, never words in place of the label: it lets CSS tell an
+  // empty field (:placeholder-shown), and shows nothing.
+  placeholder?: " ";
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -61,6 +65,7 @@ export function TextField({
         autoFocus={autoFocus}
         maxLength={maxLength}
         readOnly={readOnly}
+        placeholder={placeholder}
         aria-invalid={error ? true : undefined}
         aria-describedby={described || undefined}
         className="h-control w-full rounded-control border-2 border-border-control bg-surface-raised px-5 text-body text-text aria-invalid:border-danger read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted"

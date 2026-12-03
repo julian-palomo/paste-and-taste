@@ -259,3 +259,19 @@ describe("the view transition between pages", () => {
     );
   });
 });
+
+// The code step's button, waiting for the code from the first frame: CSS
+// alone, only where scripts run, while the code field is empty. With no
+// JavaScript it looks active, as the server answers for it.
+describe("the code step's waiting button", () => {
+  const app = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8");
+  const rule = /@media\s*\(scripting:\s*enabled\)\s*{([\s\S]*?)\n}/.exec(app)?.[1] ?? "";
+
+  it("looks waiting while the field is empty, where scripts run", () => {
+    expect(rule).toMatch(
+      /form\[data-waits-for-code\]:has\(input\[name="code"\]:placeholder-shown\)\s+button\[type="submit"\]/,
+    );
+    expect(rule).toContain("var(--color-text-muted)");
+    expect(rule).toContain("var(--color-border-control)");
+  });
+});

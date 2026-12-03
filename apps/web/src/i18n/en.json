@@ -63,6 +63,7 @@
   "signInCodeResentIfInvited": "You've asked for another code.",
   "signInSpam": "If you can't find it, look in your spam folder.",
   "signInCode": "Code",
+  "signInCodeMissing": "Type the 6 digits of the code.",
   "signInRemember": "Keep me signed in",
   "signInEnter": "Sign in",
   "signInResend": "Send another code",

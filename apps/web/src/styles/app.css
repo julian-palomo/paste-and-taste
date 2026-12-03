@@ -43,6 +43,21 @@
   border-top-color: currentColor;
 }
 
+/* The code step's button waits for the six digits (DESIGN.md, section 10).
+   From the first frame, with CSS alone: only where scripts run, since with no
+   JavaScript the button stays active and the server checks the code, and
+   only while the code field is empty (its placeholder is a space, so
+   :placeholder-shown tells). The script then adds aria-disabled, and the same
+   look for one to five digits (pieces/button.tsx). */
+@media (scripting: enabled) {
+  form[data-waits-for-code]:has(input[name="code"]:placeholder-shown) button[type="submit"] {
+    border: 2px dashed var(--color-border-control);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+}
+
 /* The passage between pages (DESIGN.md, section 7): a cross-fade the browser
    draws between the old page and the new, on every same-origin navigation,
    the code's forms with no JavaScript included. It lasts its own duration

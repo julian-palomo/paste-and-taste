@@ -1,9 +1,10 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
 import { Card } from "../pieces/card.tsx";
 import { Checkbox } from "../pieces/checkbox.tsx";
 import { TextField } from "../pieces/text-field.tsx";
+import { pressBeforeCode, watchCode } from "./code.ts";
 import { EnvelopeSent } from "./notice-drawing.tsx";
 import type { Pending, SignInErrorKind } from "./relay.ts";
 import type { Session } from "./sign-in.ts";
@@ -32,6 +33,9 @@ type Props = {
   // button (passkey.tsx), rendered on the server too.
   passkeyUsed: boolean;
   passkeyFirst: ReactNode;
+  // Whether the code is written, as the code step's script last saw it;
+  // undefined on the server, where the button is active. Tests set it.
+  codeWritten?: boolean | undefined;
 };
 
 function errorText(messages: Messages, kind: SignInErrorKind): string {
@@ -94,12 +98,16 @@ function PostForm({
   lang,
   next,
   working,
+  waitsForCode,
   children,
 }: {
   action: string;
   lang: Language;
   next?: string | undefined;
   working: string;
+  // The code's form: app.css gives its button the waiting look, from the
+  // first frame, while the code field is empty and scripts run.
+  waitsForCode?: boolean;
   children: ReactNode;
 }) {
   const { dispatch } = useWorking();
@@ -109,6 +117,7 @@ function PostForm({
       method="post"
       encType="multipart/form-data"
       className="flex flex-col items-start gap-4"
+      data-waits-for-code={waitsForCode ? "" : undefined}
       onSubmit={() => dispatch({ type: "started", label: working, on: action })}
     >
       <input type="hidden" name="lang" value={lang} />
@@ -286,7 +295,33 @@ function CodeStep({
   actions,
   email,
   next,
+  codeWritten,
 }: Props & { email: string }) {
+  // The button waits for the six digits: what the script sees in the field,
+  // from hydration on, and whether a press came before them.
+  const [written, setWritten] = useState(codeWritten);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    const field = document.querySelector<HTMLInputElement>('input[name="code"]');
+    if (!field) return;
+    return watchCode(
+      {
+        value: () => field.value,
+        onInput: (run) => {
+          field.addEventListener("input", run);
+          return () => field.removeEventListener("input", run);
+        },
+        onPageShow: (run) => {
+          window.addEventListener("pageshow", run);
+          return () => window.removeEventListener("pageshow", run);
+        },
+      },
+      (yes) => {
+        setWritten(yes);
+        if (yes) setMissing(false);
+      },
+    );
+  }, []);
   const fieldError = fieldErrorOf(error, CODE_FIELD_KINDS);
   // Another code went out, and nothing failed since: say so, and give the
   // field the focus so a screen reader reads it out with the field.
@@ -320,7 +355,13 @@ function CodeStep({
           {errorText(messages, "too-soon")}
         </p>
       )}
-      <PostForm action={actions.signIn} lang={lang} next={next} working={messages.workingSigningIn}>
+      <PostForm
+        action={actions.signIn}
+        lang={lang}
+        next={next}
+        working={messages.workingSigningIn}
+        waitsForCode
+      >
         <TextField
           label={messages.signInCode}
           name="code"
@@ -329,13 +370,30 @@ function CodeStep({
           autoComplete="one-time-code"
           maxLength={6}
           required
-          error={fieldError && errorText(messages, fieldError)}
+          error={
+            missing ? messages.signInCodeMissing : fieldError && errorText(messages, fieldError)
+          }
+          placeholder=" "
           autoFocus={fieldError !== undefined || resent || tooSoon}
           describedBy={resent || tooSoon ? noticeId : undefined}
           readOnly={working !== null}
         />
         {remember}
-        <Button kind="main" type="submit" wide busy={busy(actions.signIn, true)}>
+        <Button
+          kind="main"
+          type="submit"
+          wide
+          busy={busy(actions.signIn, true)}
+          waiting={written === false}
+          onClick={(event) =>
+            pressBeforeCode(written !== false, {
+              stop: () => event.preventDefault(),
+              focusField: () =>
+                document.querySelector<HTMLInputElement>('input[name="code"]')?.focus(),
+              say: () => setMissing(true),
+            })
+          }
+        >
           {messages.signInEnter}
         </Button>
       </PostForm>

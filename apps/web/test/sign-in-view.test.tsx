@@ -30,6 +30,7 @@ type RenderProps = {
   next?: string;
   byInvitation?: boolean;
   passkeyUsed?: boolean;
+  codeWritten?: boolean;
 };
 
 function SignInViewFor({ lang, ...props }: RenderProps & { lang: Language }) {
@@ -47,6 +48,7 @@ function SignInViewFor({ lang, ...props }: RenderProps & { lang: Language }) {
       passkeySignIn={null}
       passkeyRegister={null}
       passkeyUsed={props.passkeyUsed ?? false}
+      codeWritten={props.codeWritten}
       passkeyFirst={<PasskeyFirstForm lang={lang} messages={messagesFor(lang)} next={props.next} />}
     />
   );
@@ -261,6 +263,37 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
         expect(form(sent)).not.toContain('name="remember"');
       },
     );
+
+    // The button waits for the six digits: with JavaScript, CSS gives the
+    // waiting look while the field is empty (`:placeholder-shown`, a space as
+    // placeholder, nothing shown) and the script adds aria-disabled; with no
+    // JavaScript the server's HTML is active, as before.
+    it("is active in the server's HTML, and marked for the waiting look", () => {
+      const html = render(lang, { pending: sent });
+      const code = inputs(html).find((tag) => attribute(tag, "name") === "code") ?? "";
+      const form = new RegExp(`<form[^>]*action="${actions.signIn}"[^>]*>`).exec(html)?.[0] ?? "";
+
+      expect(html).not.toMatch(/\saria-disabled="/);
+      expect(attribute(code, "placeholder")).toBe(" ");
+      expect(form).toContain("data-waits-for-code");
+    });
+
+    it("once the script knows the code isn't written, says the button waits", () => {
+      const html = render(lang, { pending: sent, codeWritten: false });
+      const enter =
+        (html.match(/<button[^>]*>.*?<\/button>/g) ?? []).find((tag) =>
+          tag.includes(`>${escaped(m.signInEnter)}<`),
+        ) ?? "";
+
+      expect(enter).toContain('aria-disabled="true"');
+      expect(enter).not.toMatch(/\sdisabled=""/);
+    });
+
+    it("has the words for a press before the code", () => {
+      expect(m.signInCodeMissing).toBe(
+        lang === "es" ? "Escribe los 6 dígitos del código." : "Type the 6 digits of the code.",
+      );
+    });
 
     // As docs/product.md says: always on the screen, not behind a link.
     it("always shows the address, sending again, and the spam reminder", () => {

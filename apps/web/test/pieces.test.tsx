@@ -182,10 +182,10 @@ describe("Button", () => {
       expect.arrayContaining([
         "bg-main-button",
         "text-on-main-button",
-        "enabled:hover:bg-main-button-hover",
+        "enabled:not-aria-disabled:hover:bg-main-button-hover",
       ]),
     );
-    for (const old of ["bg-accent", "text-on-accent", "enabled:hover:bg-text"]) {
+    for (const old of ["bg-accent", "text-on-accent", "enabled:not-aria-disabled:hover:bg-text"]) {
       expect(classes).not.toContain(old);
     }
   });
@@ -203,7 +203,7 @@ describe("Button", () => {
       expect.arrayContaining([
         "bg-danger-button",
         "text-on-danger-button",
-        "enabled:hover:bg-danger-button-hover",
+        "enabled:not-aria-disabled:hover:bg-danger-button-hover",
       ]),
     );
   });
@@ -257,7 +257,9 @@ describe("Button", () => {
     expect(classes).toEqual(
       expect.arrayContaining(["min-h-touch", "underline", "text-accent", "font-bold"]),
     );
-    expect(classes.filter((c) => /^(enabled:hover:)?bg-|^border(-|$)/.test(c))).toEqual([]);
+    expect(
+      classes.filter((c) => /^(enabled:not-aria-disabled:hover:)?bg-|^border(-|$)/.test(c)),
+    ).toEqual([]);
   });
 
   it("is as wide as its column when wide", () => {
@@ -288,7 +290,7 @@ describe("Button", () => {
       );
       const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
 
-      expect(classes).toContain("enabled:cursor-pointer");
+      expect(classes).toContain("enabled:not-aria-disabled:cursor-pointer");
       expect(classes).toContain("disabled:cursor-not-allowed");
     },
   );
@@ -352,6 +354,37 @@ describe("Button working", () => {
 
     expect(html).not.toContain("aria-busy");
     expect(html).toMatch(/^<button[^>]*>Entrar<\/button>$/);
+  });
+});
+
+// A button that waits for something typed first: aria-disabled, still
+// focusable and pressable, with the disabled look, and no hover fill.
+describe("Button waiting", () => {
+  const html = renderToString(
+    <Button kind="main" type="submit" waiting>
+      Entrar
+    </Button>,
+  );
+
+  it("is aria-disabled, not disabled", () => {
+    expect(html).toMatch(/^<button[^>]*aria-disabled="true"/);
+    expect(html).not.toMatch(/\sdisabled=""/);
+  });
+
+  it("looks disabled, and loses its hover fill", () => {
+    const classes = /\sclass="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "aria-disabled:border-dashed",
+        "aria-disabled:bg-transparent",
+        "aria-disabled:text-text-muted",
+        "aria-disabled:cursor-not-allowed",
+      ]),
+    );
+    expect(classes.filter((name) => name.includes("hover:bg-"))).toEqual([
+      "enabled:not-aria-disabled:hover:bg-main-button-hover",
+    ]);
   });
 });
 
