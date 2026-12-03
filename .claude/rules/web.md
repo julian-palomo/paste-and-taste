@@ -151,7 +151,13 @@ the other three do; a 401 on save sends to the sign-in with the draft kept.
 An id that isn't a UUID is not found before the API is asked, so a 400 on an
 edit is a body the API refuses and goes back to the form as a new recipe's
 does. Ingredients and steps are rows: spare empty rows to add, a cleared row
-to remove, and an `Orden` number to reorder. A recipe keeps its own language:
+to remove, and a `Nº` number to reorder; an ingredient is one row of fields
+under column headings, each named by its heading and the row's hidden
+legend (`TextField`'s `labelledBy`). The icon is a radio group named `icon`
+in a `<details>` (`src/recipes/icon-choice.tsx`), "Automático" (`""`, the
+API's guess) first; only a name in `RECIPE_ICONS` is kept, and the draft
+carries it. With JavaScript the line above it follows the tile picked.
+"Guardar receta" sits in a bar fixed at the bottom. A recipe keeps its own language:
 a new one takes the page's, an edited one sends back its own from a hidden
 field, and its content carries its `lang`, which may not be the interface's.
 A recipe's page links to `/<id>/delete`, which only reads the recipe: the
@@ -222,7 +228,8 @@ changes with how it meets each rule, or which it breaks and why.
 
 **Shared pieces live in `src/pieces/`**: the button (main, secondary,
 danger, text or danger-text, `wide` to span its column, and `href` for a
-link that looks the same and opens a page), the text field, the checkbox,
+link that looks the same and opens a page), the text field (with a `suffix`
+inside it, or `labelledBy` in place of its label), the checkbox,
 the card, and the sheet that confirms a destructive action, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a

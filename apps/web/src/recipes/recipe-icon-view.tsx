@@ -15,6 +15,7 @@ import redOnion from "../drawings/food/red-onion.svg?no-inline";
 import strawberry from "../drawings/food/strawberry.svg?no-inline";
 import tomato from "../drawings/food/tomato.svg?no-inline";
 import plate from "../drawings/utensils/plate.svg?no-inline";
+import type { Messages } from "../i18n/i18n.ts";
 import type { RecipeIconName, Tile } from "./recipe-icon.ts";
 import { TILE_OF } from "./recipe-icon.ts";
 
@@ -66,4 +67,29 @@ export function RecipeIcon({ icon, size }: { icon: RecipeIconName; size: keyof t
       <img src={DRAWINGS[icon]} alt="" className={SIZES[size].drawing} />
     </span>
   );
+}
+
+// Each icon's name, in the interface's language.
+const NAMES: Record<RecipeIconName, keyof Messages> = {
+  tomato: "iconTomato",
+  carrot: "iconCarrot",
+  aubergine: "iconAubergine",
+  avocado: "iconAvocado",
+  bean: "iconBean",
+  bread: "iconBread",
+  broccoli: "iconBroccoli",
+  cheese: "iconCheese",
+  garlic: "iconGarlic",
+  lemon: "iconLemon",
+  mushroom: "iconMushroom",
+  "olives-pitted": "iconOlivesPitted",
+  "olives-sprig": "iconOlivesSprig",
+  "pea-pod": "iconPeaPod",
+  "red-onion": "iconRedOnion",
+  strawberry: "iconStrawberry",
+  plate: "iconPlate",
+};
+
+export function iconName(icon: RecipeIconName, messages: Messages): string {
+  return messages[NAMES[icon]];
 }

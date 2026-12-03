@@ -105,6 +105,21 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
         <State name={messages.showcaseDisabled}>
           <TextField label={messages.showcaseCode} name="code-disabled" type="text" disabled />
         </State>
+        <State name={messages.showcaseWithSuffix}>
+          <TextField
+            label={messages.recipeFormTime}
+            name="time"
+            type="text"
+            inputMode="numeric"
+            suffix={messages.recipeFormTimeUnit}
+          />
+        </State>
+        <State name={messages.showcaseLabelledBy}>
+          <span id="showcase-column" className="text-small font-bold">
+            {messages.recipeFormQuantity}
+          </span>
+          <TextField labelledBy="showcase-column" name="quantity" type="text" />
+        </State>
       </Section>
 
       <Section title={messages.showcaseCheckboxes}>

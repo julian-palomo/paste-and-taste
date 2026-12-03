@@ -274,6 +274,110 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(described.map((id) => textOf(html, id))).toContain(escaped(m.recipeErrorStepsMissing));
     });
 
+    // The icon, version C: the line of what the recipe will have, and a
+    // <details> of radio tiles, which works with no JavaScript.
+    const radios = (html: string) =>
+      inputs(html).filter((tag) => /type="radio"/.test(tag) && attribute(tag, "name") === "icon");
+    const checked = (html: string) =>
+      radios(html)
+        .filter((tag) => /\schecked=""/.test(tag))
+        .map((tag) => attribute(tag, "value"));
+
+    it("offers Automático and every icon, Automático checked on a new recipe", () => {
+      const html = render();
+
+      expect(radios(html).map((tag) => attribute(tag, "value"))).toEqual([
+        "",
+        "tomato",
+        "carrot",
+        "aubergine",
+        "avocado",
+        "bean",
+        "bread",
+        "broccoli",
+        "cheese",
+        "garlic",
+        "lemon",
+        "mushroom",
+        "olives-pitted",
+        "olives-sprig",
+        "pea-pod",
+        "red-onion",
+        "strawberry",
+        "plate",
+      ]);
+      expect(checked(html)).toEqual([""]);
+      expect(html).toMatch(/<details[^>]*>.*<summary[^>]*>/);
+      expect(html).toContain(escaped(m.recipeFormIconAutoHint));
+    });
+
+    it("to edit, checks the icon chosen, or Automático with the guess named", () => {
+      const chosen = render({ recipe: { ...recipe, icon: "lemon", iconChosen: true } });
+      const guessed = render({ recipe: { ...recipe, icon: "tomato", iconChosen: false } });
+
+      expect(checked(chosen)).toEqual(["lemon"]);
+      expect(chosen).toContain(escaped(m.recipeFormIconChosen));
+      expect(checked(guessed)).toEqual([""]);
+      expect(guessed).toContain(escaped(m.recipeFormIconGuessed.replace("{icon}", m.iconTomato)));
+    });
+
+    it("keeps the icon picked in the draft", () => {
+      const draft = readRecipeForm(
+        (() => {
+          const data = new FormData();
+          data.set("title", "Tortilla");
+          data.set("icon", "cheese");
+          return data;
+        })(),
+      );
+
+      expect(
+        checked(render({ draft, error: { kind: "steps-missing", field: "step-text-0" } })),
+      ).toEqual(["cheese"]);
+    });
+
+    it("has servings and time side by side as numbers, with their unit inside", () => {
+      const html = render();
+      const tag = (name: string) => inputs(html).find((t) => attribute(t, "name") === name) ?? "";
+
+      for (const [name, unit] of [
+        ["servings", m.recipeFormServingsUnit],
+        ["time", m.recipeFormTimeUnit],
+      ] as const) {
+        expect(tag(name)).toMatch(/\sinputmode="numeric"/i);
+        const described = attribute(tag(name), "aria-describedby")?.split(" ") ?? [];
+        expect(described.map((id) => textOf(html, id))).toContain(escaped(unit));
+      }
+    });
+
+    // One row per ingredient, under column headings; each field named by its
+    // heading and its row's hidden legend.
+    it("writes each ingredient as one row under column headings", () => {
+      const html = render();
+      const quantity =
+        inputs(html).find((t) => attribute(t, "name") === "ingredient-quantity-2") ?? "";
+      const ids = attribute(quantity, "aria-labelledby")?.split(" ") ?? [];
+
+      expect(ids.map((id) => textOf(html, id))).toEqual([
+        escaped(m.recipeFormQuantity),
+        escaped(`${m.recipeFormIngredient} 3`),
+      ]);
+      expect(html).not.toMatch(/<label[^>]*>[^<]*<\/label><input[^>]*name="ingredient-quantity-2"/);
+    });
+
+    it("saves with the main button in a bar at the bottom, and cancels as text", () => {
+      const html = render();
+
+      expect(html).toMatch(
+        new RegExp(
+          `<button type="submit"[^>]*bg-main-button[^>]*w-full[^>]*>${escaped(m.recipeFormSave)}</button>`,
+        ),
+      );
+      expect(html).toMatch(
+        new RegExp(`href="/${lang}/recipes"[^>]*>${escaped(m.recipeFormCancel)}</a>`),
+      );
+    });
+
     it("says what was typed couldn't be kept when an error comes with no draft", () => {
       const html = render({ error: { kind: "unreachable", field: "title" } });
 

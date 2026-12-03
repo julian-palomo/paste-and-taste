@@ -55,3 +55,24 @@ export const TILE_OF: Record<RecipeIconName, Tile> = {
   lemon: "lilac",
   cheese: "lilac",
 };
+
+export function isRecipeIcon(value: unknown): value is RecipeIconName {
+  return RECIPE_ICONS.some((icon) => icon === value);
+}
+
+// The form's icon line for what is picked: "" is Automático. A recipe whose
+// icon wasn't chosen shows the API's guess; one whose icon was chosen has no
+// guess to show until it is saved as Automático.
+export type IconSummary =
+  | { kind: "auto" }
+  | { kind: "guessed"; icon: RecipeIconName }
+  | { kind: "chosen"; icon: RecipeIconName };
+
+export function iconSummary(
+  picked: RecipeIconName | "",
+  recipe: { icon: RecipeIconName; iconChosen: boolean } | undefined,
+): IconSummary {
+  if (picked !== "") return { kind: "chosen", icon: picked };
+  if (recipe && !recipe.iconChosen) return { kind: "guessed", icon: recipe.icon };
+  return { kind: "auto" };
+}

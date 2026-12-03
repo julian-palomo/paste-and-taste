@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RECIPE_ICONS, TILE_OF } from "../src/recipes/recipe-icon.ts";
+import { iconSummary, RECIPE_ICONS, TILE_OF } from "../src/recipes/recipe-icon.ts";
 
 // Each icon has its own tile colour, fixed, chosen so the drawing stands out
 // from its tile: the owner, 3 Dec 2026, "no green drawing on the green tile,
@@ -29,5 +29,31 @@ describe("the tile of each icon", () => {
 
   it.each(["aubergine", "red-onion"] as const)("%s, a purple drawing, is not on lilac", (icon) => {
     expect(TILE_OF[icon]).not.toBe("lilac");
+  });
+});
+
+// What the form's icon line says for what is picked.
+describe("iconSummary", () => {
+  it("is Automático with no icon on a new recipe", () => {
+    expect(iconSummary("", undefined)).toEqual({ kind: "auto" });
+  });
+
+  it("is the API's guess on a recipe whose icon wasn't chosen", () => {
+    expect(iconSummary("", { icon: "tomato", iconChosen: false })).toEqual({
+      kind: "guessed",
+      icon: "tomato",
+    });
+  });
+
+  // Its icon is the one chosen before, not a guess: the guess comes on save.
+  it("is Automático with no icon when a chosen icon goes back to Automático", () => {
+    expect(iconSummary("", { icon: "lemon", iconChosen: true })).toEqual({ kind: "auto" });
+  });
+
+  it("is the icon picked", () => {
+    expect(iconSummary("cheese", { icon: "tomato", iconChosen: false })).toEqual({
+      kind: "chosen",
+      icon: "cheese",
+    });
   });
 });

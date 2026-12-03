@@ -115,6 +115,31 @@ describe("TextField", () => {
 // A browser sends a form's ticked checkbox as name=value and leaves out an
 // unticked or disabled one, with or without JavaScript, so long as the
 // checkbox is a native <input type="checkbox"> inside the form.
+describe("TextField's suffix and labelledBy", () => {
+  // A unit written inside the field, after what is typed, and read out with it.
+  it("shows a suffix inside the field, tied to it", () => {
+    const html = renderToString(
+      <TextField label="Tiempo" name="time" type="text" inputMode="numeric" suffix="min" />,
+    );
+    const input = inputTag(html);
+    const described = attribute(input, "aria-describedby")?.split(" ") ?? [];
+
+    expect(described.map((id) => textOf(html, id))).toEqual(["min"]);
+    expect(input).toMatch(/\sinputmode="numeric"/i);
+  });
+
+  // A row of fields under column headings: no label of its own, named by the
+  // heading and the row.
+  it("with labelledBy, has no label of its own and is named by the ids given", () => {
+    const html = renderToString(
+      <TextField name="ingredient-unit-0" type="text" labelledBy="column-unit row-0" />,
+    );
+
+    expect(html).not.toContain("<label");
+    expect(attribute(inputTag(html), "aria-labelledby")).toBe("column-unit row-0");
+  });
+});
+
 describe("Checkbox", () => {
   const inForm = (checkbox: ReactNode) => renderToString(<form method="get">{checkbox}</form>);
 
