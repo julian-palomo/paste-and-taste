@@ -87,8 +87,11 @@ button stops the autofill, and waits for its options request, before asking
 for its own, since each options request replaces the challenge cookie. The
 options are renewed every 4 minutes (the challenge lasts 5) from a budget of
 4 options requests per page load, which renewals, restarts and failures
-share, because each counts against the API's login limit per IP; a hidden
-tab stops it, and showing the tab or focusing the field starts it again.
+share, because each counts against the API's login limit per IP; a request
+that ends with no passkey within 10 seconds of starting waits for the next
+start instead, since only a browser that can't keep one ends it so soon; a
+hidden tab stops it, and showing the tab or focusing the field starts it
+again.
 Nothing marks on the device that a passkey exists: the browser shows one only
 where there is one. The code path works with no JavaScript: each
 step is a form posted to a server function's `url`, which answers with a 303

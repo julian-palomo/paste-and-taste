@@ -6,7 +6,7 @@ import {
 } from "../src/sign-in/passkey-autofill.ts";
 import type { Options, Result } from "../src/sign-in/passkey-flow.ts";
 
-const limits = { renewAfterMs: 240_000, maxOptions: 4 };
+const limits = { renewAfterMs: 240_000, maxOptions: 4, earlyEndMs: 10_000 };
 
 // Lets every promise that is ready run.
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -34,6 +34,7 @@ function harness(steps: Partial<AutofillSteps> = {}) {
   const signIns: string[] = [];
   let handles = 0;
   let options = 0;
+  const clock = { now: 0 };
   const all: AutofillSteps = {
     available: async () => true,
     getOptions: async () => {
@@ -55,6 +56,7 @@ function harness(steps: Partial<AutofillSteps> = {}) {
       return { ok: true };
     },
     done: (result) => done.push(result),
+    now: () => clock.now,
     timer: {
       set: (run, ms) => {
         handles += 1;
@@ -73,7 +75,7 @@ function harness(steps: Partial<AutofillSteps> = {}) {
     for (const timer of due) timer.run();
     await settle();
   };
-  return { steps: all, log, gets, timers, elapse, done, signIns, options: () => options };
+  return { steps: all, log, gets, timers, elapse, done, signIns, clock, options: () => options };
 }
 
 describe("the passkey autofill", () => {
@@ -357,9 +359,37 @@ describe("the passkey autofill", () => {
     createPasskeyAutofill(h.steps, limits).start();
     await settle();
 
+    h.clock.now += 61_000;
     ends[0]?.();
     await settle();
 
+    expect(h.log).toEqual(["options 1", "get challenge 1", "options 2", "get challenge 2"]);
+  });
+
+  // A person never ends a conditional request: it waits until they pick. One
+  // that ends within seconds is a browser that can't keep it, and renewing
+  // at once would spend the page's budget in a second.
+  it("doesn't renew a request that ends within 10 s, until the next start", async () => {
+    const ends: (() => void)[] = [];
+    const h = harness({
+      get: (optionsJson) =>
+        new Promise((resolve) => {
+          h.log.push(`get ${optionsJson}`);
+          ends.push(() => resolve(null));
+        }),
+    });
+    const autofill = createPasskeyAutofill(h.steps, limits);
+    autofill.start();
+    await settle();
+
+    h.clock.now += 2_000;
+    ends[0]?.();
+    await settle();
+    expect(h.log).toEqual(["options 1", "get challenge 1"]);
+    expect(h.timers.size).toBe(0);
+
+    autofill.start();
+    await settle();
     expect(h.log).toEqual(["options 1", "get challenge 1", "options 2", "get challenge 2"]);
   });
 

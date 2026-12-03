@@ -3,6 +3,7 @@ import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
 import {
   createPasskeyAutofill,
+  EARLY_END_MS,
   MAX_OPTIONS,
   type PasskeyAutofill,
   passkeyButton,
@@ -140,12 +141,13 @@ export function PasskeySignIn({
         signIn: (responseJson) =>
           passkeySignInFn({ data: { responseJson, rememberMe: rememberTicked() } }),
         done: go,
+        now: Date.now,
         timer: {
           set: (run, ms) => window.setTimeout(run, ms),
           clear: (handle) => window.clearTimeout(handle as number),
         },
       },
-      { renewAfterMs: RENEW_AFTER_MS, maxOptions: MAX_OPTIONS },
+      { renewAfterMs: RENEW_AFTER_MS, maxOptions: MAX_OPTIONS, earlyEndMs: EARLY_END_MS },
     );
     autofill.current = current;
     const shown = () => document.visibilityState === "visible";

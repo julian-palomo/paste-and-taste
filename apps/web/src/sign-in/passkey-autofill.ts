@@ -14,7 +14,10 @@ import type { Options, Result } from "./passkey-flow.ts";
 // - stop() settles once the options request in flight is back, so the
 //   button's own options, asked for after it, set the cookie that counts;
 // - options are renewed before the challenge's 5 minutes run out, from one
-//   budget per page load that renewals, restarts and failures all share.
+//   budget per page load that renewals, restarts and failures all share;
+// - a request that ends with no passkey soon after it started is a browser
+//   that can't keep one waiting: it waits for the next start, or it would
+//   spend the budget in a second.
 
 export type AutofillSteps = {
   available: () => Promise<boolean>;
@@ -23,6 +26,7 @@ export type AutofillSteps = {
   get: (optionsJson: string, signal: AbortSignal) => Promise<string | null>;
   signIn: (responseJson: string) => Promise<Result>;
   done: (result: Result) => void;
+  now: () => number;
   timer: { set: (run: () => void, ms: number) => unknown; clear: (handle: unknown) => void };
 };
 
@@ -33,10 +37,14 @@ export type PasskeyAutofill = { start(): void; stop(): Promise<void> };
 export const RENEW_AFTER_MS = 240_000;
 // Options requests per page load: about 16 minutes of a page left open.
 export const MAX_OPTIONS = 4;
+// A person never ends a conditional request, which waits until they pick a
+// passkey; a browser's own timeout comes after 60 s or more (Chrome kept one
+// 240 s). An end within 10 s is a request the browser couldn't keep.
+export const EARLY_END_MS = 10_000;
 
 export function createPasskeyAutofill(
   steps: AutofillSteps,
-  limits: { renewAfterMs: number; maxOptions: number },
+  limits: { renewAfterMs: number; maxOptions: number; earlyEndMs: number },
 ): PasskeyAutofill {
   let generation = 0;
   let running = false;
@@ -84,6 +92,7 @@ export function createPasskeyAutofill(
     controller = new AbortController();
     const { signal } = controller;
     timer = steps.timer.set(() => again(current), limits.renewAfterMs);
+    const started = steps.now();
     let response: string | null;
     try {
       response = await steps.get(options.optionsJson, signal);
@@ -93,8 +102,16 @@ export function createPasskeyAutofill(
     // Stopped or renewed: an aborted request may still complete, against a
     // challenge that was replaced, so its passkey would only fail.
     if (current !== generation) return;
-    // Ended with no passkey, or failed, as on a timeout: a fresh request.
-    if (response === null) return again(current);
+    if (response === null) {
+      // Ended at once: left for the next start, from the same budget.
+      if (steps.now() - started < limits.earlyEndMs) {
+        halt();
+        running = false;
+        return;
+      }
+      // Ended later, as on a timeout: a fresh request.
+      return again(current);
+    }
     halt();
     generation += 1;
     running = false;
