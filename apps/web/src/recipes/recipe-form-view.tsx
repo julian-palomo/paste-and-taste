@@ -226,14 +226,14 @@ export function RecipeFormView({
           <section className="flex flex-col gap-4">
             <h2 className="font-display text-xl font-bold">{messages.recipeFormIngredients}</h2>
             <p className="text-small text-text-muted">{messages.recipeFormIngredientsHint}</p>
-            <div aria-hidden="true" className="grid grid-cols-12 gap-2 text-small font-bold">
+            <div aria-hidden="true" className="grid grid-cols-12 gap-1.5 text-small font-bold">
               <span id={column.order} className="col-span-2">
                 {messages.recipeFormOrder}
               </span>
-              <span id={column.quantity} className="col-span-2">
+              <span id={column.quantity} className="col-span-3">
                 {messages.recipeFormQuantity}
               </span>
-              <span id={column.unit} className="col-span-3">
+              <span id={column.unit} className="col-span-2">
                 {messages.recipeFormUnit}
               </span>
               <span id={column.name} className="col-span-5">
@@ -241,7 +241,7 @@ export function RecipeFormView({
               </span>
             </div>
             {values.ingredients.map((row, i) => (
-              <fieldset key={`ingredient-${i}`} className="grid grid-cols-12 items-start gap-2">
+              <fieldset key={`ingredient-${i}`} className="grid grid-cols-12 items-start gap-1.5">
                 <legend id={ingredientRow(i)} className="sr-only">
                   {`${messages.recipeFormIngredient} ${i + 1}`}
                 </legend>
@@ -255,7 +255,7 @@ export function RecipeFormView({
                     defaultValue={row.order}
                   />
                 </div>
-                <div className="col-span-2">
+                <div className="col-span-3">
                   <TextField
                     labelledBy={`${column.quantity} ${ingredientRow(i)}`}
                     name={`ingredient-quantity-${i}`}
@@ -264,7 +264,7 @@ export function RecipeFormView({
                     defaultValue={row.quantity}
                   />
                 </div>
-                <div className="col-span-3">
+                <div className="col-span-2">
                   <TextField
                     labelledBy={`${column.unit} ${ingredientRow(i)}`}
                     name={`ingredient-unit-${i}`}

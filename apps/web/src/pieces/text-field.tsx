@@ -86,7 +86,7 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={described || undefined}
           aria-labelledby={labelledBy}
-          className={`h-control w-full rounded-control border-2 border-border-control bg-surface-raised text-body text-text aria-invalid:border-danger${shortCode ? " text-center tracking-code" : ""} read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted ${labelledBy ? "px-3" : "px-5"}${suffix ? " pr-20" : ""}`}
+          className={`h-control w-full border-2 border-border-control bg-surface-raised text-body text-text aria-invalid:border-danger${shortCode ? " text-center tracking-code" : ""} read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted ${labelledBy ? "rounded-row px-2" : "rounded-control px-5"}${suffix ? " pr-20" : ""}`}
         />
         {suffix && (
           <span
