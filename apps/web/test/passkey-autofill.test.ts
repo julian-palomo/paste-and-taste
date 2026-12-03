@@ -198,6 +198,73 @@ describe("the passkey autofill", () => {
     });
   });
 
+  // A tab hidden and shown again while the first options are out: the second
+  // request waits for the first, so the cookie that lands last is its own.
+  it("a start right after a stop waits for the options still out", async () => {
+    const first = deferred<Options>();
+    let requests = 0;
+    const h = harness({
+      getOptions: () => {
+        requests += 1;
+        h.log.push(`options ${requests} sent`);
+        return requests === 1
+          ? first.promise.then((options) => {
+              h.log.push("options 1 back");
+              return options;
+            })
+          : Promise.resolve({ ok: true, optionsJson: "challenge 2" });
+      },
+    });
+    const autofill = createPasskeyAutofill(h.steps, limits);
+    autofill.start();
+    await settle();
+
+    void autofill.stop();
+    autofill.start();
+    await settle();
+    expect(h.log).toEqual(["options 1 sent"]);
+
+    first.resolve({ ok: true, optionsJson: "challenge 1" });
+    await settle();
+    expect(h.log).toEqual([
+      "options 1 sent",
+      "options 1 back",
+      "options 2 sent",
+      "get challenge 2",
+    ]);
+  });
+
+  // The email field starts it on every focus.
+  it("a start while it runs opens no second request", async () => {
+    const h = harness();
+    const autofill = createPasskeyAutofill(h.steps, limits);
+
+    autofill.start();
+    autofill.start();
+    await settle();
+    autofill.start();
+    await settle();
+
+    expect(h.log).toEqual(["options 1", "get challenge 1"]);
+  });
+
+  it("starts again after options it couldn't have", async () => {
+    let fail = true;
+    const h = harness();
+    const getOptions = h.steps.getOptions;
+    h.steps.getOptions = () =>
+      fail ? Promise.resolve({ ok: false, error: "unreachable" }) : getOptions();
+    const autofill = createPasskeyAutofill(h.steps, limits);
+    autofill.start();
+    await settle();
+
+    fail = false;
+    autofill.start();
+    await settle();
+
+    expect(h.log).toEqual(["options 1", "get challenge 1"]);
+  });
+
   it("the button aborts it, and waits for its options, before its own request", async () => {
     const pending = deferred<Options>();
     const h = harness({

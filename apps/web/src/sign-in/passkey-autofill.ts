@@ -67,6 +67,9 @@ export function createPasskeyAutofill(
       if (current === generation) running = false;
       return;
     }
+    // A stopped generation's options may still be out, after a quick hide and
+    // show: this one waits for them, so its own cookie is the last to land.
+    await inFlight;
     if (current !== generation) return;
     used += 1;
     const request = steps.getOptions().catch((): Options => ({ ok: false, error: "unreachable" }));
