@@ -155,17 +155,19 @@ asks for dark (`prefers-color-scheme`).
 - **Decided:** buttons, inputs, tags and filters are pills.
 - **Decided** on 27 November 2026: a button that can be pressed shows the hand
   cursor, as a link and the checkbox do; a disabled one shows "not allowed".
-- **Decided** on design round 14, 27 November 2026, for the sign-in page:
+- **Decided** on design round 14, 27 November 2026, for the sign-in page, and
+  made rules for every screen on 1 December (section 10):
   - each step's one main button spans the column;
   - the other actions are text buttons, bold accent text, underlined, with no
     fill and no border, side by side and centred, and still 48px tall;
   - the steps sit in one centred column as wide as a phone's at every width,
     their headings and the lines under them centred;
-  - "Mantener la sesión iniciada" is centred, below "Entrar" on the code step.
-    The owner chose below on 28 November 2026, knowing it is seen less there:
-    pressing "Entrar" changes the page, so a box after the button is easy to
-    miss, and a phone's keyboard tends to cover what is under it (not
-    measured on a phone). Above was the recommendation he set aside;
+  - "Mantener la sesión iniciada" is asked once, on the email step, centred
+    between the field and "Enviar código", and holds for both ways in: the
+    code step carries it on and shows no box of its own, and the passkey
+    reads it (the owner, 1 December 2026, issue #132: one line should do for
+    it). Until then it was below "Entrar" on the code step, where the owner
+    had put it on 28 November knowing it is seen less there;
   - the main button is never disabled until something is typed: that needs
     JavaScript and doesn't say why;
   - asking for another code too soon is said on a centred line where the
@@ -173,7 +175,11 @@ asks for dark (`prefers-color-scheme`).
     code typed (the owner, 28 November 2026);
   - while sign-up is by invitation, the email step says "Por ahora, Paste &
     Taste es solo por invitación." on a muted centred line under its heading,
-    before the form, to everyone (the owner, 1 December 2026, issue #116).
+    before the form, to everyone (the owner, 1 December 2026, issue #116);
+  - the email step has no line under its field, and no heading over the
+    passkey: a thin centred divider with "o", which screen readers skip,
+    then "Entrar con una llave de acceso" as a text action (the owner, 1
+    December 2026, issue #132).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
   and no shadows beyond a 2px line under a card. The web app's button, text
   field and card are built with these values; rows are not built yet.
@@ -299,7 +305,50 @@ verbs are proposed copy.
   "Guardar mi copia", "Esto lo ves solo tú", "aquí nadie tiene seguidores".
 - All copy so far is Spanish and proposed. The English copy is not written.
 
-## 10. The screens drawn so far
+## 10. Screens
+
+Every screen follows the rules below. The screens drawn so far come after
+them, with what each does differently.
+
+### The screen rules
+
+**Decided** by the owner on 1 December 2026 (issue #132), on preview's
+sign-in page, asking for design standards that every screen follows so a
+screen built from an old drawing doesn't slip through: "Tenemos que cuidar
+mucho el diseño!". They write as rules what round 14 decided for the sign-in
+(section 5). A plan that changes a screen lists each screen with how it meets
+each rule (`.claude/rules/web.md`).
+
+- **One centred column.** At phone width the content is one centred column.
+  Headings, short lines (up to about two lines), buttons, text actions,
+  checkbox rows, notices and empty states are centred ("soy muy de centrar
+  todo en mobile design", 27 November 2026).
+- **Long text from a left edge.** Paragraphs of three lines or more, lists,
+  ingredients and steps, and fields with their labels read from the left.
+- **One main action per step.** It is a filled button as wide as the column:
+  the main button. A step has at most one filled button.
+- **Every other action is plain text.** Bold accent text, underlined, with no
+  fill and no border, centred, side by side when there are two, and still
+  48px tall: a text action. A step has no filled secondary buttons.
+- **No line that says what the screen shows.** A hint stays only when it
+  says something the person can't see ("quitar: Te enviamos un código de 6
+  dígitos para entrar", 1 December 2026).
+- **Boxes, labels and errors.** A checkbox's row is centred. A field's label
+  stays at the left, above its field. An error reads from the left edge when
+  it wraps: centred while it fits on one line, left-aligned once it doesn't.
+- **A destructive action is confirmed the same way everywhere**, deleting a
+  recipe or the account. With JavaScript, a sheet rises from the bottom over
+  the page; without it, a page of its own with the same content. Both send
+  the same form ("Borrar la receta es una pantalla pero borrar la cuenta un
+  modal? es por alguna razón?", 2 December 2026). Built so far: the page,
+  for a recipe; the sheet is not built.
+- **Drawings are flat food and utensils with no faces** (section 6). Faces
+  are "muy infantil" (2 December 2026).
+
+Filters and tags stay the pills of section 5: they choose, they aren't
+actions (proposed).
+
+### The screens drawn so far
 
 Mock-ups at phone width, plus the landing page. They show the look; they are
 not specifications of what each screen does.
@@ -375,6 +424,51 @@ account; no slide tour inside; the first screen asks for one thing, the first
 link, and the recipe book already holds the sample recipe; one-time hints only
 when needed, the main one on Android being how to share from Instagram to the
 app.
+
+**Against the screen rules.** Every mock-up above was drawn before the
+rules, and none follows them whole. Read from the files in
+`docs/design/screens/` on 2 December 2026, they differ in two ways
+throughout: titles sit at the left, and a filled secondary button (the chip)
+sits beside or under the main one. Each follows the rules when it is built,
+unless the owner decides otherwise for that screen. Screen by screen:
+
+- **Mi gente:** "Aceptar" and "Unirme" with "Ahora no" as a chip; each card of
+  what has arrived has its own main button.
+- **Un grupo:** "Invitar al grupo" and each recipe's "Ver" are chips;
+  "Compartir una receta mía" doesn't span the column.
+- **Un amigo:** "Enviar una receta a Ana" spans the column and "Quitar de
+  amigos o bloquear" is a link, as the rules say; each recipe's "Ver" is a
+  chip.
+- **Compartir:** "Crear enlace" is a chip, and there is no main button.
+- **Enviar con una nota:** "Enviar a Ana" doesn't span the column.
+- **La conversación de una receta:** messages read from the left; no main
+  button.
+- **Invitar al grupo:** a filled "Invitar" on every friend's row, and "Crear
+  enlace de invitación" as a chip.
+- **Invitación:** "Aceptar y crear mi cuenta" spans the column and "Ver una
+  receta de ejemplo" is a link; "Ya tengo cuenta" is a wide chip.
+- **Receta por enlace:** "Guardar en mi recetario" spans the column and the
+  ingredients and steps read from the left; "Cocinar paso a paso" is a wide
+  chip.
+- **Tu cuenta y ajustes:** "Cerrar sesión" is a wide chip; "Borrar mi cuenta"
+  is a link, and its confirmation is the sheet or page above.
+- **Mis recetas, Buscar y filtrar:** filters as pills and lists from the left;
+  no main button.
+- **Al guardar una receta:** "Listo" spans the column; "Ver la receta" is a
+  wide chip.
+- **Not checked:** Añadir, Receta, Cocinar, ¡A probar!, Portada and the first
+  Mis recetas are only on the owner's canvas, so they haven't been read
+  against the rules.
+
+**Open:** a recipe that arrives shows "Ver" and "Guardar mi copia" together
+(decided above). Drawn, "Ver" is a chip; the rules make it a text action. The
+owner hasn't said which holds.
+
+The built screens: the sign-in's email step, code step, signed-in page and
+passkey offer follow the rules (issue #132). The recipe pages (the list, a
+recipe, its form and the page that asks before a delete) were built before
+them: their titles sit at the left and their main buttons don't span the
+column.
 
 All the screens live on the owner's private design canvas. A copy of the
 screens of rounds 11 and 12 is in [`docs/design/screens/`](docs/design/screens),

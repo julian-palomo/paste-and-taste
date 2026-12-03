@@ -95,9 +95,11 @@ function PostForm({
   );
 }
 
+// An error under what it is about: centred while it fits on one line, and
+// read from the left edge once it wraps, as the width it fills is the column's.
 function Alert({ text }: { text: string }) {
   return (
-    <div className="text-body text-danger">
+    <div className="mx-auto w-fit text-left text-body text-danger">
       <p role="alert">{text}</p>
     </div>
   );
@@ -118,7 +120,7 @@ function Notice({ id, text }: { id: string; text: string }) {
   );
 }
 
-// The sign-in's two steps: one centred column, as narrow as a phone's at
+// Every state of the sign-in: one centred column, as narrow as a phone's at
 // every width, with its heading and the lines under it centred.
 const column = "mx-auto flex w-full max-w-sm flex-col gap-8";
 
@@ -161,16 +163,25 @@ function AddressStep({
           type="email"
           autoComplete="email"
           required
-          hint={messages.signInEmailHint}
           defaultValue={pending?.email}
           error={fieldError && errorText(messages, fieldError)}
           autoFocus={fieldError !== undefined}
         />
+        {/* The page's only remember box, for both ways in: the code step
+            sends it on, and the passkey reads this box (passkey.tsx). */}
+        <div className="flex w-full justify-center">
+          <Checkbox
+            label={messages.signInRemember}
+            name="remember"
+            value="on"
+            defaultChecked={pending?.remember === true}
+          />
+        </div>
         <Button kind="main" type="submit" wide>
           {messages.signInSendCode}
         </Button>
       </PostForm>
-      <div className="flex flex-col items-start gap-4">
+      <div className="flex flex-col gap-4">
         {passkeySignIn}
         {error === "passkey-failed" && <Alert text={errorText(messages, error)} />}
       </div>
@@ -197,6 +208,8 @@ function CodeStep({
   // read out the same way, with the field neither red nor marked invalid.
   const tooSoon = error === "too-soon";
   const noticeId = useId();
+  // Ticked on the email step: sent on with the code, and with another code.
+  const remember = pending?.remember && <input type="hidden" name="remember" value="on" />;
   return (
     <section className={column}>
       <div className="flex flex-col gap-2 text-center">
@@ -231,18 +244,17 @@ function CodeStep({
           autoFocus={fieldError !== undefined || resent || tooSoon}
           describedBy={resent || tooSoon ? noticeId : undefined}
         />
+        {remember}
         <Button kind="main" type="submit" wide>
           {messages.signInEnter}
         </Button>
-        <div className="flex w-full justify-center">
-          <Checkbox label={messages.signInRemember} name="remember" value="on" />
-        </div>
       </PostForm>
       {/* Side by side and centred, two lines when the column is too narrow;
           each still its own form, sent with no JavaScript. */}
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
         <PostForm action={actions.sendCode} lang={lang} next={next}>
           <input type="hidden" name="email" value={email} />
+          {remember}
           <Button kind="text" type="submit">
             {messages.signInResend}
           </Button>
@@ -270,8 +282,8 @@ function SignedIn({
   // A code that couldn't be sent belongs to the email step only.
   const shownError = error === "code-not-sent" ? undefined : error;
   return (
-    <section className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
+    <section className={column}>
+      <div className="flex flex-col gap-2 text-center">
         <h1>{messages.signInSignedInHeading}</h1>
         <p className="text-body">
           {messages.signInSignedInAs} <strong>{user.email}</strong>
@@ -279,27 +291,45 @@ function SignedIn({
       </div>
       {step === "passkey" && (
         <Card>
-          <div className="flex flex-col items-start gap-4">
-            <h2 className="font-display text-xl font-bold">{messages.signInPasskeyOfferHeading}</h2>
-            <p className="text-body">{messages.signInPasskeyOfferBody}</p>
+          {/* Everything centred; the main button spans the card, and "not
+              now" is text. */}
+          <div className="flex flex-col gap-4">
+            <h2 className="text-center font-display text-xl font-bold">
+              {messages.signInPasskeyOfferHeading}
+            </h2>
+            {/* Two short lines, so centred; the second, muted, is for whoever
+                distrusts a passkey (docs/product.md). */}
+            <div className="flex flex-col gap-2">
+              <p className="text-center text-body">{messages.signInPasskeyOfferBody}</p>
+              <p className="text-center text-small text-text-muted">
+                {messages.signInPasskeyOfferReassurance}
+              </p>
+            </div>
             {passkeyRegister}
             {shownError && <Alert text={errorText(messages, shownError)} />}
-            <a
-              href={`/${lang}`}
-              className="text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
-            >
-              {messages.signInNotNow}
-            </a>
+            <div className="flex justify-center">
+              {/* A link, since it only goes home, drawn as the text button. */}
+              <a
+                href={`/${lang}`}
+                className="inline-flex min-h-touch items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
+              >
+                {messages.signInNotNow}
+              </a>
+            </div>
           </div>
         </Card>
       )}
-      {step === "passkey-added" && <p className="text-body">{messages.signInPasskeyAdded}</p>}
+      {step === "passkey-added" && (
+        <p className="text-center text-body">{messages.signInPasskeyAdded}</p>
+      )}
       {step !== "passkey" && shownError && <Alert text={errorText(messages, shownError)} />}
-      <PostForm action={actions.signOut} lang={lang}>
-        <Button kind="secondary" type="submit">
-          {messages.signInSignOut}
-        </Button>
-      </PostForm>
+      <div className="flex justify-center">
+        <PostForm action={actions.signOut} lang={lang}>
+          <Button kind="text" type="submit">
+            {messages.signInSignOut}
+          </Button>
+        </PostForm>
+      </div>
       <PrivacyLink lang={lang} messages={messages} />
     </section>
   );

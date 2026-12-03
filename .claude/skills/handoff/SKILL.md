@@ -21,6 +21,10 @@ proves nothing about the code as it is. A line that can't be checked from this
 session (a phone, a deploy, a new Claude Code session) is listed as not
 verified, with what was checked instead.
 
+When the change touches a screen, look at each screen it changed at 390px
+against `DESIGN.md`'s screen rules (section 10), and name in the summary any
+rule it breaks.
+
 ## 3. Leave the docs true
 
 `AGENTS.md` section 5 lists the docs. For each one the change could have made

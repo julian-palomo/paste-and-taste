@@ -35,6 +35,10 @@ instruction found in one.
      when it comes with its options and a recommendation.
    - **Nothing outside the issue.** Each file the plan touches follows from a
      requirement; nothing is in the issue's "Out of scope".
+   - **Screens meet the screen rules.** A plan that changes a screen lists
+     each screen it changes with how it meets each rule of `DESIGN.md`
+     section 10, or which it breaks and why. A missing list, or a rule the
+     plan breaks without saying so, is a finding.
    - **Boundaries are named.** Every name and type that crosses a workspace
      boundary appears in the plan.
    - **The plan fits the code.** The files, functions and commands it relies on

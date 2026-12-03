@@ -23,7 +23,7 @@ function render(
   lang: Language,
   props: {
     session?: Session;
-    pending?: { email: string; sentAt?: number; resent?: true };
+    pending?: { email: string; sentAt?: number; resent?: true; remember?: true };
     error?: SignInErrorKind;
     step?: "passkey" | "passkey-added";
     next?: string;
@@ -86,6 +86,52 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toMatch(new RegExp(`<form[^>]*action="${actions.sendCode}"[^>]*method="post"`));
       expect(html).toMatch(new RegExp(`<input type="hidden" name="lang" value="${lang}"/>`));
       expect(html).not.toContain("autofocus");
+    });
+
+    // What the screen already shows needs no line: the code is the next
+    // step's, and the divider stands where the passkey's heading was.
+    it("shows neither the code hint nor a passkey heading", () => {
+      const html = render(lang);
+
+      for (const text of [
+        "Te enviamos un código de 6 dígitos para entrar.",
+        "We send you a 6-digit code to sign in.",
+        "O entra con una llave de acceso",
+        "Or sign in with a passkey",
+      ]) {
+        expect(html).not.toContain(escaped(text));
+      }
+    });
+
+    // Asked once, for both ways in: the code step carries it on, and the
+    // passkey reads this box.
+    it("asks to keep the session once, between the field and the main button", () => {
+      const html = render(lang);
+      const boxes = inputs(html).filter((tag) => attribute(tag, "name") === "remember");
+      const form =
+        new RegExp(`<form[^>]*action="${actions.sendCode}"[^>]*>(.*?)</form>`).exec(html)?.[1] ??
+        "";
+
+      expect(boxes).toHaveLength(1);
+      expect(attribute(boxes[0] ?? "", "type")).toBe("checkbox");
+      expect(attribute(boxes[0] ?? "", "checked")).toBeUndefined();
+      expect(form.indexOf('name="email"')).toBeGreaterThan(-1);
+      expect(form.indexOf('name="remember"')).toBeGreaterThan(form.indexOf('name="email"'));
+      expect(form.indexOf(`>${escaped(m.signInSendCode)}<`)).toBeGreaterThan(
+        form.indexOf('name="remember"'),
+      );
+      const row = /<div[^>]*>(?=<label[^>]*>(?:(?!<\/label>).)*name="remember")/.exec(form)?.[0];
+      expect(attribute(row ?? "", "class")?.split(" ")).toContain("justify-center");
+    });
+
+    it("comes back with the box ticked when it was ticked before an error", () => {
+      const html = render(lang, {
+        pending: { email: "ana@", remember: true },
+        error: "invalid-email",
+      });
+      const box = inputs(html).find((tag) => attribute(tag, "name") === "remember") ?? "";
+
+      expect(box).toMatch(/\schecked=""/);
     });
 
     it("shows again the address typed before an error", () => {
@@ -152,19 +198,41 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
   });
 
   describe("the code step", () => {
-    it("asks for the six digits, with the box unticked", () => {
+    it("asks for the six digits", () => {
       const html = render(lang, { pending: sent });
       const code = inputs(html).find((tag) => attribute(tag, "name") === "code") ?? "";
-      const box = inputs(html).find((tag) => attribute(tag, "name") === "remember") ?? "";
 
       expect(attribute(code, "inputmode")).toBe("numeric");
       expect(attribute(code, "autocomplete")).toBe("one-time-code");
       expect(attribute(code, "maxlength")).toBe("6");
-      expect(attribute(box, "type")).toBe("checkbox");
-      expect(attribute(box, "checked")).toBeUndefined();
-      expect(html).toContain(escaped(m.signInRemember));
       expect(html).toMatch(new RegExp(`<form[^>]*action="${actions.signIn}"`));
     });
+
+    // The email step asked already: no box here, and the choice goes on in a
+    // hidden field of both forms that send the code's address.
+    it("shows no box", () => {
+      for (const pending of [sent, { ...sent, remember: true as const }]) {
+        const html = render(lang, { pending });
+
+        expect(html).not.toContain('type="checkbox"');
+        expect(html).not.toContain(escaped(m.signInRemember));
+      }
+    });
+
+    it.each([actions.signIn, actions.sendCode])(
+      "carries a ticked box on in the form to %s, and nothing when unticked",
+      (action) => {
+        const form = (pending: typeof sent & { remember?: true }) =>
+          new RegExp(`<form[^>]*action="${action}"[^>]*>(.*?)</form>`).exec(
+            render(lang, { pending }),
+          )?.[1] ?? "";
+
+        expect(form({ ...sent, remember: true })).toContain(
+          '<input type="hidden" name="remember" value="on"/>',
+        );
+        expect(form(sent)).not.toContain('name="remember"');
+      },
+    );
 
     // As docs/product.md says: always on the screen, not behind a link.
     it("always shows the address, sending again, and the spam reminder", () => {
@@ -244,7 +312,7 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     });
   });
 
-  // Round 14: one wide main button per step, the box above it, and the other
+  // Round 14: one wide main button per step, and the other
   // two actions as text buttons side by side, each still its own form.
   describe("round 14", () => {
     const button = (html: string, label: string) =>
@@ -259,16 +327,6 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
 
       expect(classes(tag)).toContain("w-full");
       expect(tag).not.toMatch(/\sdisabled=""/);
-    });
-
-    // The owner's choice, knowing a box below the button is seen less.
-    it("puts the box below the main button", () => {
-      const html = render(lang, { pending: sent });
-
-      expect(html.indexOf(`>${escaped(m.signInEnter)}<`)).toBeGreaterThan(-1);
-      expect(html.indexOf('name="remember"')).toBeGreaterThan(
-        html.indexOf(`>${escaped(m.signInEnter)}<`),
-      );
     });
 
     it.each([
@@ -451,10 +509,81 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).toMatch(new RegExp(`href="/${lang}"[^>]*>${escaped(m.signInNotNow)}</a>`));
     });
 
-    it("says when the passkey is ready", () => {
-      expect(render(lang, { session: signedIn, step: "passkey-added" })).toContain(
-        escaped(m.signInPasskeyAdded),
+    it("says when the passkey is ready, on a centred line", () => {
+      const html = render(lang, { session: signedIn, step: "passkey-added" });
+      const line = new RegExp(`<p[^>]*>${escapeRegExp(escaped(m.signInPasskeyAdded))}</p>`).exec(
+        html,
+      )?.[0];
+
+      expect(attribute(line ?? "", "class")?.split(" ")).toContain("text-center");
+    });
+
+    // The screen rules (DESIGN.md, section 10): one centred column, short
+    // lines centred, long text from the left, one wide main button, and every
+    // other action plain text.
+    const classesOf = (tag: string | undefined) => attribute(tag ?? "", "class")?.split(" ") ?? [];
+
+    it("centres the heading and the line under it, and signs out with a text action", () => {
+      const html = render(lang, { session: signedIn });
+      const heading = /<div[^>]*>(?=<h1>)/.exec(html)?.[0];
+      const signOut = new RegExp(
+        `<button[^>]*>${escapeRegExp(escaped(m.signInSignOut))}</button>`,
+      ).exec(html)?.[0];
+
+      expect(html).toMatch(/^<section class="mx-auto flex w-full max-w-sm/);
+      expect(classesOf(heading)).toContain("text-center");
+      expect(classesOf(signOut)).toContain("underline");
+      expect(classesOf(signOut)).not.toContain("bg-chip");
+    });
+
+    // Short enough to centre (two lines at 390px), and a muted line under it
+    // for whoever distrusts a passkey (docs/product.md).
+    it("offers the passkey in two short centred lines, the second muted", () => {
+      const html = render(lang, { session: signedIn, step: "passkey" });
+      const paragraph = (text: string) =>
+        new RegExp(`<p[^>]*>${escapeRegExp(escaped(text))}</p>`).exec(html)?.[0];
+      const heading = /<h2[^>]*>/.exec(html)?.[0];
+      const body = paragraph(m.signInPasskeyOfferBody);
+      const reassurance = paragraph(m.signInPasskeyOfferReassurance);
+
+      expect(classesOf(heading)).toContain("text-center");
+      expect(classesOf(body)).toContain("text-center");
+      expect(classesOf(reassurance)).toEqual(
+        expect.arrayContaining(["text-center", "text-small", "text-text-muted"]),
       );
+      expect(html.indexOf(reassurance ?? "<none>")).toBeGreaterThan(html.indexOf(body ?? "<none>"));
+    });
+
+    it.each([
+      [
+        "es",
+        "Entra con la huella, la cara o el bloqueo de pantalla, sin esperar un código.",
+        "La llave no sale de tu dispositivo, y el código te seguirá sirviendo.",
+      ],
+      [
+        "en",
+        "Sign in with your fingerprint, face or screen lock, without waiting for a code.",
+        "The passkey never leaves your device, and the code will still work.",
+      ],
+    ] as const)("in %s, says it in the owner's words", (language, body, reassurance) => {
+      if (language !== lang) return;
+      const html = render(lang, { session: signedIn, step: "passkey" });
+
+      expect(html).toContain(escaped(body));
+      expect(html).toContain(escaped(reassurance));
+    });
+
+    it("says 'not now' as a centred text action, as tall as a touch", () => {
+      const html = render(lang, { session: signedIn, step: "passkey" });
+      const link = new RegExp(`<a[^>]*>${escapeRegExp(escaped(m.signInNotNow))}</a>`).exec(
+        html,
+      )?.[0];
+      const row = new RegExp(`<div[^>]*>(?=${escapeRegExp(link ?? "<none>")})`).exec(html)?.[0];
+
+      expect(classesOf(link)).toEqual(
+        expect.arrayContaining(["underline", "font-bold", "text-accent", "min-h-touch"]),
+      );
+      expect(classesOf(row)).toContain("justify-center");
     });
   });
 

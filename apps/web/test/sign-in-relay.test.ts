@@ -101,6 +101,26 @@ describe("the pending cookie", () => {
     }
   });
 
+  it("keeps the choice to stay signed in, and only when it is true", () => {
+    const cookie = (value: unknown) =>
+      `sign_in_pending=${encodeURIComponent(JSON.stringify({ email: "ana@example.com", sentAt: 1000, remember: value }))}`;
+
+    expect(readPending(cookie(true))).toEqual({
+      email: "ana@example.com",
+      sentAt: 1000,
+      remember: true,
+    });
+    for (const value of [false, "on", 1, null]) {
+      expect(readPending(cookie(value))).toEqual({ email: "ana@example.com", sentAt: 1000 });
+    }
+  });
+
+  it("keeps the choice with an address that has no code yet", () => {
+    const value = encodeURIComponent(JSON.stringify({ email: "ana@", remember: true }));
+
+    expect(readPending(`sign_in_pending=${value}`)).toEqual({ email: "ana@", remember: true });
+  });
+
   it.each([
     ["no cookie header", undefined],
     ["no such cookie", "session=abc"],

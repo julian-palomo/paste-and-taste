@@ -70,7 +70,12 @@ another code went out, unless the page came back with an error: a card with
 the envelope (`src/sign-in/notice-drawing.tsx`) that moves once, in CSS, from
 the tokens' animations, and stays still with reduced motion; the code
 field then takes the focus and names the notice first in `aria-describedby`,
-since a live region isn't read on a page load. The code path works with no JavaScript: each
+since a live region isn't read on a page load. "Mantener la sesión
+iniciada" is asked once, on the email step, the page's only remember box:
+`sendCode` keeps it in the pending cookie as `remember: true`, after an error
+too, so the box comes back ticked; the code step shows no box and sends it on
+as a hidden `remember=on` in its code form and its "Enviar otro código" form;
+and the passkey's submit reads the email step's box from the page. The code path works with no JavaScript: each
 step is a form posted to a server function's `url`, which answers with a 303
 back to the page, the cookies on it, and `?error=<kind>` when it failed; the
 field with the error is rendered with `autoFocus`, which React writes into
@@ -152,6 +157,13 @@ that is what the deploy's smoke reads (`scripts/check-web.ts`), whatever the
 home shows; the smoke also checks that each home answers 200 with its `lang`
 and, where indexing is blocked, `noindex`
 (`docs/adr/2026-11-25-production-home-is-the-building-page.md`).
+
+**Every screen follows `DESIGN.md`'s screen rules** (section 10): one
+centred column, long text from the left, one main button as wide as the
+column, every other action a text action, no line that says what the screen
+shows, and a destructive action confirmed the same way everywhere. A change
+to a screen meets them, and a plan that touches a screen lists each screen it
+changes with how it meets each rule, or which it breaks and why.
 
 **Shared pieces live in `src/pieces/`**: the button (main, secondary or
 text, and `wide` to span its column), the text field, the checkbox and the
