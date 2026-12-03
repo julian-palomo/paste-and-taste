@@ -86,6 +86,11 @@ look adds.
 | `danger-button`         | `#B93226` | `#B3463A` | The danger button's fill                  |
 | `on-danger-button`      | `#FFFFFF` | `#F4F8EF` | Text on the danger button                 |
 | `danger-button-hover`   | `#8A2219` | `#BB4D40` | The danger button's fill under the pointer |
+| `tile-green`            | `#E6F1D6` | `#232D1E` | A recipe icon's tile: reds and browns     |
+| `tile-peach`            | `#FBE6D4` | `#3A2A22` | A recipe icon's tile: greens              |
+| `tile-butter`           | `#FBF1CC` | `#37321E` | A recipe icon's tile: purples             |
+| `tile-blue`             | `#E4ECF5` | `#222C36` | A recipe icon's tile: oranges and creams  |
+| `tile-lilac`            | `#ECE6F5` | `#2E2838` | A recipe icon's tile: yellows             |
 
 Contrast, computed with WCAG 2's formula, in light and in dark: `text` and
 `text-muted` on both surfaces, the accent as text on both surfaces,
@@ -116,6 +121,17 @@ asks for dark (`prefers-color-scheme`).
   sage accent; under the pointer it turns slightly lighter, `#4A7639` (1.10:1
   against the fill), since the text colour there would leave its text at
   1.09:1.
+- **Decided** on 3 December 2026 (issue #134): each recipe icon has its own
+  tile, fixed, so a recipe keeps its colour wherever it is in the list, and
+  the tile is the drawing's opposite so the drawing stands out: reds and
+  browns on green, greens on peach, purples on butter, oranges and creams on
+  blue, yellows on lilac (`TILE_OF`, `apps/web/src/recipes/recipe-icon.ts`).
+  The tiles are a drawing's background, never under text. Measured as each
+  drawing's main colour against its own tile: in light the deep drawings stand
+  out (the aubergine 7.96:1) and the pale ones hardly (garlic 1.07:1, the
+  plate 1.26:1, lemon 1.22:1); in dark it turns round (garlic 11.15:1, the
+  aubergine 1.42:1). In its weaker mode a drawing stands out by hue, which is
+  why each tile is its drawing's opposite.
 - **Decided** on 3 December 2026 (issue #129): the danger button, the one
   filled red action of a page, such as deleting the account, has colours of
   its own. In light it is filled with `danger` and white text (5.92:1),

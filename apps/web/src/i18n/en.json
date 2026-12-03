@@ -97,7 +97,7 @@
   "recipesDescription": "The recipes you keep in Paste & Taste.",
   "recipesHeading": "My recipes",
   "recipesAdd": "Add a recipe",
-  "recipesEmpty": "Put your apron on and write your first recipe.",
+  "recipesEmpty": "Put on your apron and write your first recipe.",
   "recipesUnreachable": "We can't reach your recipes right now. Check your connection and try again.",
   "recipesApiError": "Something went wrong on our side. Try again in a few minutes.",
   "recipeDescription": "A recipe kept in Paste & Taste.",

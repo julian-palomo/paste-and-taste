@@ -39,40 +39,65 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
   const m = messagesFor(lang);
 
   describe("the list", () => {
-    it("links each recipe by its title, in the order given, and offers to add one", () => {
-      const html = renderToString(
-        <RecipeListView
-          lang={lang}
-          messages={m}
-          state={{
-            kind: "ok",
-            recipes: [
-              { id: "b", title: "Gazpacho", language: "es", icon: "tomato" },
-              { id: "a", title: "Tortilla", language: "es", icon: "plate" },
-            ],
-          }}
-        />,
-      );
+    const list = renderToString(
+      <RecipeListView
+        lang={lang}
+        messages={m}
+        state={{
+          kind: "ok",
+          recipes: [
+            { id: "b", title: "Gazpacho", language: "es", icon: "tomato" },
+            { id: "a", title: "Hummus", language: "en", icon: "bean" },
+          ],
+        }}
+      />,
+    );
+    // <li>, never <link>: React writes a preload link for each image.
+    const rows = [...list.matchAll(/<li(?:\s[^>]*)?>(.*?)<\/li>/g)].map(([row]) => row);
+    // A link's name is its text: the image's alt is empty and the chevron hidden.
+    const nameOf = (row: string) =>
+      row
+        .replace(/<[^>]*aria-hidden="true"[^>]*>[^<]*<\/[^>]+>/g, "")
+        .replace(/<[^>]+>/g, "")
+        .trim();
 
-      expect(html).toContain(`<h1>${escaped(m.recipesHeading)}</h1>`);
-      expect(html).toMatch(
-        new RegExp(
-          `href="/${lang}/recipes/b"[^>]*>Gazpacho<.*href="/${lang}/recipes/a"[^>]*>Tortilla<`,
-        ),
-      );
-      expect(html).toMatch(
-        new RegExp(`href="/${lang}/recipes/new"[^>]*>${escaped(m.recipesAdd)}<`),
-      );
-      expect(html).not.toContain(escaped(m.recipesEmpty));
+    it("has its heading, and each recipe as a row linking to it, in the order given", () => {
+      expect(list).toContain(`<h1>${escaped(m.recipesHeading)}</h1>`);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatch(new RegExp(`href="/${lang}/recipes/b"`));
+      expect(rows[1]).toMatch(new RegExp(`href="/${lang}/recipes/a"`));
     });
 
-    it("when empty, says so and leads to adding the first one", () => {
+    it("draws each recipe's icon on its own tile, hidden from screen readers", () => {
+      expect(rows[0]).toMatch(/<img[^>]*src="[^"]*tomato[^"]*"[^>]*alt=""/);
+      expect(rows[0]).toContain("bg-tile-green");
+      expect(rows[1]).toMatch(/<img[^>]*src="[^"]*bean[^"]*"[^>]*alt=""/);
+      expect(rows[1]).toContain("bg-tile-green");
+    });
+
+    it("names each link by its title alone, in the recipe's own language", () => {
+      expect(rows.map(nameOf)).toEqual(["Gazpacho", "Hummus"]);
+      expect(rows[1]).toMatch(/<span lang="en"[^>]*>Hummus<\/span>/);
+    });
+
+    // "Añadir" is in the bottom navigation now.
+    it("has no add link above a list that has recipes", () => {
+      expect(list).not.toMatch(new RegExp(`href="/${lang}/recipes/new"`));
+      expect(list).not.toContain(escaped(m.recipesEmpty));
+    });
+
+    it("when empty, shows three drawings, its line and the main button to add the first", () => {
       const html = renderToString(
         <RecipeListView lang={lang} messages={m} state={{ kind: "ok", recipes: [] }} />,
       );
 
+      expect(html.match(/<img[^>]*alt=""/g)).toHaveLength(3);
       expect(html).toContain(escaped(m.recipesEmpty));
-      expect(html).toMatch(new RegExp(`href="/${lang}/recipes/new"`));
+      expect(html).toMatch(
+        new RegExp(
+          `<a href="/${lang}/recipes/new"[^>]*bg-main-button[^>]*>${escaped(m.recipesAdd)}</a>`,
+        ),
+      );
     });
 
     it.each([

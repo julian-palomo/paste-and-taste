@@ -28,3 +28,30 @@ export const RECIPE_ICONS = [
 // Names the API can answer that the list lacks: test/drawings.test.ts makes
 // typecheck fail unless this is never.
 export type MissingIcons = Exclude<RecipeIconName, (typeof RECIPE_ICONS)[number]>;
+
+export type Tile = "green" | "peach" | "butter" | "blue" | "lilac";
+
+// Each icon's own tile, fixed, so a recipe keeps its colour wherever it is in
+// the list. The tile is the drawing's opposite: reds and browns on green,
+// greens on peach, purples on butter, oranges and creams on blue, yellows on
+// lilac (the owner, 3 Dec 2026: "no green drawing on the green tile, no lemon
+// on butter").
+export const TILE_OF: Record<RecipeIconName, Tile> = {
+  tomato: "green",
+  strawberry: "green",
+  bean: "green",
+  mushroom: "green",
+  avocado: "peach",
+  broccoli: "peach",
+  "olives-pitted": "peach",
+  "olives-sprig": "peach",
+  "pea-pod": "peach",
+  aubergine: "butter",
+  "red-onion": "butter",
+  carrot: "blue",
+  bread: "blue",
+  garlic: "blue",
+  plate: "blue",
+  lemon: "lilac",
+  cheese: "lilac",
+};

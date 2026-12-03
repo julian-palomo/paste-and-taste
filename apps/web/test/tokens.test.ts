@@ -134,6 +134,17 @@ it.each([
   ["dark", "danger-button", "#b3463a"],
   ["dark", "on-danger-button", "#f4f8ef"],
   ["dark", "danger-button-hover", "#bb4d40"],
+  // The tiles a recipe's icon sits on, one colour per icon (recipe-icon.ts).
+  ["light", "tile-green", "#e6f1d6"],
+  ["light", "tile-peach", "#fbe6d4"],
+  ["light", "tile-butter", "#fbf1cc"],
+  ["light", "tile-blue", "#e4ecf5"],
+  ["light", "tile-lilac", "#ece6f5"],
+  ["dark", "tile-green", "#232d1e"],
+  ["dark", "tile-peach", "#3a2a22"],
+  ["dark", "tile-butter", "#37321e"],
+  ["dark", "tile-blue", "#222c36"],
+  ["dark", "tile-lilac", "#2e2838"],
 ] as const)("the %s %s is %s", (mode, name, hex) => {
   expect(color(mode, name)).toBe(hex);
 });
