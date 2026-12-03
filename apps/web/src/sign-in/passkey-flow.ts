@@ -5,8 +5,8 @@ import type { SignInErrorKind } from "./relay.ts";
 // which resolve to the credential's JSON, to null, or reject when the person
 // cancels or the device refuses. No DOM here, so tests run them on Node;
 // passkey.tsx passes the real calls.
-type Result = { ok: true } | { ok: false; error: SignInErrorKind };
-type Options = { ok: true; optionsJson: string } | { ok: false; error: SignInErrorKind };
+export type Result = { ok: true } | { ok: false; error: SignInErrorKind };
+export type Options = { ok: true; optionsJson: string } | { ok: false; error: SignInErrorKind };
 
 async function ceremony(run: () => Promise<string | null>): Promise<string | null> {
   try {

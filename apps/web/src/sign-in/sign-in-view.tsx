@@ -161,7 +161,9 @@ function AddressStep({
           label={messages.signInEmail}
           name="email"
           type="email"
-          autoComplete="email"
+          // webauthn last: with JavaScript, passkey.tsx keeps a conditional
+          // request waiting, and the browser offers the passkey here.
+          autoComplete="email webauthn"
           required
           defaultValue={pending?.email}
           error={fieldError && errorText(messages, fieldError)}
