@@ -192,11 +192,19 @@ asks for dark (`prefers-color-scheme`).
     then "Entrar con una llave de acceso" as a text action (the owner, 1
     December 2026, issue #132);
   - the email field offers the person's passkey among its own suggestions,
-    where the browser can and the device has one, so the passkey comes
-    first without a button that fails for someone who has none; "Entrar con
-    una llave de acceso" stays under the divider, for a passkey on another
-    device and for browsers without it (the owner, 3 December 2026, issue
-    #144).
+    where the browser can and the device has one, once the field has the
+    focus: nothing asks on load, so someone with no passkey, or who has just
+    signed out, is asked nothing they didn't start. "Entrar con una llave de
+    acceso" stays under the divider, for a passkey on another device and for
+    browsers without it (the owner, 3 December 2026, issues #144 and #148);
+  - where a passkey was used in the browser before (the mark of
+    [the record](docs/adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md)),
+    the sign-in opens passkey-first: "Entrar" and one main button, "Entrar con
+    tu llave de acceso", "Mantener la sesión iniciada" centred under it, and
+    "Usar mi correo electrónico" as a text action to the email step. With no
+    JavaScript the button opens the email step, so nobody is stuck (the
+    owner, 3 December 2026, issue #148);
+  - an account that has a passkey isn't offered another (#148).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
   and no shadows beyond a 2px line under a card. The web app's button, text
   field and card are built with these values; rows are not built yet.
@@ -293,6 +301,15 @@ The rule (proposed, and the owner liked what it produced):
   the card is simply there.
 - Entrances are staggered. Big animations are only for waits and for entering
   a page.
+- **Decided** on 3 December 2026 (issue #148): **the passage between pages is
+  a cross-fade**, a cross-document view transition the stylesheet asks for
+  (`@view-transition { navigation: auto; }` in `apps/web/src/styles/app.css`),
+  lasting the base duration, 0.2 seconds. It needs no JavaScript, so it
+  reaches every page change in the app: links, the forms of the sign-in, the
+  account and the recipes, and the pages a script opens after a passkey.
+  Under reduced motion the stylesheet switches it off, since browsers run it
+  otherwise. Where a browser lacks it (MDN: limited availability), the page
+  simply changes, as before.
 - With `prefers-reduced-motion: reduce` nothing decorative moves.
 - It is made as
   [`docs/adr/2026-11-23-tailwind-and-css-motion.md`](docs/adr/2026-11-23-tailwind-and-css-motion.md)
@@ -362,6 +379,21 @@ each rule (`.claude/rules/web.md`).
   native `<dialog>` that rises from the bottom edge (`animate-rise`).
 - **Drawings are flat food and utensils with no faces** (section 6). Faces
   are "muy infantil" (2 December 2026).
+- **An action that waits on the server shows its working state.** From the
+  moment it starts (a press, or the browser handing over a passkey) until the
+  next page shows, its label says what is happening, in the gerund:
+  "Entrando…", "Enviando…", "Creando…", "Saliendo…", or "Un momento…" when no
+  verb fits. The step's fields can't be typed in and look it, in the muted
+  text and outline. Nothing else on the step can be pressed. A screen reader
+  hears the same words. Nothing spins. When the browser started the action
+  (passkey autofill), the step's main button carries the words. With no
+  JavaScript, the browser's own loading shows instead (the owner, 3 December
+  2026, issue #148: after a passkey, the page "vuelve a la web, aparece la web
+  que ya había salido y luego se redirecciona").
+
+A working state is not a wait (section 8): it lasts a moment, about half a
+second in the owner's recording, and has words; a wait is for what takes
+seconds, such as bringing in a recipe, and has its kitchen drawing.
 
 Filters and tags stay the pills of section 5: they choose, they aren't
 actions (proposed).
@@ -484,11 +516,12 @@ unless the owner decides otherwise for that screen. Screen by screen:
 (decided above). Drawn, "Ver" is a chip; the rules make it a text action. The
 owner hasn't said which holds.
 
-The built screens: the sign-in's email step, code step, signed-in page and
-passkey offer follow the rules (issue #132). The recipe pages (the list, a
-recipe, its form and the page that asks before a delete) were built before
-them: their titles sit at the left and their main buttons don't span the
-column.
+The built screens: the sign-in's email step, passkey-first step, code step,
+signed-in page and passkey offer follow the rules (issues #132 and #148),
+the working state included. The recipe pages (the list, a recipe, its form
+and the page that asks before a delete) were built before them: their titles
+sit at the left and their main buttons don't span the column. They and the
+account page wait on the server with no working state yet.
 
 All the screens live on the owner's private design canvas. A copy of the
 screens of rounds 11 and 12 is in [`docs/design/screens/`](docs/design/screens),

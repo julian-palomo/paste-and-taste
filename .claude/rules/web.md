@@ -90,10 +90,25 @@ options are renewed every 4 minutes (the challenge lasts 5) from a budget of
 share, because each counts against the API's login limit per IP; a request
 that ends with no passkey within 10 seconds of starting waits for the next
 start instead, since only a browser that can't keep one ends it so soon; a
-hidden tab stops it, and showing the tab or focusing the field starts it
-again.
-Nothing marks on the device that a passkey exists: the browser shows one only
-where there is one. The code path works with no JavaScript: each
+hidden tab stops it. It never starts on load: the field's focus starts it
+(`wireAutofill`), and showing the tab again resumes it only after a focus, so
+nothing asks someone with no passkey, or who has just signed out.
+The passkey mark (`src/sign-in/passkey-mark.ts`,
+`docs/adr/2026-12-03-a-mark-that-a-passkey-was-used-here.md`) is a cookie
+of the web app's own, `passkey_used`, never relayed to the API: `passkeySignIn`
+sets it on success and clears it on a 401, `registerPasskey` sets it, and
+deleting the account clears it. With it, signed out and with no pending
+address, the page is passkey-first: `PasskeyFirstForm`, a GET form to
+`?step=email` that a script turns into the passkey's sign-in, and a link to
+the email step; "Mantener la sesión iniciada" sits outside that form. The
+session's `hasPasskey` hides the passkey offer from an account that has one.
+Every action that waits on the server shows its working state
+(`src/sign-in/working.tsx`): a form's submit, or a passkey handed over
+(`handedOver`), starts it; the step's `<section>` is `inert` and
+`aria-busy`, its fields `readOnly`, the button that carries the words says
+them, and a `role="status"` line after the section, outside what is inert,
+says them too. A failure or a page restored from the back/forward cache
+ends it. The code path works with no JavaScript: each
 step is a form posted to a server function's `url`, which answers with a 303
 back to the page, the cookies on it, and `?error=<kind>` when it failed; the
 field with the error is rendered with `autoFocus`, which React writes into
@@ -280,9 +295,12 @@ on its own. An animation is an `--animate-*` token with its `@keyframes` in
 from a duration token and fills `both`, and the element's own style is its
 last frame, so with the durations at zero it shows that frame and doesn't
 move. `test/tokens.test.ts` fails when an animation reads anything else, or a
-duration token isn't zeroed for reduced motion. Page transitions, springs and
-gestures come with the screens that need them: the Web Animations API, View
-Transitions and a small spring of our own.
+duration token isn't zeroed for reduced motion. The passage between pages is
+a cross-document view transition from `app.css` (`@view-transition`), lasting
+`--transition-duration-base`, switched off under reduced motion there, since
+browsers run it regardless; `test/tokens.test.ts` holds both. Springs and
+gestures come with the screens that need them: the Web Animations API and a
+small spring of our own.
 
 **Every text a person sees is in `src/i18n/en.json` and `src/i18n/es.json`.**
 `en.json` is the shape: a key missing from `es.json` fails `typecheck`. A
