@@ -297,20 +297,53 @@ describe("Button", () => {
 // The working state of an action that waits on the server: the button keeps
 // its place and fill and says what is happening, and isn't disabled, which
 // would turn it dashed.
+// The working state of an action that waits on the server: the button keeps
+// its place and fill and isn't disabled, which would turn it dashed. Its
+// resting words stay in the flow, invisible, so it is as wide as at rest; the
+// working words sit over them, centred, and the spinner hangs off their end,
+// taking no room. It shows after a second, turns, and under reduced motion is
+// hidden: the words alone.
 describe("Button working", () => {
-  it("says what is happening, is busy, and stays enabled", () => {
-    const html = renderToString(
-      <Button kind="main" type="submit" busy="Entrando…">
-        Entrar
-      </Button>,
-    );
+  const busy = renderToString(
+    <Button kind="main" type="submit" busy="Entrando…">
+      Entrar
+    </Button>,
+  );
+  const classesOf = (html: string, pattern: RegExp) => pattern.exec(html)?.[1]?.split(" ") ?? [];
 
-    expect(html).toMatch(/<button[^>]*aria-busy="true"[^>]*>Entrando…<\/button>/);
-    expect(html).not.toContain("Entrar<");
-    expect(html).not.toMatch(/\sdisabled=""/);
+  it("says what is happening, is busy, and stays enabled", () => {
+    expect(busy).toMatch(/^<button[^>]*aria-busy="true"/);
+    expect(busy).not.toMatch(/\sdisabled=""/);
+    expect(busy).toContain(">Entrando…<");
   });
 
-  it("isn't busy without the words", () => {
+  it("keeps its resting words in the flow, invisible, so its width doesn't change", () => {
+    expect(classesOf(busy, /<span class="([^"]*)">Entrar<\/span>/)).toContain("invisible");
+  });
+
+  it("lays the working words over them, centred, taking no room", () => {
+    const overlay = classesOf(busy, /<span class="([^"]*)"><span[^>]*>Entrando…/);
+
+    expect(overlay).toEqual(expect.arrayContaining(["absolute", "inset-0", "justify-center"]));
+  });
+
+  it("hangs the spinner off the end of the words, for the eye only", () => {
+    const slot =
+      /<span aria-hidden="true" class="([^"]*)"><span class="([^"]*)"><\/span><\/span>/.exec(busy);
+
+    expect(slot?.[1]?.split(" ")).toEqual(
+      expect.arrayContaining([
+        "absolute",
+        "left-full",
+        "ms-spinner-gap",
+        "animate-appear-late",
+        "motion-reduce:invisible",
+      ]),
+    );
+    expect(slot?.[2]?.split(" ")).toEqual(expect.arrayContaining(["spinner", "animate-turn"]));
+  });
+
+  it("at rest, is exactly today's button: its words and nothing else", () => {
     const html = renderToString(
       <Button kind="main" type="submit">
         Entrar
@@ -318,6 +351,7 @@ describe("Button working", () => {
     );
 
     expect(html).not.toContain("aria-busy");
+    expect(html).toMatch(/^<button[^>]*>Entrar<\/button>$/);
   });
 });
 

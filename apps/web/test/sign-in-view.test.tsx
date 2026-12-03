@@ -693,8 +693,14 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
           <SignInViewFor lang={lang} {...props} />
         </WorkingContext.Provider>,
       );
+    // The button whose working words are these; its resting words stay in
+    // it, invisible, so it keeps its width (pieces.test.tsx).
     const button = (html: string, label: string) =>
-      new RegExp(`<button[^>]*>${escapeRegExp(escaped(label))}</button>`).exec(html)?.[0] ?? "";
+      (html.match(/<button[^>]*>.*?<\/button>/g) ?? []).find((tag) =>
+        tag.includes(`>${escaped(label)}<`),
+      ) ?? "";
+    const restsInvisible = (tag: string, idle: string) =>
+      tag.includes(`<span class="invisible">${escaped(idle)}</span>`);
     const section = (html: string) => /<section[^>]*>/.exec(html)?.[0] ?? "";
 
     it("nothing on the step can be pressed, and the field can't be typed in", () => {
@@ -709,8 +715,10 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     it("the button that started it says what is happening", () => {
       const html = working({ label: m.workingSending, on: actions.sendCode });
 
-      expect(button(html, m.workingSending)).toContain('aria-busy="true"');
-      expect(html).not.toContain(`>${escaped(m.signInSendCode)}<`);
+      const tag = button(html, m.workingSending);
+
+      expect(tag).toContain('aria-busy="true"');
+      expect(restsInvisible(tag, m.signInSendCode)).toBe(true);
     });
 
     // Passkey autofill: the browser started it, so the step's main button
@@ -747,8 +755,10 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
     ] as const)("on %s, that button says it", (_, props, on, label, idle) => {
       const html = working({ label: m[label], on }, props);
 
-      expect(button(html, m[label])).toContain('aria-busy="true"');
-      expect(html).not.toContain(`>${escaped(m[idle])}<`);
+      const tag = button(html, m[label]);
+
+      expect(tag).toContain('aria-busy="true"');
+      expect(restsInvisible(tag, m[idle])).toBe(true);
     });
 
     it("a screen reader hears the same words, from outside the inert step", () => {

@@ -68,6 +68,18 @@
   --transition-duration-base: 200ms;
   /* A movement that answers what the person does: a bounce, a hop. */
   --transition-duration-reaction: 320ms;
+  /* How long a wait goes on before the spinner shows: under a second a
+     looping animation only distracts (NN/g, Progress Indicators). */
+  --transition-duration-patience: 1000ms;
+  /* One turn of the spinner. */
+  --transition-duration-turn: 800ms;
+
+  /* The spinner of a working button: its size, its distance from the words,
+     its ring, and how much of the text colour its track keeps. */
+  --spacing-spinner: 1.125rem;
+  --spacing-spinner-gap: 0.625rem;
+  --spinner-ring: 2.5px;
+  --spinner-track: 30%;
 
   --ease-*: initial;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -92,6 +104,27 @@
     calc(var(--transition-duration-base) + var(--transition-duration-reaction)) both;
   /* The sheet that confirms a destructive action, up from the bottom edge. */
   --animate-rise: rise var(--transition-duration-base) var(--ease-standard) both;
+  /* The spinner shows once a wait has gone on, then turns. The turn is the
+     one animation that loops: it can't fill, so under reduced motion its
+     element is hidden instead (motion-reduce:invisible). */
+  --animate-appear-late: appear var(--transition-duration-quick) var(--ease-standard)
+    var(--transition-duration-patience) both;
+  --animate-turn: turn var(--transition-duration-turn) linear infinite;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes turn {
+    to {
+      rotate: 1turn;
+    }
+  }
 
   @keyframes bounce {
     from {
@@ -197,6 +230,8 @@
     --transition-duration-quick: 0s;
     --transition-duration-base: 0s;
     --transition-duration-reaction: 0s;
+    --transition-duration-patience: 0s;
+    --transition-duration-turn: 0s;
     --default-transition-duration: 0s;
   }
 }

@@ -163,15 +163,33 @@ describe("motion", () => {
   // The checkbox's bounce and draw; the sign-in notice's arrive, hop and
   // late draw, which starts once the card has arrived and the envelope hopped;
   // and the sheet's rise from the bottom.
-  it("has the checkbox's, the notice's and the sheet's animations", () => {
+  it("has the checkbox's, the notice's, the sheet's and the spinner's animations", () => {
     expect([...animations.keys()].sort()).toEqual([
+      "appear-late",
       "arrive",
       "bounce",
       "draw",
       "draw-late",
       "hop",
       "rise",
+      "turn",
     ]);
+  });
+
+  // The spinner: it shows only once a wait has gone on for a second, and then
+  // turns. Its turn is the one animation that loops, so it can't fill both
+  // ways: under reduced motion its element is hidden instead (pieces.test.tsx).
+  it("shows the spinner after the patience token, and turns it in a loop", () => {
+    expect(animations.get("appear-late")).toContain("var(--transition-duration-patience) both");
+    expect(animations.get("turn")).toMatch(
+      /^turn var\(--transition-duration-turn\) linear infinite$/,
+    );
+    expect(theme).toMatch(/--transition-duration-patience:\s*1000ms;/);
+    expect(theme).toMatch(/--transition-duration-turn:\s*800ms;/);
+    expect(theme).toMatch(/--spacing-spinner:\s*1\.125rem;/);
+    expect(theme).toMatch(/--spacing-spinner-gap:\s*0\.625rem;/);
+    expect(theme).toMatch(/--spinner-ring:\s*2\.5px;/);
+    expect(theme).toMatch(/--spinner-track:\s*30%;/);
   });
 
   it("starts the notice's tick once the card and the hop are over", () => {
@@ -182,7 +200,7 @@ describe("motion", () => {
 
   // A 0s animation shows its last frame only with fill mode forwards or both;
   // with none it shows nothing of itself, and the element's own style stays.
-  it.each([...animations])(
+  it.each([...animations].filter(([name]) => name !== "turn"))(
     "--animate-%s takes its duration from a duration token and fills both ways",
     (_, value) => {
       expect(value).toMatch(/^[a-z-]+ var\(--transition-duration-[a-z-]+\) /);

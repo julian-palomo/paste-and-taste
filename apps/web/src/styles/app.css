@@ -31,6 +31,18 @@
   }
 }
 
+/* The spinner's ring: the track is the text colour, faded, and the head the
+   text colour itself, so it follows each button kind's own colour. */
+@utility spinner {
+  display: block;
+  width: var(--spacing-spinner);
+  height: var(--spacing-spinner);
+  border-radius: 50%;
+  border: var(--spinner-ring) solid
+    color-mix(in oklab, currentColor var(--spinner-track), transparent);
+  border-top-color: currentColor;
+}
+
 /* The passage between pages (DESIGN.md, section 7): a cross-fade the browser
    draws between the old page and the new, on every same-origin navigation,
    the code's forms with no JavaScript included. It lasts a duration token.
