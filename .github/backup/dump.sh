@@ -20,7 +20,9 @@ grep -q '^age1' "$AGE_RECIPIENT_FILE" || {
   exit 1
 }
 
-name="$(date -u +%F).dump.age"
+# The time keeps a run by hand from replacing that day's earlier backup, which
+# may be the last good one. The bucket's 30-day rule deletes by age, not name.
+name="$(date -u +%FT%H%M%SZ).dump.age"
 file="$RUNNER_TEMP/$BACKUP_LABEL-$name"
 trap 'rm -f "$file"' EXIT
 
@@ -37,8 +39,9 @@ fi
 
 case "$DESTINATION" in
   s3://*)
-    # R2 speaks S3 with the region "auto"; it doesn't implement the checksum
-    # headers the AWS CLI sends by default, so they are sent only when required.
+    # R2 speaks S3 with the region "auto". It implements only some of S3's
+    # checksum headers (https://developers.cloudflare.com/r2/api/s3/api/), so
+    # the CLI sends a checksum only when an operation requires one.
     AWS_DEFAULT_REGION=auto \
       AWS_REQUEST_CHECKSUM_CALCULATION=when_required \
       AWS_RESPONSE_CHECKSUM_VALIDATION=when_required \

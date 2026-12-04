@@ -666,9 +666,11 @@ doesn't have creates it, with no branch rule.
 
 **Running it by hand.** The **Actions** tab, workflow **Backup**, **Run
 workflow** on `main`. The last line of a good run is
-`backup: preview/<date>.dump.age, <size> bytes, encrypted.`; the object is in
-the bucket under `preview/`. A second run on the same UTC day replaces that
-day's copy.
+`backup: preview/<UTC date and time>.dump.age, <size> bytes, encrypted.`; the
+object is in the bucket under `preview/`. Each run's backup has its own name,
+so a run by hand never replaces an earlier one: run it before touching
+anything when something looks wrong, and the morning's backup is still
+there.
 
 **When it fails.** GitHub emails a scheduled run's failure to whoever last
 changed the workflow's `cron` line. Open the run: it names the step.
@@ -681,7 +683,8 @@ changed the workflow's `cron` line. Open the run: it names the step.
 - **At the upload:** the R2 token or `R2_ENDPOINT`.
 
 **Is it still running?** In a public repository GitHub turns a schedule off
-after 60 days with no activity in the repository, and no email says so. Now
+after 60 days with no activity in the repository. No run then fails, so no
+failure email comes either. Now
 and then, open the workflow **Backup** in the **Actions** tab and read the
 date of its last run. If GitHub has turned it off, the page says so and lets
 you enable it again.
@@ -711,7 +714,7 @@ The steps:
    for the moment:
 
    ```bash
-   age --decrypt -i backup-key.txt <date>.dump.age > restore.dump
+   age --decrypt -i backup-key.txt <date and time>.dump.age > restore.dump
    ```
 
 3. **Check development's version**, the target:

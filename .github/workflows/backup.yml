@@ -28,12 +28,18 @@ jobs:
     environment: backup
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # pg_dump must be at least the server's major version, so the server is
-      # asked first, with the runner's own psql, and its major is printed.
+      # psql and pg_dump name the host in a connection error, and GitHub masks
+      # only the secret as a whole, so the host is masked first, for every
+      # step after this line. Then pg_dump must be at least the server's major
+      # version, so the server is asked, with the runner's own psql, and its
+      # major is printed.
       - name: Install age and the client matching the server
         env:
           DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
         run: |
+          host="${DATABASE_URL##*@}"
+          host="${host%%[:/?]*}"
+          echo "::add-mask::$host"
           num="$(psql "$DATABASE_URL" -tA -c 'SHOW server_version_num')"
           major="$((num / 10000))"
           echo "backup: preview's server runs PostgreSQL $major."

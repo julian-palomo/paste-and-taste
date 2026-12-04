@@ -86,9 +86,12 @@ EU bucket.
   the up to 24 hours R2 takes to apply the rule. The privacy page says so, and
   a restore brings back accounts deleted after the backup's date.
 - **It has to be watched.** GitHub emails a failed scheduled run to whoever
-  last changed its `cron` line, but turns a schedule off, with no email, after
-  60 days with no activity in a public repository. The owner reads the last
-  run's date now and then.
+  last changed its `cron` line, but turns a schedule off after 60 days with
+  no activity in a public repository, and then no run fails to send one. The
+  owner reads the last run's date now and then.
+- **Each backup is named by its UTC date and time**, so a run by hand, made
+  before acting on a mistake, never replaces the morning's backup. The 30-day
+  rule deletes by age, so the names don't change how long one is kept.
 - **The R2 token can delete backups**, though it can't read them. A bucket
   lock is the later answer, with a period that agrees with the 30 days.
 - **Losing the private key loses every backup.** It lives in the owner's

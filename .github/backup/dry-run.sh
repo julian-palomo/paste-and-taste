@@ -3,9 +3,10 @@
 # against a Postgres holding only made-up rows, with a throwaway age key and a
 # local directory standing in for the R2 bucket. It proves what dump.sh writes
 # and where, with no real data:
-#   1. a good run leaves one encrypted file in the bucket, which decrypts with
-#      the key and restores with the made-up recipe, and its output holds
-#      neither the recipe's title nor the database's password;
+#   1. a good run leaves one age file in the bucket, named by its UTC date and
+#      time, which decrypts with the key and restores with the made-up recipe,
+#      and its output holds neither the recipe's title nor the database's
+#      password;
 #   2. a run that can't reach the database exits non-zero, uploads nothing
 #      and leaves no file behind.
 #
@@ -68,8 +69,12 @@ fi
 copies=("$work"/bucket/preview/*.dump.age)
 [ -f "${copies[0]}" ] || fail "no encrypted copy under preview/"
 [ "${#copies[@]}" -eq 1 ] || fail "more than one copy for one run"
+# The time in the name keeps a second run on the same day from replacing the first.
+[[ "$(basename "${copies[0]}")" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z\.dump\.age$ ]] ||
+  fail "the copy's name isn't its UTC date and time"
 [ -z "$(ls -A "$work/tmp")" ] || fail "the run left a file in its temp directory"
-if head -c 64 "${copies[0]}" | grep -q "$title"; then fail "the copy isn't encrypted"; fi
+# A custom-format dump is compressed, so its text never shows: check for age's header instead.
+head -c 21 "${copies[0]}" | grep -qxF 'age-encryption.org/v1' || fail "the copy isn't an age file"
 age --decrypt -i "$work/key.txt" "${copies[0]}" > "$work/copy.dump"
 "${bin}pg_restore" --no-owner --no-acl -d "$restored_url" "$work/copy.dump"
 restored="$("${bin}psql" "$restored_url" -tA -c "SELECT title FROM recipe WHERE id = 'r1'")"
