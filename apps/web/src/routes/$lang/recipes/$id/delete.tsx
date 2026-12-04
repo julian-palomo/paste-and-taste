@@ -2,6 +2,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { pageHead } from "../../../../head.ts";
 import { messagesFor, parseLanguage } from "../../../../i18n/i18n.ts";
 import { keepErrorOnServer } from "../../../../layout/keep-error-on-server.ts";
+import { WorkingProvider } from "../../../../pieces/working.tsx";
 import { RecipeDeleteView } from "../../../../recipes/recipe-delete-view.tsx";
 import { RecipeUnavailable } from "../../../../recipes/recipe-view.tsx";
 import { deleteRecipeForm, getRecipe } from "../../../../recipes/recipes.functions.ts";
@@ -20,11 +21,12 @@ export const Route = createFileRoute("/$lang/recipes/$id/delete")({
   },
   validateSearch: deleteErrorSearch,
   loader: async ({ params, location }) => {
-    const { state, origin, account } = await getRecipe({ data: { id: params.id } });
+    const { state, origin } = await getRecipe({ data: { id: params.id } });
     if (state.kind === "not-shown" || state.kind === "not-found") throw notFound();
     if (state.kind === "signed-out")
       throw redirect({ href: signInFor(params.lang, location.pathname) });
-    return { state, origin, account };
+    // A question: no navigation and no avatar, only the way back.
+    return { state, origin, app: { navigation: false } as const };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) => {
@@ -46,12 +48,14 @@ function DeleteRecipePage() {
   const messages = messagesFor(lang);
   if (state.kind !== "ok") return <RecipeUnavailable messages={messages} kind={state.kind} />;
   return (
-    <RecipeDeleteView
-      lang={lang}
-      messages={messages}
-      action={deleteRecipeForm.url}
-      recipe={state.recipe}
-      error={error}
-    />
+    <WorkingProvider>
+      <RecipeDeleteView
+        lang={lang}
+        messages={messages}
+        action={deleteRecipeForm.url}
+        recipe={state.recipe}
+        error={error}
+      />
+    </WorkingProvider>
   );
 }

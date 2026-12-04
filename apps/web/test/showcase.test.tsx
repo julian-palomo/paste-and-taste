@@ -31,14 +31,23 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(count(html, /<a href="[^"]*"[^>]*bg-danger-button/)).toBe(1);
     expect(html).toContain(messages.showcaseDanger);
     expect(html).toContain(messages.showcaseDangerLink);
+    expect(html).toContain(messages.showcaseDangerText);
+    // Danger as text, and the sheet's trigger, drawn the same.
+    expect(count(html, /<a href="[^"]*"[^>]*text-danger/)).toBe(2);
+    // The sheet: its trigger, and the dialog that holds its content.
+    expect(html).toContain(messages.showcaseSheet);
+    expect(count(html, /<dialog /)).toBe(1);
     expect(count(html, /<button type="submit"/)).toBe(1);
     expect(count(html, /<button[^>]*\sdisabled=""/)).toBe(3);
     expect(html).toContain(messages.showcaseText);
-    // Text fields: with a hint, plain, with an error, disabled, read-only, and
-    // a short code, centred.
-    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(6);
+    // Text fields: with a hint, plain, with an error, disabled, read-only, a
+    // short code, centred, with a unit inside, and named by a column heading.
+    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(8);
     expect(count(html, /<input[^>]*class="[^"]*\btext-center\b/)).toBe(1);
     expect(count(html, /<input[^>]*\sreadOnly=""/i)).toBe(1);
+    expect(html).toContain(messages.showcaseWithSuffix);
+    expect(html).toContain(messages.showcaseLabelledBy);
+    expect(count(html, /aria-labelledby=/)).toBe(1);
     expect(count(html, /aria-invalid="true"/)).toBe(1);
     expect(html).toContain(messages.showcaseEmailError);
     // Checkboxes: unticked, ticked, disabled.

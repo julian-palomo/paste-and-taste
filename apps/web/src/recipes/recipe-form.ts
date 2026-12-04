@@ -1,3 +1,5 @@
+import { isRecipeIcon, type RecipeIconName } from "./recipe-icon.ts";
+
 // The recipe form, new and edit alike: what it posts, the body the API takes,
 // the API's own rules checked before posting, and the draft that keeps what
 // was typed when a form posted with no JavaScript comes back with an error.
@@ -11,9 +13,14 @@ export type RecipeFormValues = {
   servings: string;
   time: string;
   source: string;
+  // "" is Automático: the API guesses it from the ingredients.
+  icon: RecipeIconName | "";
   ingredients: IngredientRow[];
   steps: StepRow[];
 };
+
+// Anyone can post the form: a name the API doesn't know is Automático.
+const iconOf = (value: unknown): RecipeIconName | "" => (isRecipeIcon(value) ? value : "");
 
 // Rows are posted as ingredient-<field>-<index> and step-<field>-<index>.
 function rowCount(form: FormData, prefix: string): number {
@@ -33,6 +40,7 @@ export function readRecipeForm(form: FormData): RecipeFormValues {
     servings: field(form, "servings"),
     time: field(form, "time"),
     source: field(form, "source"),
+    icon: iconOf(form.get("icon")),
     ingredients: Array.from({ length: rowCount(form, "ingredient") }, (_, i) => ({
       order: field(form, `ingredient-order-${i}`),
       quantity: field(form, `ingredient-quantity-${i}`),
@@ -65,8 +73,8 @@ function inOrder<T extends { order: string }>(rows: T[]): T[] {
 
 // The body of POST /recipes and PUT /recipes/{id}: empty rows left out, rows
 // in their order, empty fields null. The language is the page's for a new
-// recipe and the recipe's own for an edited one. The icon is always left to
-// the API's guess: the form can't choose one.
+// recipe and the recipe's own for an edited one. Automático sends no icon, and
+// the API guesses it.
 export function toRecipeInput(values: RecipeFormValues, language: string) {
   return {
     title: values.title.trim(),
@@ -80,7 +88,7 @@ export function toRecipeInput(values: RecipeFormValues, language: string) {
       name: row.name.trim(),
     })),
     steps: inOrder(values.steps.filter((row) => row.text.trim())).map((row) => row.text.trim()),
-    icon: null,
+    icon: values.icon || null,
   };
 }
 
@@ -205,7 +213,11 @@ export function draftCookies(
 
 const isString = (value: unknown): value is string => typeof value === "string";
 
-function isFormValues(value: unknown): value is RecipeFormValues {
+// A draft's values, with or without the icon: a draft from before the form
+// had it, or with a name the API doesn't know, reads as Automático.
+function isFormValues(
+  value: unknown,
+): value is Omit<RecipeFormValues, "icon"> & { icon?: unknown } {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
@@ -250,7 +262,9 @@ export function readDraft(
     const draft: unknown = JSON.parse(decodeURIComponent(encoded));
     if (typeof draft !== "object" || draft === null) return undefined;
     const { form: from, values } = draft as Record<string, unknown>;
-    return from === form && isFormValues(values) ? values : undefined;
+    return from === form && isFormValues(values)
+      ? { ...values, icon: iconOf(values.icon) }
+      : undefined;
   } catch {
     return undefined;
   }

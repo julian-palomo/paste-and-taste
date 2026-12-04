@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
+import { useWorking } from "../pieces/working.tsx";
 import {
   createPasskeyAutofill,
   EARLY_END_MS,
@@ -23,7 +24,6 @@ import {
   passkeySignInOptionsFn,
   registerPasskeyFn,
 } from "./sign-in.functions.ts";
-import { useWorking } from "./working.tsx";
 
 // The passkey buttons. WebAuthn runs only in the browser, so they render
 // nothing on the server and appear once JavaScript has run, and only where

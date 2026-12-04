@@ -34,6 +34,12 @@
   --color-danger-button: #b93226;
   --color-on-danger-button: #ffffff;
   --color-danger-button-hover: #8a2219;
+  /* The tiles a recipe's icon sits on, one per icon (src/recipes/recipe-icon.ts). */
+  --color-tile-green: #e6f1d6;
+  --color-tile-peach: #fbe6d4;
+  --color-tile-butter: #fbf1cc;
+  --color-tile-blue: #e4ecf5;
+  --color-tile-lilac: #ece6f5;
 
   --font-*: initial;
   /* Each first family is one fonts.css declares; the rest is the system's. */
@@ -227,6 +233,11 @@
     --color-danger-button: #b3463a;
     --color-on-danger-button: #f4f8ef;
     --color-danger-button-hover: #bb4d40;
+    --color-tile-green: #232d1e;
+    --color-tile-peach: #3a2a22;
+    --color-tile-butter: #37321e;
+    --color-tile-blue: #222c36;
+    --color-tile-lilac: #2e2838;
   }
 }
 

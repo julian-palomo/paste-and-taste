@@ -53,8 +53,8 @@ _Avoid_: instruction (as the name for one), direction.
 _Avoid_: duration, cook time (for the whole).
 
 **Icon**: The food drawing that stands for a recipe in the lists: the one the
-user chose, or the one guessed from its ingredients; **plate** when none has
-a drawing.\
+user chose, or the one guessed from its ingredients (**Automático** on the
+form); **plate** when none fits. It sits on a tile of its own colour.\
 _Avoid_: image, picture, thumbnail (a picture of the dish is a photo).
 
 **Photo**: A picture on a recipe, from its source or added by a user.\
@@ -82,6 +82,11 @@ Better Auth's own table of that name is `auth_account` in the database and
 
 **Account page** (Tu cuenta): The page with the address a user signs in
 with, signing out and deleting the account, opened from the avatar.
+
+**Bottom navigation**: The bar fixed at the bottom of a signed-in app screen
+with the places that exist, each an icon over its label: today "Mis recetas"
+and "Añadir".\
+_Avoid_: tab bar, bottom bar, menu.
 
 **Avatar**: The round tile at the top right of every signed-in screen that
 opens the account page: the initial of the user's email address on a soft
@@ -166,7 +171,7 @@ _Avoid_: comment, note (as names for it).
 
 ## Building the interface
 
-**Piece**: A button, text field, checkbox or card that screens are made of,
+**Piece**: A button, text field, checkbox, card or sheet that screens are made of,
 in the look `DESIGN.md` describes. A screen arranges pieces and picks no
 colour or size of its own.\
 _Avoid_: widget, primitive.

@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type Language, messagesFor } from "../src/i18n/i18n.ts";
+import { type Working, WorkingContext } from "../src/pieces/working.tsx";
 import { RecipeDeleteView } from "../src/recipes/recipe-delete-view.tsx";
 import { readRecipeForm } from "../src/recipes/recipe-form.ts";
 import { RecipeFormView } from "../src/recipes/recipe-form-view.tsx";
@@ -8,6 +10,7 @@ import { RecipeListView } from "../src/recipes/recipe-list-view.tsx";
 import { RecipeView } from "../src/recipes/recipe-view.tsx";
 
 const ID = "7c0c1f9e-2d0a-4e5b-9f1a-0b2c3d4e5f60";
+const DELETE = "/_serverFn/delete-recipe";
 const recipe = {
   id: ID,
   title: "Tortilla de patatas",
@@ -35,44 +38,82 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 const textOf = (html: string, id: string) =>
   new RegExp(`id="${escapeRegExp(id)}"[^>]*>([^<]*)<`).exec(html)?.[1];
 
+// A view as it renders once its action has started: the working state.
+const whileWorking = (working: Working, node: ReactNode) =>
+  renderToString(
+    <WorkingContext.Provider value={{ working, dispatch: () => {} }}>
+      {node}
+    </WorkingContext.Provider>,
+  );
+// The button whose working words are these.
+const busyButton = (html: string, label: string) =>
+  (html.match(/<button[^>]*>.*?<\/button>/g) ?? []).find((tag) =>
+    tag.includes(`>${escaped(label)}<`),
+  ) ?? "";
+
 describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
   const m = messagesFor(lang);
 
   describe("the list", () => {
-    it("links each recipe by its title, in the order given, and offers to add one", () => {
-      const html = renderToString(
-        <RecipeListView
-          lang={lang}
-          messages={m}
-          state={{
-            kind: "ok",
-            recipes: [
-              { id: "b", title: "Gazpacho", language: "es", icon: "tomato" },
-              { id: "a", title: "Tortilla", language: "es", icon: "plate" },
-            ],
-          }}
-        />,
-      );
+    const list = renderToString(
+      <RecipeListView
+        lang={lang}
+        messages={m}
+        state={{
+          kind: "ok",
+          recipes: [
+            { id: "b", title: "Gazpacho", language: "es", icon: "tomato" },
+            { id: "a", title: "Hummus", language: "en", icon: "bean" },
+          ],
+        }}
+      />,
+    );
+    // <li>, never <link>: React writes a preload link for each image.
+    const rows = [...list.matchAll(/<li(?:\s[^>]*)?>(.*?)<\/li>/g)].map(([row]) => row);
+    // A link's name is its text: the image's alt is empty and the chevron hidden.
+    const nameOf = (row: string) =>
+      row
+        .replace(/<[^>]*aria-hidden="true"[^>]*>[^<]*<\/[^>]+>/g, "")
+        .replace(/<[^>]+>/g, "")
+        .trim();
 
-      expect(html).toContain(`<h1>${escaped(m.recipesHeading)}</h1>`);
-      expect(html).toMatch(
-        new RegExp(
-          `href="/${lang}/recipes/b"[^>]*>Gazpacho<.*href="/${lang}/recipes/a"[^>]*>Tortilla<`,
-        ),
-      );
-      expect(html).toMatch(
-        new RegExp(`href="/${lang}/recipes/new"[^>]*>${escaped(m.recipesAdd)}<`),
-      );
-      expect(html).not.toContain(escaped(m.recipesEmpty));
+    it("has its heading, and each recipe as a row linking to it, in the order given", () => {
+      expect(list).toContain(`<h1>${escaped(m.recipesHeading)}</h1>`);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatch(new RegExp(`href="/${lang}/recipes/b"`));
+      expect(rows[1]).toMatch(new RegExp(`href="/${lang}/recipes/a"`));
     });
 
-    it("when empty, says so and leads to adding the first one", () => {
+    it("draws each recipe's icon on its own tile, hidden from screen readers", () => {
+      expect(rows[0]).toMatch(/<img[^>]*src="[^"]*tomato[^"]*"[^>]*alt=""/);
+      expect(rows[0]).toContain("bg-tile-green");
+      expect(rows[1]).toMatch(/<img[^>]*src="[^"]*bean[^"]*"[^>]*alt=""/);
+      expect(rows[1]).toContain("bg-tile-green");
+    });
+
+    it("names each link by its title alone, in the recipe's own language", () => {
+      expect(rows.map(nameOf)).toEqual(["Gazpacho", "Hummus"]);
+      expect(rows[1]).toMatch(/<span lang="en"[^>]*>Hummus<\/span>/);
+    });
+
+    // "Añadir" is in the bottom navigation now.
+    it("has no add link above a list that has recipes", () => {
+      expect(list).not.toMatch(new RegExp(`href="/${lang}/recipes/new"`));
+      expect(list).not.toContain(escaped(m.recipesEmpty));
+    });
+
+    it("when empty, shows three drawings, its line and the main button to add the first", () => {
       const html = renderToString(
         <RecipeListView lang={lang} messages={m} state={{ kind: "ok", recipes: [] }} />,
       );
 
+      expect(html.match(/<img[^>]*alt=""/g)).toHaveLength(3);
       expect(html).toContain(escaped(m.recipesEmpty));
-      expect(html).toMatch(new RegExp(`href="/${lang}/recipes/new"`));
+      expect(html).toMatch(
+        new RegExp(
+          `<a href="/${lang}/recipes/new"[^>]*bg-main-button[^>]*>${escaped(m.recipesAdd)}</a>`,
+        ),
+      );
     });
 
     it.each([
@@ -86,16 +127,23 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
   });
 
   describe("a recipe", () => {
-    const html = renderToString(<RecipeView lang={lang} messages={m} recipe={recipe} />);
+    const html = renderToString(
+      <RecipeView lang={lang} messages={m} recipe={recipe} deleteAction={DELETE} />,
+    );
+    // What the page shows outside the sheet's dialog.
+    const page = html.replace(/<dialog[^>]*>.*<\/dialog>/, "");
+    const sheet = /<dialog[^>]*>(.*)<\/dialog>/.exec(html)?.[1] ?? "";
 
-    it("shows its title, servings and time, ingredients and numbered steps", () => {
-      expect(html).toMatch(/<h1[^>]*lang="es"[^>]*>Tortilla de patatas<\/h1>/);
-      expect(html).toContain("4");
-      expect(html).toMatch(/<dd[^>]*>40<\/dd>/);
-      expect(html).toMatch(/500 g patatas/);
-      expect(html).toMatch(/4 huevos/);
+    it("shows its icon large, its title, servings and time in minutes, ingredients and numbered steps", () => {
+      expect(page).toMatch(/<img[^>]*src="[^"]*plate[^"]*"[^>]*alt=""/);
+      expect(page).toMatch(/<h1[^>]*lang="es"[^>]*>Tortilla de patatas<\/h1>/);
+      expect(page).toMatch(/<dd[^>]*>4<\/dd>/);
+      expect(page).toMatch(/<dd[^>]*>40 min<\/dd>/);
+      // Quantity and unit bold, the name beside.
+      expect(page).toMatch(/<strong>500 g<\/strong> patatas/);
+      expect(page).toMatch(/<strong>4<\/strong> huevos/);
       expect(html).toMatch(
-        /<ol[^>]*lang="es"[^>]*><li[^>]*>Pela y corta las patatas\.<\/li><li[^>]*>Cuaja la tortilla\.<\/li><\/ol>/,
+        /<ol[^>]*lang="es"[^>]*><li[^>]*><span aria-hidden="true"[^>]*>1<\/span><span>Pela y corta las patatas\.<\/span><\/li><li[^>]*><span aria-hidden="true"[^>]*>2<\/span><span>Cuaja la tortilla\.<\/span><\/li><\/ol>/,
       );
     });
 
@@ -107,17 +155,48 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
     });
 
     // A link only asks: preloading or a crawler following it deletes nothing.
-    it("links its delete confirmation, and holds no form", () => {
-      expect(html).toMatch(
-        new RegExp(`href="/${lang}/recipes/${ID}/delete"[^>]*>${escaped(m.recipeDelete)}<`),
+    // With JavaScript a click opens the sheet, whose form is the delete page's.
+    it("links its delete confirmation in the danger colour, and holds no form outside the sheet", () => {
+      expect(page).toMatch(
+        new RegExp(
+          `<a href="/${lang}/recipes/${ID}/delete"[^>]*text-danger[^>]*>${escaped(m.recipeDelete)}</a>`,
+        ),
       );
-      expect(html).not.toContain("<form");
+      expect(page).not.toContain("<form");
+    });
+
+    it("in its sheet, says it is deleting once its form is sent", () => {
+      const working = whileWorking(
+        { label: m.workingDeleting, on: DELETE },
+        <RecipeView lang={lang} messages={m} recipe={recipe} deleteAction={DELETE} />,
+      );
+      const inside = /<dialog[^>]*>(.*)<\/dialog>/.exec(working)?.[1] ?? "";
+
+      expect(busyButton(inside, m.workingDeleting)).toMatch(/aria-busy="true"/);
+      expect(inside).toMatch(/<section[^>]*inert=""/);
+    });
+
+    it("asks in its sheet with the delete page's form, the focus on cancel", () => {
+      expect(sheet).toContain(escaped(m.recipeDeleteHeading));
+      expect(sheet).toMatch(/<img[^>]*alt=""/);
+      expect(sheet).toMatch(
+        new RegExp(
+          `<form(?=[^>]*\\saction="${DELETE}")(?=[^>]*\\smethod="post")[^>]*><input type="hidden" name="lang" value="${lang}"/><input type="hidden" name="id" value="${ID}"/>`,
+        ),
+      );
+      expect(sheet).toMatch(/<form method="dialog"[^>]*><button[^>]*autofocus=""/i);
+      expect(sheet.match(/autofocus/gi)).toHaveLength(1);
     });
 
     // The recipe keeps the language it was written in, whatever the interface's.
     it("marks its own content with the recipe's language", () => {
       const html = renderToString(
-        <RecipeView lang={lang} messages={m} recipe={{ ...recipe, language: "it" }} />,
+        <RecipeView
+          lang={lang}
+          messages={m}
+          recipe={{ ...recipe, language: "it" }}
+          deleteAction={DELETE}
+        />,
       );
       expect(html).toMatch(/<h1[^>]*lang="it"/);
       expect(html).toMatch(/<ul[^>]*lang="it"/);
@@ -130,6 +209,7 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
           lang={lang}
           messages={m}
           recipe={{ ...recipe, servings: null, time: null, source: null }}
+          deleteAction={DELETE}
         />,
       );
       expect(bare).not.toContain(escaped(m.recipeServings));
@@ -224,6 +304,147 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(error).toEqual(expect.arrayContaining(["mx-auto", "w-fit", "text-left"]));
     });
 
+    // The icon, version C: the line of what the recipe will have, and a
+    // <details> of radio tiles, which works with no JavaScript.
+    const radios = (html: string) =>
+      inputs(html).filter((tag) => /type="radio"/.test(tag) && attribute(tag, "name") === "icon");
+    const checked = (html: string) =>
+      radios(html)
+        .filter((tag) => /\schecked=""/.test(tag))
+        .map((tag) => attribute(tag, "value"));
+
+    it("offers Automático and every icon, Automático checked on a new recipe", () => {
+      const html = render();
+
+      expect(radios(html).map((tag) => attribute(tag, "value"))).toEqual([
+        "",
+        "tomato",
+        "carrot",
+        "aubergine",
+        "avocado",
+        "bean",
+        "bread",
+        "broccoli",
+        "cheese",
+        "garlic",
+        "lemon",
+        "mushroom",
+        "olives-pitted",
+        "olives-sprig",
+        "pea-pod",
+        "red-onion",
+        "strawberry",
+        "plate",
+      ]);
+      expect(checked(html)).toEqual([""]);
+      expect(html).toMatch(/<details[^>]*>.*<summary[^>]*>/);
+      expect(html).toContain(escaped(m.recipeFormIconAutoHint));
+    });
+
+    it("to edit, checks the icon chosen, or Automático with the guess named", () => {
+      const chosen = render({ recipe: { ...recipe, icon: "lemon", iconChosen: true } });
+      const guessed = render({ recipe: { ...recipe, icon: "tomato", iconChosen: false } });
+
+      expect(checked(chosen)).toEqual(["lemon"]);
+      expect(chosen).toContain(escaped(m.recipeFormIconChosen));
+      expect(checked(guessed)).toEqual([""]);
+      expect(guessed).toContain(escaped(m.recipeFormIconGuessed.replace("{icon}", m.iconTomato)));
+    });
+
+    it("keeps the icon picked in the draft", () => {
+      const draft = readRecipeForm(
+        (() => {
+          const data = new FormData();
+          data.set("title", "Tortilla");
+          data.set("icon", "cheese");
+          return data;
+        })(),
+      );
+
+      expect(
+        checked(render({ draft, error: { kind: "steps-missing", field: "step-text-0" } })),
+      ).toEqual(["cheese"]);
+    });
+
+    it("has servings and time side by side as numbers, with their unit inside", () => {
+      const html = render();
+      const tag = (name: string) => inputs(html).find((t) => attribute(t, "name") === name) ?? "";
+
+      for (const [name, unit] of [
+        ["servings", m.recipeFormServingsUnit],
+        ["time", m.recipeFormTimeUnit],
+      ] as const) {
+        expect(tag(name)).toMatch(/\sinputmode="numeric"/i);
+        const described = attribute(tag(name), "aria-describedby")?.split(" ") ?? [];
+        expect(described.map((id) => textOf(html, id))).toContain(escaped(unit));
+      }
+    });
+
+    // One row per ingredient, under column headings; each field named by its
+    // heading and its row's hidden legend.
+    it("writes each ingredient as one row under column headings", () => {
+      const html = render();
+      const quantity =
+        inputs(html).find((t) => attribute(t, "name") === "ingredient-quantity-2") ?? "";
+      const ids = attribute(quantity, "aria-labelledby")?.split(" ") ?? [];
+
+      expect(ids.map((id) => textOf(html, id))).toEqual([
+        escaped(m.recipeFormQuantity),
+        escaped(`${m.recipeFormIngredient} 3`),
+      ]);
+      expect(html).not.toMatch(/<label[^>]*>[^<]*<\/label><input[^>]*name="ingredient-quantity-2"/);
+    });
+
+    // At 390 px the unit needs the room ("cucharadas"): "Cantidad" heads the
+    // quantity and the unit together, and the unit keeps its own name for
+    // screen readers, not as a visible heading (the owner, 3 Dec 2026).
+    it("heads quantity and unit with Cantidad, and names the unit Unidad for screen readers", () => {
+      const html = render();
+      const unit = inputs(html).find((t) => attribute(t, "name") === "ingredient-unit-2") ?? "";
+      const ids = attribute(unit, "aria-labelledby")?.split(" ") ?? [];
+
+      expect(ids.map((id) => textOf(html, id))).toEqual([
+        escaped(m.recipeFormUnit),
+        escaped(`${m.recipeFormIngredient} 3`),
+      ]);
+      expect(html).toMatch(new RegExp(`<span id="${ids[0]}" class="sr-only">`));
+    });
+
+    it("saves with the main button in a bar at the bottom, and cancels as text", () => {
+      const html = render();
+
+      expect(html).toMatch(
+        new RegExp(
+          `<button type="submit"[^>]*bg-main-button[^>]*w-full[^>]*>${escaped(m.recipeFormSave)}</button>`,
+        ),
+      );
+      expect(html).toMatch(
+        new RegExp(`href="/${lang}/recipes"[^>]*>${escaped(m.recipeFormCancel)}</a>`),
+      );
+    });
+
+    // DESIGN.md's screen rules: an action that waits on the server shows its
+    // working state, and nothing else on the step can be pressed.
+    it("while saving, says so on its button, and can't be typed in or pressed", () => {
+      const html = whileWorking(
+        { label: m.workingSaving, on: "/_serverFn/save" },
+        <RecipeFormView
+          lang={lang}
+          messages={m}
+          action="/_serverFn/save"
+          recipe={undefined}
+          draft={undefined}
+          error={undefined}
+        />,
+      );
+
+      expect(busyButton(html, m.workingSaving)).toMatch(/aria-busy="true"/);
+      expect(html).toMatch(/<section[^>]*inert=""[^>]*aria-busy="true"/);
+      expect(html).toContain(`<p role="status" class="sr-only">${escaped(m.workingSaving)}</p>`);
+      const title = inputs(html).find((tag) => attribute(tag, "name") === "title") ?? "";
+      expect(title).toMatch(/\sreadOnly=""/i);
+    });
+
     it("says what was typed couldn't be kept when an error comes with no draft", () => {
       const html = render({ error: { kind: "unreachable", field: "title" } });
 
@@ -273,6 +494,34 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(html).toMatch(
         new RegExp(`<button[^>]*type="submit"[^>]*>${escaped(m.recipeDelete)}</button>`),
       );
+    });
+
+    // The same content and look as the sheet: the icon, and the red button
+    // as wide as the column.
+    it("shows the recipe's icon and the red button, wide", () => {
+      expect(html).toMatch(/<img[^>]*alt=""/);
+      expect(html).toMatch(
+        new RegExp(
+          `<button type="submit"[^>]*bg-danger-button[^>]*w-full[^>]*>${escaped(m.recipeDelete)}</button>`,
+        ),
+      );
+    });
+
+    it("while deleting, says so on its button, and nothing else can be pressed", () => {
+      const html = whileWorking(
+        { label: m.workingDeleting, on: "/_serverFn/delete" },
+        <RecipeDeleteView
+          lang={lang}
+          messages={m}
+          action="/_serverFn/delete"
+          recipe={recipe}
+          error={undefined}
+        />,
+      );
+
+      expect(busyButton(html, m.workingDeleting)).toMatch(/aria-busy="true"/);
+      expect(html).toMatch(/<section[^>]*inert=""[^>]*aria-busy="true"/);
+      expect(html).toContain(`<p role="status" class="sr-only">${escaped(m.workingDeleting)}</p>`);
     });
 
     it("cancels with a link back to the recipe", () => {

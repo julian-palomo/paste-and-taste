@@ -1,60 +1,89 @@
 import type { Language, Messages } from "../i18n/i18n.ts";
+import { Button } from "../pieces/button.tsx";
+import { Card } from "../pieces/card.tsx";
+import { Sheet } from "../pieces/sheet.tsx";
+import { RecipeDeleteQuestion } from "./recipe-delete-view.tsx";
+import { RecipeIcon } from "./recipe-icon-view.tsx";
 import type { Recipe } from "./recipes.ts";
 
 const link = "text-accent underline underline-offset-4 transition-colors hover:text-text";
 
 // A recipe, calm and easy to read. Its own content carries its language,
 // which may not be the interface's: a recipe stays in the language it was
-// written in.
+// written in. Deleting asks first: a link to the question's page, which a
+// click opens in a sheet over this page once JavaScript runs.
 export function RecipeView({
   lang,
   messages,
   recipe,
+  deleteAction,
 }: {
   lang: Language;
   messages: Messages;
   recipe: Recipe;
+  deleteAction: string;
 }) {
   const content = recipe.language;
   return (
     <article className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4">
-        <a href={`/${lang}/recipes`} className={`text-small ${link}`}>
+      <div className="flex min-h-touch items-center">
+        <a href={`/${lang}/recipes`} className={`text-body ${link}`}>
           {messages.recipesHeading}
         </a>
-        <h1 lang={content}>{recipe.title}</h1>
-        {(recipe.servings || recipe.time) && (
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-body">
-            {recipe.servings && (
-              <div className="flex flex-col">
-                <dt className="text-small text-text-muted">{messages.recipeServings}</dt>
-                <dd lang={content}>{recipe.servings}</dd>
-              </div>
-            )}
-            {recipe.time && (
-              <div className="flex flex-col">
-                <dt className="text-small text-text-muted">{messages.recipeTime}</dt>
-                <dd lang={content}>{recipe.time}</dd>
-              </div>
-            )}
-          </dl>
-        )}
       </div>
+      <div className="flex flex-col items-center gap-4 text-center">
+        <RecipeIcon icon={recipe.icon} size="large" />
+        <h1 lang={content}>{recipe.title}</h1>
+      </div>
+      {(recipe.servings || recipe.time) && (
+        <dl className="grid grid-cols-2 gap-4 text-center">
+          {recipe.servings && (
+            <div className="flex flex-col gap-1 rounded-card bg-accent-soft p-4">
+              <dt className="text-small text-text-muted">{messages.recipeServings}</dt>
+              <dd className="font-display text-xl font-bold">{recipe.servings}</dd>
+            </div>
+          )}
+          {recipe.time && (
+            <div className="flex flex-col gap-1 rounded-card bg-accent-soft p-4">
+              <dt className="text-small text-text-muted">{messages.recipeTime}</dt>
+              <dd className="font-display text-xl font-bold">
+                {messages.recipeMinutes.replace("{minutes}", String(recipe.time))}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-xl font-bold">{messages.recipeIngredients}</h2>
-        <ul lang={content} className="flex list-disc flex-col gap-2 pl-6 text-body">
-          {recipe.ingredients.map((ingredient, i) => (
-            <li key={`${i}-${ingredient.name}`}>
-              {[ingredient.quantity, ingredient.unit, ingredient.name].filter(Boolean).join(" ")}
-            </li>
-          ))}
-        </ul>
+        <Card>
+          <ul lang={content} className="flex flex-col gap-3 text-body">
+            {recipe.ingredients.map((ingredient, i) => {
+              const amount = [ingredient.quantity, ingredient.unit].filter(Boolean).join(" ");
+              return (
+                <li key={`${i}-${ingredient.name}`}>
+                  {amount && <strong>{amount}</strong>}
+                  {amount ? ` ${ingredient.name}` : ingredient.name}
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-xl font-bold">{messages.recipeSteps}</h2>
-        <ol lang={content} className="flex list-decimal flex-col gap-3 pl-6 text-body">
+        {/* An <ol>, so a screen reader still counts the steps; the number in
+            its circle is only drawn. */}
+        <ol lang={content} className="flex flex-col gap-4 text-body">
           {recipe.steps.map((step, i) => (
-            <li key={`${i}-${step.slice(0, 12)}`}>{step}</li>
+            <li key={`${i}-${step.slice(0, 12)}`} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-accent-soft font-bold text-on-accent-soft"
+              >
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
           ))}
         </ol>
       </section>
@@ -66,15 +95,27 @@ export function RecipeView({
           </a>
         </p>
       )}
-      <a href={`/${lang}/recipes/${recipe.id}/edit`} className={`text-body ${link}`}>
-        {messages.recipeEdit}
-      </a>
-      {/* Apart from editing, last on the page. A link only to the question:
-          the delete itself is the confirmation's POST. */}
-      <div className="border-t border-border pt-6">
-        <a href={`/${lang}/recipes/${recipe.id}/delete`} className={`text-body ${link}`}>
-          {messages.recipeDelete}
-        </a>
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <Button kind="text" href={`/${lang}/recipes/${recipe.id}/edit`}>
+          {messages.recipeEdit}
+        </Button>
+        <Sheet
+          trigger={{
+            href: `/${lang}/recipes/${recipe.id}/delete`,
+            text: messages.recipeDelete,
+            kind: "danger-text",
+          }}
+          label={messages.recipeDeleteHeading}
+        >
+          <RecipeDeleteQuestion
+            lang={lang}
+            messages={messages}
+            action={deleteAction}
+            recipe={recipe}
+            error={undefined}
+            cancel="dialog"
+          />
+        </Sheet>
       </div>
     </article>
   );

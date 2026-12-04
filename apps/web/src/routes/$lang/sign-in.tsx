@@ -2,6 +2,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { pageHead } from "../../head.ts";
 import { messagesFor, parseLanguage } from "../../i18n/i18n.ts";
 import { keepErrorOnServer } from "../../layout/keep-error-on-server.ts";
+import { WorkingProvider } from "../../pieces/working.tsx";
 import { initialOf } from "../../session/signed-in-user.ts";
 import { PasskeyFirst, PasskeyRegister, PasskeySignIn } from "../../sign-in/passkey.tsx";
 import { parseErrorKind, parseNext } from "../../sign-in/relay.ts";
@@ -14,7 +15,6 @@ import {
 } from "../../sign-in/sign-in.functions.ts";
 import { SignInView } from "../../sign-in/sign-in-view.tsx";
 import { signUpByInvitation } from "../../sign-in/sign-up.ts";
-import { WorkingProvider } from "../../sign-in/working.tsx";
 
 // Outside development the loader's notFound() makes it the root's not-found
 // page, with status 404. ?error= and ?step= come from the page's address,

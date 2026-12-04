@@ -2,8 +2,9 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { pageHead } from "../../../../head.ts";
 import { messagesFor, parseLanguage } from "../../../../i18n/i18n.ts";
 import { keepErrorOnServer } from "../../../../layout/keep-error-on-server.ts";
+import { WorkingProvider } from "../../../../pieces/working.tsx";
 import { RecipeUnavailable, RecipeView } from "../../../../recipes/recipe-view.tsx";
-import { getRecipe } from "../../../../recipes/recipes.functions.ts";
+import { deleteRecipeForm, getRecipe } from "../../../../recipes/recipes.functions.ts";
 import { signInFor } from "../../../../recipes/recipes.ts";
 
 // An unknown recipe and another user's are the same not-found page.
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/$lang/recipes/$id/")({
     if (state.kind === "not-shown" || state.kind === "not-found") throw notFound();
     if (state.kind === "signed-out")
       throw redirect({ href: signInFor(params.lang, location.pathname) });
-    return { state, origin, account };
+    return { state, origin, account, app: { navigation: "none" } as const };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) => {
@@ -42,7 +43,14 @@ function RecipePage() {
   const { state } = Route.useLoaderData();
   const messages = messagesFor(lang);
   return state.kind === "ok" ? (
-    <RecipeView lang={lang} messages={messages} recipe={state.recipe} />
+    <WorkingProvider>
+      <RecipeView
+        lang={lang}
+        messages={messages}
+        recipe={state.recipe}
+        deleteAction={deleteRecipeForm.url}
+      />
+    </WorkingProvider>
   ) : (
     <RecipeUnavailable messages={messages} kind={state.kind} />
   );
