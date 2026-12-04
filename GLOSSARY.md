@@ -235,6 +235,12 @@ _Avoid_: style guide, storybook.
 
 ## Running the app
 
+**Backup** (copia de seguridad): An encrypted copy of a database, made once a
+day and kept 30 days, to bring the database back after a mistake. Only the
+owner's key reads one.\
+_Avoid_: copy (a recipe a user keeps), snapshot (Neon's own), dump (the file
+`pg_dump` writes, before it is encrypted).
+
 **Building page**: Production's home while the app isn't open: what the app
 is, and that it is being built. No form, and nothing about a visitor kept.\
 _Avoid_: coming soon, landing page (the landing page is `DESIGN.md`'s Portada).

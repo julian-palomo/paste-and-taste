@@ -10,7 +10,7 @@ goes red. Why it works this way is in the records for
 Each run is a chain of gates. Each job starts only when the one before it is
 green:
 
-1. **Checks**: the six jobs CI runs on a pull request (`ci.yml`, called as a
+1. **Checks**: the seven jobs CI runs on a pull request (`ci.yml`, called as a
    reusable workflow).
 2. **Deploy to preview**: the API. `wrangler deploy --env preview`, then the
    smoke script against the preview Worker, which must also answer that it is
@@ -578,10 +578,181 @@ your own terminal or the dashboard, and nothing it prints is pasted anywhere.
 
 Record the result on the pull request, with no address, code or value.
 
+### 8. Backups, and restoring one
+
+Preview's database holds the invited friends' accounts and recipes, so it is
+backed up once a day ([the record](adr/2026-12-03-database-backups.md)).
+`.github/workflows/backup.yml` runs at 03:00 UTC: `pg_dump` of preview's
+database, encrypted with [age](https://github.com/FiloSottile/age) to your
+public key as it is written, uploaded to a private R2 bucket, and deleted there
+after 30 days. Nothing readable touches the runner's disk, the log or an
+artifact; the log shows the server's major version, the copy's name and its
+size. Production joins with a second secret the day its login opens.
+
+**Setting it up.** Every step is yours, in your own terminal or the
+dashboards, and nothing it prints is pasted anywhere except the public key.
+Do steps 1 to 6 before the merge that brings the workflow: its schedule names
+the environment `backup`, and a workflow that names an environment GitHub
+doesn't have creates it, with no branch rule.
+
+1. **The age key pair**, on your Mac (`brew install age`):
+
+   ```bash
+   age-keygen -o backup-key.txt
+   ```
+
+   It prints `Public key: age1…`. That line, and only that line, goes in the
+   repo, as `.github/backup/recipient.txt`, through a pull request: it can only
+   encrypt. Put the whole of `backup-key.txt` in your password manager, then
+   delete the file. Without that key no backup can be read, by anyone.
+2. **The bucket**, in the Cloudflare dashboard, R2: create
+   `paste-and-taste-backups` with the **EU** jurisdiction. The jurisdiction
+   can't be changed after the bucket exists
+   ([R2's data location](https://developers.cloudflare.com/r2/reference/data-location/)),
+   and the privacy page says the backups are kept in the EU. In its settings,
+   add an object lifecycle rule that deletes objects 30 days after they are
+   uploaded. R2 deletes them typically within 24 hours of that
+   ([R2's object lifecycles](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)).
+3. **An R2 API token** with **Object Read & Write**, applied to that bucket
+   only. Keep its access key id, its secret access key and the bucket's EU S3
+   endpoint, `https://<ACCOUNT_ID>.eu.r2.cloudflarestorage.com`, for step 5.
+4. **A read-only role for the dump**, in preview's Neon project, so the job's
+   string can't change the database. Run it with preview's string, the role
+   that ran `db:migrate`:
+
+   ```bash
+   read -rs DATABASE_URL && export DATABASE_URL     # paste preview's string, then Enter; nothing shows
+   psql "$DATABASE_URL"
+   ```
+
+   Then, in `psql`, with a password of your own:
+
+   ```sql
+   CREATE ROLE backup_reader LOGIN PASSWORD '<a new password>';
+   GRANT pg_read_all_data TO backup_reader;
+   ```
+
+   [Neon's roles page](https://neon.com/docs/manage/roles) describes
+   `pg_read_all_data` as reading all tables, views and sequences. If the grant
+   is refused, `neon roles create --access read_only` is the CLI's way; if
+   that isn't open to you either, grant it by hand, still as the role that
+   runs the migrations, so that tables a later migration adds are readable
+   too:
+
+   ```sql
+   GRANT USAGE ON SCHEMA public, drizzle TO backup_reader;
+   GRANT SELECT ON ALL TABLES IN SCHEMA public, drizzle TO backup_reader;
+   GRANT SELECT ON ALL SEQUENCES IN SCHEMA public, drizzle TO backup_reader;
+   ALTER DEFAULT PRIVILEGES IN SCHEMA public, drizzle GRANT SELECT ON TABLES TO backup_reader;
+   ALTER DEFAULT PRIVILEGES IN SCHEMA public, drizzle GRANT SELECT ON SEQUENCES TO backup_reader;
+   ```
+
+   `public` holds the app's tables and `drizzle` holds
+   `__drizzle_migrations`, the record of which migrations ran. Then `\q` and
+   `unset DATABASE_URL`, and copy `backup_reader`'s direct string from
+   **Connect**, with **Connection pooling** off.
+5. **The GitHub environment `backup`**, as in step 1 of this page: **Selected
+   branches and tags**, `main` only. Its secrets:
+   - `PREVIEW_DATABASE_URL`: `backup_reader`'s string;
+   - `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`: the token's;
+   - `R2_ENDPOINT`: the EU endpoint.
+
+   It is an environment of its own, so the deploy jobs never see the R2 token
+   and the backup never sees the deploy token.
+6. **`Backup dry run`** in `main`'s required checks, next to the other six.
+   It runs `dump.sh` against made-up rows in a throwaway Postgres, with a
+   throwaway key, on every pull request: no secret and no R2.
+7. **One run by hand** (below), then the restore drill (below), once.
+
+**Running it by hand.** The **Actions** tab, workflow **Backup**, **Run
+workflow** on `main`. The last line of a good run is
+`backup: preview/<UTC date and time>.dump.age, <size> bytes, encrypted.`; the
+object is in the bucket under `preview/`. Each run's backup has its own name,
+so a run by hand never replaces an earlier one: run it before touching
+anything when something looks wrong, and the morning's backup is still
+there.
+
+**When it fails.** GitHub emails a scheduled run's failure to whoever last
+changed the workflow's `cron` line. Open the run: it names the step.
+
+- **`holds no age public key`:** `recipient.txt` is missing or wrong.
+- **At the install step, from `psql`:** `PREVIEW_DATABASE_URL` is missing,
+  wrong, or its role was removed.
+- **`the dump failed; nothing was uploaded`:** `pg_dump` or `age` failed; the
+  lines above it say which. Nothing was written to the bucket.
+- **At the upload:** the R2 token or `R2_ENDPOINT`.
+
+**Is it still running?** In a public repository GitHub turns a schedule off
+after 60 days with no activity in the repository. No run then fails, so no
+failure email comes either. Now
+and then, open the workflow **Backup** in the **Actions** tab and read the
+date of its last run. If GitHub has turned it off, the page says so and lets
+you enable it again.
+
+**What the R2 token can do.** It can read, write and delete objects in the
+bucket. A leaked token can't read a backup, which only your key decrypts, but
+it can delete them. The later answer is a bucket lock, which blocks deleting
+and overwriting for a set period, lifecycle rules included
+([R2's bucket locks](https://developers.cloudflare.com/r2/buckets/bucket-locks/));
+its period would then have to agree with the 30 days.
+
+**Restoring one.** Into a scratch database, never preview's or production's.
+Two things to know first:
+
+- **The restore brings back accounts deleted after the copy's date.** A
+  restored database used for anything but this check must have them deleted
+  again first.
+- **The target's PostgreSQL major version must be at least the copy's.** The
+  run's log prints preview's. `pg_restore` into an older server can fail on
+  what a newer one wrote.
+
+The steps:
+
+1. **Download the copy** from the bucket in the R2 dashboard, under
+   `preview/`.
+2. **Decrypt it**, with the key from your password manager saved to a file
+   for the moment:
+
+   ```bash
+   age --decrypt -i backup-key.txt <date and time>.dump.age > restore.dump
+   ```
+
+3. **Check development's version**, the target:
+
+   ```bash
+   read -rs DATABASE_URL && export DATABASE_URL     # paste development's string, then Enter; nothing shows
+   psql "$DATABASE_URL" -tA -c 'SHOW server_version'
+   ```
+
+   If it is older than preview's, restore into a Postgres on your Mac
+   instead (`brew install postgresql@<preview's major>`).
+4. **An empty database** in development's project, then the restore into it,
+   with a `pg_restore` of at least preview's major (macOS ships none:
+   `brew install postgresql@<major>`):
+
+   ```bash
+   psql "$DATABASE_URL" -c 'CREATE DATABASE restore_check'
+   read -rs RESTORE_URL && export RESTORE_URL       # the same string with restore_check as the database name, before any ?
+   pg_restore --no-owner --no-acl -d "$RESTORE_URL" restore.dump
+   ```
+
+5. **Read a recipe you added before the copy's date:**
+
+   ```bash
+   psql "$RESTORE_URL" -c 'SELECT title, created_at FROM recipe ORDER BY created_at DESC LIMIT 5'
+   ```
+
+6. **Clean up:** `psql "$DATABASE_URL" -c 'DROP DATABASE restore_check'`,
+   `unset DATABASE_URL RESTORE_URL`, and delete `restore.dump`,
+   `backup-key.txt` and the downloaded copy.
+
+Record on the pull request or issue that it worked, how old the copy was and
+how long the restore took, with no address or data.
+
 ## Reading a run
 
 The **Actions** tab, workflow **Deploy**. A run's graph has five boxes:
-`Checks` (open it to see the six jobs), `Deploy to preview`,
+`Checks` (open it to see the seven jobs), `Deploy to preview`,
 `Deploy web to preview`, `Deploy to production` and
 `Deploy web to production`.
 
