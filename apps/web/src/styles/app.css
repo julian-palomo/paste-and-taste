@@ -50,13 +50,16 @@
 }
 
 /* On <html>: a field that takes the focus by keyboard is scrolled clear of
-   the bar, never under it (WCAG 2.2, 2.4.11). */
+   the bar, never under it (WCAG 2.2, 2.4.11). The browser scrolls a focused
+   control only when it is out of the window, and lands its bottom here; a
+   taller control beside it in the same row, already in the window, isn't
+   scrolled. The 4rem keeps a step's text clear when its "Nº" lands here. */
 @utility scroll-pb-under-bar {
   scroll-padding-bottom: calc(
     var(--spacing-bar) +
     var(--spacing-bar-gap) +
     env(safe-area-inset-bottom) +
-    0.5rem
+    4rem
   );
 }
 

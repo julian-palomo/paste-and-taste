@@ -340,6 +340,17 @@ describe("the safe area", () => {
     },
   );
 
+  // The browser scrolls a focused control only when it is out of the window,
+  // and then lands its bottom at the scroll padding; a taller control beside
+  // it in the same row, a step's text beside its "Nº", is already in the
+  // window and isn't scrolled. The 4 rem above the bar keeps that one clear
+  // (a 105 px text beside a 54 px number).
+  it("scrolls a focused control 4 rem clear of the bar", () => {
+    expect(utility("scroll-pb-under-bar")).toMatch(
+      /env\(safe-area-inset-bottom\)\s*\+\s*4rem\s*\)/,
+    );
+  });
+
   // A phone with a notch, on its side: the page's padding and the bars'.
   it("pads the sides with the left and right insets too", () => {
     expect(utility("px-page")).toMatch(/env\(safe-area-inset-left\)/);
