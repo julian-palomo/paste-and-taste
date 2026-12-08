@@ -22,10 +22,15 @@ export type SignedRequest = {
   now: number;
 };
 
+// Whether a request's svix-timestamp is within the tolerance: the route asks
+// before it reads the body, and the signature asks again.
+export function withinTolerance(timestamp: string, now: number): boolean {
+  return /^\d+$/.test(timestamp) && Math.abs(now - Number(timestamp) * 1000) <= TOLERANCE_MS;
+}
+
 export async function verifySvixSignature(request: SignedRequest): Promise<boolean> {
   const { secret, id, timestamp, signature, body, now } = request;
-  if (!/^\d+$/.test(timestamp)) return false;
-  if (Math.abs(now - Number(timestamp) * 1000) > TOLERANCE_MS) return false;
+  if (!withinTolerance(timestamp, now)) return false;
   if (!secret.startsWith(PREFIX)) return false;
   const keyBytes = fromBase64(secret.slice(PREFIX.length));
   if (!keyBytes) return false;

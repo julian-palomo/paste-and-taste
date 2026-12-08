@@ -126,7 +126,9 @@ and the contract test, but its body is documented by `description` only,
 with no zod schema, because the signature is computed over the raw bytes
 (`c.req.text()`) and a zod body would parse them first. An unsigned request,
 or one whose timestamp is out of tolerance, is a 401 and nothing else
-happens. It answers 200 only once its work is handed over, and a 5xx when it
+happens; what can be refused without the body (no signature headers, a
+timestamp out of tolerance, a declared size beyond any event's) is refused
+before the body is read. It answers 200 only once its work is handed over, and a 5xx when it
 can't be, so the sender's retries are the queue. Without its signing secret
 (development only, since a deployed API won't start without it) it answers
 503 naming it. What a webhook passes on leaves the app's systems, so only

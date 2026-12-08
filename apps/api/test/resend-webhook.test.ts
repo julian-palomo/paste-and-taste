@@ -255,3 +255,68 @@ describe("in development without the signing secret", () => {
     );
   });
 });
+
+// Anyone can call the route, so what can be refused without the body is
+// refused before it is read: no headers, a timestamp out of tolerance, or a
+// declared size far beyond any event's. The answer is the same 401.
+describe("a request refused before its body is read", () => {
+  // A body that records whether anything pulled from it.
+  function watchedBody(text: string) {
+    let read = false;
+    // highWaterMark 0: a stream pulls as soon as it's made to fill its queue,
+    // so with the default it would count as read before anyone read it.
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          read = true;
+          controller.enqueue(new TextEncoder().encode(text));
+          controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    return { stream, wasRead: () => read };
+  }
+
+  const send = (headers: Record<string, string>, body: ReadableStream<Uint8Array>) =>
+    appWith(recordingAlerts().sender).request("/webhooks/resend", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body,
+      duplex: "half",
+    } as RequestInit);
+
+  it.each([
+    ["no svix headers", () => ({})],
+    [
+      "a timestamp out of tolerance",
+      (text: string) => sign(text, { at: Date.now() - 10 * 60 * 1000 }),
+    ],
+    [
+      "a declared size beyond any event's",
+      (text: string) => ({ ...sign(text), "content-length": String(1024 * 1024) }),
+    ],
+  ])("with %s answers 401 without reading the body", async (_, headers) => {
+    logs();
+    const text = bounced();
+    const { stream, wasRead } = watchedBody(text);
+
+    const response = await send(headers(text), stream);
+
+    expect(response.status).toBe(401);
+    expect(wasRead()).toBe(false);
+  });
+
+  // A body that turns out bigger than declared, or never declared, is still
+  // refused once read past the limit.
+  it("answers 401 to a body over the limit with no size declared", async () => {
+    const { sender, sent } = recordingAlerts();
+    logs();
+    const text = event("email.bounced", { padding: "x".repeat(70 * 1024) });
+
+    const response = await post(appWith(sender), text, sign(text));
+
+    expect(response.status).toBe(401);
+    expect(sent).toEqual([]);
+  });
+});
