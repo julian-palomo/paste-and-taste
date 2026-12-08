@@ -29,7 +29,10 @@ const waitingLook =
 
 // A button. `type` has no default: HTML's is "submit", so a button written
 // without one would submit its form by accident. `wide` makes it as wide as
-// its column, for the one main action of a step. With `href` it is a link
+// its column, for the one main action of a step. `size="bar"` is for a button
+// fixed inside a floating bar: it takes the touch target's 48 px in place of
+// the control's 54, which the bar's 56 couldn't hold, and fills what the bar
+// leaves beside its other actions. With `href` it is a link
 // that looks the same, for an action that opens a page: it works with no
 // JavaScript. A link is never disabled, so its states drop `enabled:` and
 // `disabled:`. `busy` is the working state of an action that waits on the
@@ -37,7 +40,7 @@ const waitingLook =
 // its own, shows a spinner after a second, and isn't disabled, which would
 // turn it dashed; its step, made inert, is what stops a second press.
 export function Button(
-  props: { kind: keyof typeof kinds; wide?: boolean; children: ReactNode } & (
+  props: { kind: keyof typeof kinds; wide?: boolean; size?: "bar"; children: ReactNode } & (
     | {
         type: "submit" | "button";
         disabled?: boolean;
@@ -56,10 +59,12 @@ export function Button(
       }
   ),
 ) {
-  const { kind, wide, children } = props;
-  const width = wide ? " w-full" : "";
+  const { kind, wide, size, children } = props;
+  const look =
+    size === "bar" ? `${kinds[kind].replace("h-control", "h-touch")} flex-1 min-w-0` : kinds[kind];
+  const width = wide && size !== "bar" ? " w-full" : "";
   if (props.href !== undefined) {
-    const link = kinds[kind]
+    const link = look
       .split(" ")
       .filter((name) => !name.startsWith("disabled:"))
       .map((name) => name.replace(/^enabled:/, "").replace(/^not-aria-disabled:/, ""))
@@ -83,7 +88,7 @@ export function Button(
       aria-busy={props.busy ? true : undefined}
       aria-disabled={props.waiting ? true : undefined}
       onClick={props.onClick}
-      className={`${shared} ${kinds[kind]}${width}${props.busy ? " relative" : ""} enabled:not-aria-disabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted ${waitingLook}`}
+      className={`${shared} ${look}${width}${props.busy ? " relative" : ""} enabled:not-aria-disabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted ${waitingLook}`}
     >
       {props.busy === undefined ? (
         children

@@ -25,6 +25,7 @@
   "showcaseMain": "Main",
   "showcaseMainWorking": "Main, working",
   "showcaseWorking": "One moment…",
+  "showcaseInBar": "Main, in a floating bar beside a text action",
   "showcaseMainWaiting": "Main, waiting for something typed",
   "showcaseMainDisabled": "Main, disabled",
   "showcaseSecondary": "Secondary",

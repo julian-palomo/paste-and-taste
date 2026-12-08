@@ -431,16 +431,28 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       }
     });
 
-    it("saves with the main button in a bar at the bottom, and cancels as text", () => {
+    // The save bar floats as a pill over the form's bottom (DESIGN.md,
+    // section 5): "Cancelar" as text at its left, "Guardar receta" filling
+    // the rest at the bar's height.
+    it("saves from a floating bar: Cancelar at its left, then Guardar receta", () => {
       const html = render();
+      const bar =
+        /<div class="(?=[^"]*\bfixed\b)(?=[^"]*\bbottom-float\b)[^"]*"><div class="(?=[^"]*\bmax-w-3xl\b)(?=[^"]*\bpx-page\b)[^"]*"><div class="([^"]*)">(.*?)<\/div><\/div><\/div>/.exec(
+          html,
+        );
+      const pill = bar?.[1]?.split(" ") ?? [];
+      const inside = bar?.[2] ?? "";
+      const cancel = inside.indexOf(`>${escaped(m.recipeFormCancel)}</a>`);
+      const save = inside.indexOf(`>${escaped(m.recipeFormSave)}</button>`);
 
-      expect(html).toMatch(
-        new RegExp(
-          `<button type="submit"[^>]*bg-main-button[^>]*w-full[^>]*>${escaped(m.recipeFormSave)}</button>`,
-        ),
+      expect(pill).toEqual(
+        expect.arrayContaining(["h-bar", "rounded-control", "bg-surface-raised", "shadow-float"]),
       );
-      expect(html).toMatch(
-        new RegExp(`href="/${lang}/recipes"[^>]*>${escaped(m.recipeFormCancel)}</a>`),
+      expect(cancel).toBeGreaterThan(-1);
+      expect(save).toBeGreaterThan(cancel);
+      expect(inside).toMatch(new RegExp(`<a href="/${lang}/recipes" class="[^"]*\\bshrink-0\\b`));
+      expect(inside).toMatch(
+        /<button type="submit" class="(?=[^"]*\bh-touch\b)(?=[^"]*\bflex-1\b)(?![^"]*\bw-full\b)[^"]*bg-main-button/,
       );
     });
 
