@@ -264,8 +264,11 @@ and one small highlight. The reference drawings are in
   and `plate` when none fits (decided on design round 15).
 - `utensils/`: wooden spoon, pot, apron, salt shaker, oil cruet, mortar, pan
   with an egg, oven mitt, and the plate: a recipe's icon when no ingredient
-  fits, flat, a cream rim and well with a highlight (approved by the owner on
-  3 December 2026, issue #134).
+  fits, a smaller cream plate with a green ring on its rim, a fork at its left
+  and a knife at its right, so it reads as a plate and not a circle (chosen by
+  the owner on 8 December 2026 of four drawings, issue #152, after "se ve muy
+  feo, podemos ponerle unos cubiertos a los lados"). On the icon's tile, the
+  cutlery is at least 3.06:1 in light and 3.13:1 in dark.
 
 A screen that shows a drawing uses its copy in `apps/web/src/drawings/`, kept
 byte for byte equal to the reference here by `apps/web/test/drawings.test.ts`.
