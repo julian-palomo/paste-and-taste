@@ -149,6 +149,7 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             type="text"
             inputMode="numeric"
             suffix={messages.recipeFormTimeUnit}
+            defaultValue="45"
           />
         </State>
         <State name={messages.showcaseLongLabel}>

@@ -155,6 +155,21 @@ describe("TextField's suffix and row", () => {
     expect(input).toMatch(/\sinputmode="numeric"/i);
   });
 
+  // A half-width field has no room for its resting label and its unit side
+  // by side ("Raciones" and "personas"), so the unit shows once the label
+  // floats: the field has the focus, holds text, or is filled by the browser.
+  // Hidden, it is still read out with the field through aria-describedby.
+  it("shows its suffix only once the label floats", () => {
+    const html = renderToString(
+      <TextField label="Raciones" name="servings" type="text" suffix="personas" />,
+    );
+    const suffix = /<span id="[^"]*-suffix" class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(suffix).toContain("group-has-placeholder-shown:invisible");
+    expect(suffix).toContain("group-has-autofill:visible");
+    expect(suffix).toContain("group-has-focus:visible");
+  });
+
   // A field in a row of a fieldset keeps its own label inside, and is named
   // by it and then the row's legend, so each row's fields differ in a screen
   // reader's list ("Unidad Ingrediente 1").

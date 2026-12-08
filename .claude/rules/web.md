@@ -275,7 +275,8 @@ border by CSS alone, from the box's `group-has-*` on the input's
 `:placeholder-shown`, `:autofill` and `:focus`, its placeholder always a
 space; the floated label's cut assumes the field sits on the page's
 `surface`; `readOnly`, `shortCode` for a short code of a fixed length, shown
-centred and spaced by `tracking-code`, a `suffix` written inside it, `row` for
+centred and spaced by `tracking-code`, a `suffix` written inside it and shown
+once the label floats, `row` for
 a field in a fieldset's row, named by its label and the row's legend, and its
 error, `FieldError`, centred on one line or two, which a feature's own field,
 such as the recipe form's text area, uses too; `app.css` keeps an autofilled

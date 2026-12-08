@@ -22,7 +22,8 @@ import { useId } from "react";
 // autoFocus into the server's HTML as autofocus, so a field given the focus
 // has it before any JavaScript runs.
 // A unit (`suffix`, such as "min") is written inside the field, after what
-// is typed, and read out with it. With `row` the field is one of a row of
+// is typed, and read out with it. It shows once the label floats: a half-width
+// field has no room for its resting label and its unit side by side. With `row` the field is one of a row of
 // fields in a fieldset: it takes the row's look, and is named by its label
 // and then the row's legend, so each row's fields differ for a screen reader.
 export function TextField({
@@ -108,7 +109,7 @@ export function TextField({
         <label
           id={labelId}
           htmlFor={id}
-          className={`pointer-events-none absolute top-0 flex -translate-y-1/2 transition-all duration-base ease-standard group-has-placeholder-shown:top-1/2 group-has-autofill:top-0 group-has-focus:top-0 ${row ? "left-2" : "left-4"} ${suffix ? "right-19" : row ? "right-2" : "right-4"}`}
+          className={`pointer-events-none absolute top-0 flex -translate-y-1/2 transition-all duration-base ease-standard group-has-placeholder-shown:top-1/2 group-has-autofill:top-0 group-has-focus:top-0 ${row ? "inset-x-2" : "inset-x-4"}`}
         >
           <span
             className={`min-w-0 truncate rounded-row bg-linear-to-b from-surface from-50% to-surface-raised to-50% px-1 font-bold text-label ${floatedColour} transition-all duration-base ease-standard group-has-placeholder-shown:bg-none group-has-placeholder-shown:font-normal group-has-placeholder-shown:text-body ${readOnly || disabled || !error ? "group-has-placeholder-shown:text-text-muted" : ""} group-has-autofill:bg-linear-to-b group-has-autofill:font-bold group-has-autofill:text-label group-has-focus:bg-linear-to-b group-has-focus:font-bold group-has-focus:text-label`}
@@ -119,7 +120,7 @@ export function TextField({
         {suffix && (
           <span
             id={suffixId}
-            className="pointer-events-none absolute inset-y-0 right-5 flex items-center text-body text-text-muted"
+            className="pointer-events-none absolute inset-y-0 right-5 flex items-center text-body text-text-muted group-has-placeholder-shown:invisible group-has-autofill:visible group-has-focus:visible"
           >
             {suffix}
           </span>

@@ -632,7 +632,8 @@ them (issue #134):
   the recipe will have and "Cambiar", which opens every icon as a tile, the
   dashed "Automático" first (with JavaScript the line follows the tile
   picked); "Raciones" and "Tiempo" side by side with "personas" and "min"
-  inside the field; "De dónde viene"; each ingredient two lines, its "Nº" at
+  inside the field, shown once its label floats, since a half-width field has
+  no room for its resting label and its unit side by side (issue #152); "De dónde viene"; each ingredient two lines, its "Nº" at
   the left of both, "Cantidad" (100px) and "Unidad" on the first and
   "Ingrediente" at full width on the second, so what is typed is read whole
   at 390px, with a 2px line in the border colour between one ingredient and
