@@ -120,13 +120,27 @@ puts the code in the request's outbox (`src/login/outbox.ts`); `POST
 closed, through the `CodeSender` that `chooseCodeSender` picked. A failure
 answers 502.
 
+**A webhook checks its signature before it reads a word.** `src/webhooks/`
+is the model: the route is a `createRoute` like any other, in the document
+and the contract test, but its body is documented by `description` only,
+with no zod schema, because the signature is computed over the raw bytes
+(`c.req.text()`) and a zod body would parse them first. An unsigned request,
+or one whose timestamp is out of tolerance, is a 401 and nothing else
+happens. It answers 200 only once its work is handed over, and a 5xx when it
+can't be, so the sender's retries are the queue. Without its signing secret
+(development only, since a deployed API won't start without it) it answers
+503 naming it. What a webhook passes on leaves the app's systems, so only
+short words do (`resend-event.ts`), never an address or a sender's free
+text.
+
 **Where the login runs** is `loginRunsIn` (`src/login/login-environments.ts`),
 the one list of environments: development and preview. `loginIsMounted`
 asks it for the routes and the cron, and the web app imports it through the
 package's `./login-environments` export, so that file imports nothing.
 Outside development, where it runs, `createApp` refuses to start without
-`BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `PASSKEY_RP_ID` and
-`PASSKEY_ORIGIN`, naming each one missing. The smoke
+`BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `PASSKEY_RP_ID`, `PASSKEY_ORIGIN`,
+`RESEND_WEBHOOK_SECRET` and `ALERT_EMAIL_TO`, naming each one missing, and
+without the `ALERT_EMAIL` binding. The smoke
 (`src/smoke/check-api.ts`) asks `/login/session` by the same rule.
 
 **Work on a schedule.** The Worker's Cron Trigger (`wrangler.jsonc`) runs

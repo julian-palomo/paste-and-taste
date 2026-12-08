@@ -111,6 +111,13 @@ was not tried. If the first deploy with the binding fails naming a Hyperdrive
 permission, add "Hyperdrive Read" to the account policy and re-run the job.
 Preview deploys first, so production is untouched until then.
 
+Preview's API has a `send_email` binding, `ALERT_EMAIL`, for the alert on
+failed sign-in emails. [Cloudflare's roles page](https://developers.cloudflare.com/workers/authorization/workers/)
+names no permission for it, and deploying it with this token was not tried:
+if the first deploy with it fails naming an Email Routing or Email Sending
+permission, add that row to the account or zone policy and re-run the job.
+Preview deploys first, so production is untouched until then.
+
 The web app's Workers use the same token. A Service binding needs no
 permission of its own:
 [Cloudflare's roles page](https://developers.cloudflare.com/workers/authorization/workers/)
@@ -454,9 +461,65 @@ anywhere.
    isn't in spam. A 502 means Resend refused it: the terminal shows one line
    with Resend's status and error name.
 6. **Watching it.** Resend's dashboard, **Metrics**, shows the bounce rate,
-   which Resend asks to keep under 4%. An alert by webhook is an issue of its
-   own, not part of the login's deploy
-   ([the record](adr/2026-12-01-the-login-runs-in-preview.md)).
+   which Resend asks to keep under 4%. When a sign-in email fails, bounces,
+   is delayed, suppressed or marked as spam, Resend calls the API's webhook
+   and you get an email
+   ([the record](adr/2026-12-08-alerts-on-failed-sign-in-emails.md)): the
+   event, its reason, the environment, the time and Resend's email id, never
+   the address. Set it up **before merging** the pull request that brings it
+   to preview: without its two secrets, preview's API won't start, and the
+   deploy's smoke fails. Every step is yours, in your own terminal and
+   dashboards, and nothing it prints is pasted anywhere.
+
+   1. **Where the alert goes.** In Cloudflare, `pasteandtaste.app`, **Email**,
+      **Email Routing**, **Destination addresses**: your address must be
+      there and verified (privacy@ forwards to it already; if it isn't
+      listed, add it and open the verification email). Then put it on
+      preview's Worker:
+
+      ```bash
+      pnpm -C apps/api exec wrangler secret put ALERT_EMAIL_TO --env preview   # type your address when asked
+      ```
+
+   2. **The webhook.** In Resend, **Webhooks**, **Add endpoint**: the address
+      `https://api.preview.pasteandtaste.app/webhooks/resend` and the five
+      events `email.failed`, `email.bounced`, `email.delivery_delayed`,
+      `email.complained` and `email.suppressed`. The free plan has one
+      endpoint, and it hears every email the account sends, every
+      environment's. Copy its **Signing secret** (`whsec_…`), then:
+
+      ```bash
+      pnpm -C apps/api exec wrangler secret put RESEND_WEBHOOK_SECRET --env preview   # paste it when asked
+      pnpm -C apps/api exec wrangler secret list --env preview
+      ```
+
+      The list shows both names among preview's secrets, never their values.
+   3. **After the merge's deploy, the check.** Preview sends a code only to an
+      invited address, so invite Resend's test address first, then ask for a
+      code for it on `https://preview.pasteandtaste.app/es/sign-in`:
+
+      ```bash
+      read -rs DATABASE_URL && export DATABASE_URL     # paste preview's string, then Enter; nothing shows
+      pnpm -C apps/api invite add                      # bounced@resend.dev
+      ```
+
+      `bounced@resend.dev` bounces on purpose ("SMTP 550 5.1.1 (Unknown
+      User)") without harming the domain's reputation, but it counts against
+      the day's 100 emails ([Resend's test addresses](https://resend.com/docs/dashboard/emails/send-test-emails)).
+      Within minutes an email arrives: `Paste & Taste: email.bounced in
+      preview`, reason `Permanent/…`. Then `pnpm -C apps/api invite remove`
+      the same address, and `unset DATABASE_URL`.
+   4. **When no alert comes.** Resend's **Webhooks** page shows each
+      delivery and its answer: a 401 is the signing secret (step 2 again); a
+      502 is the email to you, which Workers Logs shows as `Resend alert not
+      sent` with Cloudflare's reason (step 1). Resend tries a failed
+      delivery again for about a day, then disables the endpoint and emails
+      the team.
+
+   The day production's login opens, the endpoint's address moves to
+   `https://api.pasteandtaste.app/webhooks/resend`, which then alerts for
+   every environment, and production gets its `send_email` binding and the
+   two secrets.
 
 #### Moving the sender from the `mail` subdomain
 
@@ -550,6 +613,8 @@ your own terminal or the dashboard, and nothing it prints is pasted anywhere.
      says (**Sending access**, limited to `pasteandtaste.app`), apart from
      development's, so either can be revoked alone.
    - **The check:** the list shows both names, never their values.
+   - **The alert on failed sign-in emails** adds two more,
+     `RESEND_WEBHOOK_SECRET` and `ALERT_EMAIL_TO`: section 6, step 6.
 
    Each `secret put` deploys a new version of the Worker at once, with the
    code already there, which doesn't use them yet

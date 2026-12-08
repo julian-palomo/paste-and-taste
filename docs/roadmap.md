@@ -63,8 +63,10 @@ needs, and a phase gets its issues when it is next.
    rule for where it runs; production keeps it off until launch
    ([the record](adr/2026-12-01-the-login-runs-in-preview.md)). Since #139 a
    session keeps no IP address or browser
-   ([the record](adr/2026-12-02-sessions-keep-no-ip-or-browser.md)). The Resend
-   webhook that alerts on failed and bounced emails is an issue of its own.
+   ([the record](adr/2026-12-02-sessions-keep-no-ip-or-browser.md)). Since
+   #154 a sign-in email that fails or bounces alerts the owner, from Resend's
+   webhook, by an email through Cloudflare
+   ([the record](adr/2026-12-08-alerts-on-failed-sign-in-emails.md)).
    The first table, a user's recipes, holds each recipe's copy owner; who
    else may see a recipe comes with sending and sharing, in their own issue
    ([the record](adr/2026-11-24-friends-groups-and-copies.md)).
