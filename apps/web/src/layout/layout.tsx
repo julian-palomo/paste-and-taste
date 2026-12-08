@@ -47,8 +47,14 @@ export function Layout({
     return (
       <PageContext value={{ lang, path }}>
         <div className="relative mx-auto flex min-h-dvh w-full max-w-3xl flex-col">
-          {avatar && <div className="absolute top-3 right-4">{avatar}</div>}
-          <main className={`w-full flex-1 px-4 pt-5 ${navigation === false ? "pb-8" : "pb-28"}`}>
+          {avatar && (
+            <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-end px-page">
+              <div className="pointer-events-auto">{avatar}</div>
+            </div>
+          )}
+          <main
+            className={`w-full flex-1 px-page pt-5 ${navigation === false ? "pb-8" : "pb-under-bar"}`}
+          >
             {children}
           </main>
           {navigation !== false && (
@@ -62,7 +68,7 @@ export function Layout({
     <PageContext value={{ lang, path }}>
       <div className="flex min-h-dvh flex-col">
         <header className="border-b border-border">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-page py-3">
             <a href={`/${lang}`} className="font-display font-extrabold text-text">
               {messages.appName}
             </a>
@@ -79,7 +85,7 @@ export function Layout({
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-3xl flex-1 px-page py-8">{children}</main>
       </div>
     </PageContext>
   );

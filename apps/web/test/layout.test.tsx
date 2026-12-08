@@ -122,6 +122,30 @@ describe.each(["en", "es"] as const)("a signed-in app screen in %s", (lang) => {
     expect(nav(render("none"))).not.toContain("aria-current");
   });
 
+  // A pill over the bottom of the page (DESIGN.md, section 5): capped at the
+  // page's column and centred, so a wide screen gets the column's width and a
+  // phone the screen less 16 px and its insets at each side.
+  it("floats the bottom navigation as a pill over the page", () => {
+    const html = render("recipes");
+    const navTag = /<nav[^>]*>/.exec(html)?.[0] ?? "";
+    const classes = (tag: string) => /class="([^"]*)"/.exec(tag)?.[1]?.split(" ") ?? [];
+
+    expect(html).toMatch(
+      /<div class="(?=[^"]*\bfixed\b)(?=[^"]*\binset-x-0\b)(?=[^"]*\bbottom-float\b)[^"]*"><div class="(?=[^"]*\bmax-w-3xl\b)(?=[^"]*\bpx-page\b)[^"]*"><nav/,
+    );
+    expect(classes(navTag)).toEqual(
+      expect.arrayContaining(["h-bar", "rounded-control", "bg-surface-raised", "shadow-float"]),
+    );
+    expect(classes(navTag).filter((name) => name.startsWith("border"))).toEqual([]);
+  });
+
+  it("gives each place its share of the bar", () => {
+    const items = [...(nav(render("recipes")) ?? "").matchAll(/<li[^>]*>/g)].map(([tag]) => tag);
+
+    expect(items).toHaveLength(2);
+    for (const item of items) expect(item).toMatch(/class="[^"]*\bflex-1\b/);
+  });
+
   // The form and the delete page: their own bar, or a question.
   it("has no bottom navigation and no avatar on the form or the delete page", () => {
     const html = render(false, false);
@@ -142,4 +166,22 @@ it("a page that isn't an app screen has no bottom navigation", () => {
   expect(html).toMatch(/hreflang="en"/i);
   expect(html).toContain('href="/es/account"');
   expect(html).not.toContain("<nav");
+});
+
+// With viewport-fit=cover a phone on its side lays the page out under its
+// notch: the page's 16 px at each side take the insets too (px-page).
+describe("the page's side padding", () => {
+  it.each([
+    ["an app screen", { navigation: "recipes" as const }],
+    ["any other page", undefined],
+  ])("on %s keeps clear of a notch at the side", (_, app) => {
+    const html = renderToString(
+      <Layout lang="es" path="/es/recipes" {...(app ? { app } : {})}>
+        <h1>Página</h1>
+      </Layout>,
+    );
+
+    expect(html).toMatch(/<main class="[^"]*\bpx-page\b/);
+    expect(/<main class="([^"]*)"/.exec(html)?.[1]).not.toMatch(/\bpx-4\b/);
+  });
 });
