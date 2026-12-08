@@ -190,7 +190,8 @@ between one ingredient and the next; a step's "Nº" is named the same way. The i
 in a `<details>` (`src/recipes/icon-choice.tsx`), "Automático" (`""`, the
 API's guess) first; only a name in `RECIPE_ICONS` is kept, and the draft
 carries it. With JavaScript the line above it follows the tile picked.
-"Guardar receta" sits in a bar fixed at the bottom. A recipe keeps its own language:
+"Guardar receta" sits in the save bar, floating at the bottom, with
+"Cancelar" at its left. A recipe keeps its own language:
 a new one takes the page's, an edited one sends back its own from a hidden
 field, and its content carries its `lang`, which may not be the interface's.
 A recipe's page links to `/<id>/delete`, which only reads the recipe: the
@@ -235,10 +236,21 @@ no header: the avatar sits at the top right, beside the page's first row, and
 the bottom navigation (`src/layout/bottom-navigation.tsx`) holds "Mis
 recetas" and "Añadir", with `"recipes"` current on the list, `"none"` on a
 recipe and the account, and `false`, no navigation and no avatar, on the form
-(its own bar holds "Guardar receta") and the delete page (a question). An
-app screen's `<html>` keeps `scroll-pb-36` (`scrollPaddingOf`), so a field
-that takes the focus by keyboard is scrolled clear of the fixed bars, never
-under them (WCAG 2.2, 2.4.11). Any
+(`saveBar: true`: its own bar holds "Guardar receta") and the delete page (a
+question). Both bars float (DESIGN.md, section 5): a full-width
+`pointer-events-none` fixed layer at `bottom-float`, the page's column
+(`max-w-3xl px-page`) inside it, and the pill (`h-bar`, `shadow-float`)
+inside that, so a wide screen keeps them at the column's width and taps
+beside them reach the page. A screen with a bar (`hasBar`) gets
+`pb-under-bar` on `<main>`, so its last content scrolls clear, and
+`scroll-pb-under-bar` on `<html>` (`scrollPaddingOf`), so a field that takes
+the focus by keyboard is scrolled clear of the bar, never under it (WCAG 2.2,
+2.4.11); the delete page gets neither. The browser scrolls a focused control
+only when it is out of the window, so the scroll padding's 4rem is what
+keeps a taller control beside it in a row clear. Every page has
+`viewport-fit=cover` (`VIEWPORT`, `src/head.ts`), so the bars, `<main>` and
+the header take the safe-area insets themselves (`bottom-float`, `px-page`
+in `app.css`). Any
 other page keeps the header, with the avatar when its loader returns
 `account`: the sign-in does.
 
@@ -266,7 +278,9 @@ to a screen meets them, and a plan that touches a screen lists each screen it
 changes with how it meets each rule, or which it breaks and why.
 
 **Shared pieces live in `src/pieces/`**: the button (main, secondary,
-danger, text or danger-text, `wide` to span its column, `href` for a link
+danger, text or danger-text, `wide` to span its column, `size="bar"` for a
+button fixed in a floating bar, 48px tall and filling what the bar leaves,
+`href` for a link
 that looks the same and opens a page, `busy` for its working state, its words
 laid over its own and the spinner hanging off them, taking no room, and
 `waiting` for `aria-disabled` with the disabled look), the text field
