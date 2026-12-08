@@ -15,6 +15,12 @@ import { createPostgresRecipesRepository } from "./recipes/postgres-recipes.repo
 import { recipesRoutes } from "./recipes/recipes.routes.ts";
 import { createRecipesService } from "./recipes/recipes.service.ts";
 import { wakeRoutes } from "./wake/wake.routes.ts";
+import {
+  type AlertEmailBinding,
+  type AlertSender,
+  chooseAlertSender,
+} from "./webhooks/alert-sender.ts";
+import { webhooksRoutes } from "./webhooks/webhooks.routes.ts";
 
 // The path other workspaces import to build the app (package.json, "./app"),
 // so what they need to call createApp is exported from here. The other,
@@ -22,9 +28,15 @@ import { wakeRoutes } from "./wake/wake.routes.ts";
 export { type DatabaseSource, noDatabase } from "./database/database.ts";
 
 // What a caller may choose instead of the default. Tests pass a sender that
-// keeps the codes, and a daily ceiling on codes of their own; everywhere else
-// the default applies.
-type AppOptions = { codeSender?: CodeSender; codesPerDay?: number };
+// keeps the codes, a daily ceiling on codes and an alert sender of their own;
+// everywhere else the default applies. The Worker passes its send_email
+// binding, which only src/worker.ts reads.
+type AppOptions = {
+  codeSender?: CodeSender;
+  codesPerDay?: number;
+  alertSender?: AlertSender;
+  alertEmail?: AlertEmailBinding | undefined;
+};
 
 // The composition root, with createScheduledWork below for the cron: the
 // only places that read the raw variables or create a dependency. Everything a module needs is created here and passed
@@ -64,6 +76,14 @@ export function createApp(
         codesPerDay: { ...LIMITS.codesPerDay, max: options.codesPerDay ?? LIMITS.codesPerDay.max },
       }),
     );
+    // What Resend says about the sign-in emails, where they are sent from.
+    app.route(
+      "/webhooks",
+      webhooksRoutes({
+        secret: config.RESEND_WEBHOOK_SECRET,
+        alertSender: options.alertSender ?? chooseAlertSender(config, options.alertEmail),
+      }),
+    );
     // A user's recipes need a session, so they run where the login does.
     app.route(
       "/recipes",
@@ -94,6 +114,8 @@ const DEPLOYED_LOGIN_SETTINGS = [
   "RESEND_API_KEY",
   "PASSKEY_RP_ID",
   "PASSKEY_ORIGIN",
+  "RESEND_WEBHOOK_SECRET",
+  "ALERT_EMAIL_TO",
 ] as const;
 
 function requireLoginSettings(config: AppConfig): void {

@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Validator } from "@cfworker/json-schema";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -20,8 +21,10 @@ afterAll(async () => {
 // The login's settings and a sender that keeps the codes, so the login
 // routes can succeed too.
 const recorder = recordingSender();
+// A made-up signing secret, so the webhook's request can be signed below.
+const WEBHOOK_SECRET = `whsec_${Buffer.from("contract-webhook-secret").toString("base64")}`;
 const app = createApp(
-  { APP_ENV: "development", ...LOGIN_SETTINGS },
+  { APP_ENV: "development", ...LOGIN_SETTINGS, RESEND_WEBHOOK_SECRET: WEBHOOK_SECRET },
   { connectionString: () => postgres.connectionString },
   { codeSender: recorder.sender },
 );
@@ -111,6 +114,33 @@ const successfulRequests: Record<string, SuccessfulRequest | (() => Promise<Succ
     path: "/login/sign-out",
     init: { headers: { cookie: await signedInCookie() } },
   }),
+  // Signed as Resend signs it, through Svix, with Node's own HMAC. A delivered
+  // email needs no alert, so it answers 200 with nothing sent.
+  "post /webhooks/resend": () => {
+    const body = JSON.stringify({
+      type: "email.delivered",
+      created_at: new Date().toISOString(),
+      data: { email_id: "contract-email", tags: { environment: "development" } },
+    });
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const key = Buffer.from(WEBHOOK_SECRET.slice("whsec_".length), "base64");
+    const signature = createHmac("sha256", key)
+      .update(`msg_contract.${timestamp}.${body}`)
+      .digest("base64");
+    return Promise.resolve({
+      path: "/webhooks/resend",
+      init: {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "svix-id": "msg_contract",
+          "svix-timestamp": timestamp,
+          "svix-signature": `v1,${signature}`,
+        },
+        body,
+      },
+    });
+  },
   "delete /login/account": async () => ({
     path: "/login/account",
     init: { headers: { cookie: await signedInCookie() } },

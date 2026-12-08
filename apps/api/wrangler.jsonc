@@ -72,7 +72,12 @@
       "routes": [{ "pattern": "api.preview.pasteandtaste.app", "custom_domain": true }],
       "workers_dev": false,
       "preview_urls": false,
-      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "daeae46a631b44e699cce29f60621d58" }]
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "daeae46a631b44e699cce29f60621d58" }],
+      // The alert on failed sign-in emails, to the owner's address verified in
+      // Cloudflare. The address is the secret ALERT_EMAIL_TO, never here
+      // (docs/adr/2026-12-08-alerts-on-failed-sign-in-emails.md). Production
+      // gets this the day its login opens.
+      "send_email": [{ "name": "ALERT_EMAIL" }]
     },
     "production": {
       "vars": {

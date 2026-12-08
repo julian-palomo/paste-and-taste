@@ -24,7 +24,11 @@ export function chooseCodeSender(
   fetch?: (request: Request) => Promise<Response>,
 ): CodeSender {
   if (config.RESEND_API_KEY) {
-    return createResendCodeSender({ apiKey: config.RESEND_API_KEY, ...(fetch ? { fetch } : {}) });
+    return createResendCodeSender({
+      apiKey: config.RESEND_API_KEY,
+      environment: config.APP_ENV,
+      ...(fetch ? { fetch } : {}),
+    });
   }
   if (config.APP_ENV === "development") return consoleCodeSender;
   throw new ConfigError(
