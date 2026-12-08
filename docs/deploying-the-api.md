@@ -510,11 +510,23 @@ anywhere.
       preview`, reason `Permanent/…`. Then `pnpm -C apps/api invite remove`
       the same address, and `unset DATABASE_URL`.
    4. **When no alert comes.** Resend's **Webhooks** page shows each
-      delivery and its answer: a 401 is the signing secret (step 2 again); a
-      502 is the email to you, which Workers Logs shows as `Resend alert not
-      sent` with Cloudflare's reason (step 1). Resend tries a failed
-      delivery again for about a day, then disables the endpoint and emails
-      the team.
+      delivery and its answer:
+      - **401:** the signing secret (step 2 again).
+      - **502:** the email to you, which Workers Logs shows as `Resend alert
+        not sent` with Cloudflare's reason. With a reason about the
+        destination, such as `E_RECIPIENT_NOT_ALLOWED`, it is step 1. With
+        `E_SENDER_DOMAIN_NOT_AVAILABLE` ("Sender domain not onboarded to
+        Email Service, owned by another account, or not active for
+        sending", [Cloudflare's page](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/)),
+        step 1 doesn't fix it: `pasteandtaste.app` has to be set up for
+        sending in Cloudflare, under **Email**, **Email Service**.
+      - **Anything else**, such as a 403 or a page of HTML: something in
+        front of the Worker stopped Resend's call before the API saw it,
+        such as a WAF rule or bot protection on
+        `api.preview.pasteandtaste.app`.
+
+      Resend tries a failed delivery again for about a day, then disables
+      the endpoint and emails the team.
 
    The day production's login opens, the endpoint's address moves to
    `https://api.pasteandtaste.app/webhooks/resend`, which then alerts for
