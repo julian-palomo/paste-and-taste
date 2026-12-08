@@ -40,6 +40,9 @@
   --color-tile-butter: #fbf1cc;
   --color-tile-blue: #e4ecf5;
   --color-tile-lilac: #ece6f5;
+  /* The floating bars' shadow, as a colour with its own transparency, so
+     dark mode has its own: --shadow-float reads it through var(). */
+  --color-shadow-float: #1f2a172e;
 
   --font-*: initial;
   /* Each first family is one fonts.css declares; the rest is the system's. */
@@ -70,6 +73,15 @@
      least 48px, Google's minimum, which also covers Apple's 44pt. */
   --spacing-control: 3.375rem;
   --spacing-touch: 3rem;
+  /* The floating bars (DESIGN.md, section 5): 56 px tall, 14 px above the
+     bottom edge and its safe area (app.css, bottom-float). */
+  --spacing-bar: 3.5rem;
+  --spacing-bar-gap: 0.875rem;
+
+  /* No shadows, except on what floats over the page's content: Tailwind's own
+     are cleared, so shadow-float is the only one. */
+  --shadow-*: initial;
+  --shadow-float: 0 6px 20px var(--color-shadow-float);
 
   /* Tailwind's duration-* utilities read --transition-duration-*. Every one
      must be zeroed in the reduced-motion block below. */
@@ -241,6 +253,7 @@
     --color-tile-butter: #37321e;
     --color-tile-blue: #222c36;
     --color-tile-lilac: #2e2838;
+    --color-shadow-float: #0000008c;
   }
 }
 
