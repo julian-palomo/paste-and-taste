@@ -59,3 +59,20 @@ describe("where a passkey belongs", () => {
     expect(vars).not.toHaveProperty("PASSKEY_ORIGIN");
   });
 });
+
+// The alert on failed sign-in emails goes out through Cloudflare's send_email
+// binding (docs/adr/2026-12-08-alerts-on-failed-sign-in-emails.md). The
+// owner's address is a secret, ALERT_EMAIL_TO, so the binding names none.
+describe("the alert's email binding", () => {
+  it("is ALERT_EMAIL in preview, with no address in it", () => {
+    const bindings = configOf("preview").send_email;
+
+    expect(bindings.map((binding: { name: string }) => binding.name)).toEqual(["ALERT_EMAIL"]);
+    expect(JSON.stringify(bindings)).not.toMatch(/destination|@/);
+  });
+
+  // Production's login doesn't run yet: it gets the binding the day it opens.
+  it("isn't in production, where the login doesn't run", () => {
+    expect(configOf("production").send_email).toEqual([]);
+  });
+});

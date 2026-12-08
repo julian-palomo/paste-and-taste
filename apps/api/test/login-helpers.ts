@@ -33,14 +33,23 @@ export function loginApp(
   sender: CodeSender,
   appEnv: "development" | "preview" | "production" = "development",
 ) {
-  // Outside development the API refuses to start without Resend's key, though
-  // the recording sender means it is never used.
-  const resend = appEnv === "development" ? {} : { RESEND_API_KEY: "test-resend-key" };
+  // Outside development the API refuses to start without Resend's key and
+  // the webhook's settings, though the recording sender and the silent alert
+  // sender mean none is used. All made up.
+  const deployed =
+    appEnv === "development"
+      ? {}
+      : {
+          RESEND_API_KEY: "test-resend-key",
+          RESEND_WEBHOOK_SECRET: "whsec_dGVzdC13ZWJob29rLXNlY3JldA==",
+          ALERT_EMAIL_TO: "owner@example.com",
+        };
   return createApp(
-    { APP_ENV: appEnv, ...LOGIN_SETTINGS, ...resend },
+    { APP_ENV: appEnv, ...LOGIN_SETTINGS, ...deployed },
     { connectionString: () => postgres.connectionString },
-    // These tests aren't about the daily ceiling: test/sign-up.test.ts is.
-    { codeSender: sender, codesPerDay: 1000 },
+    // These tests aren't about the daily ceiling, test/sign-up.test.ts is, nor
+    // about the alerts, which test/resend-webhook.test.ts is.
+    { codeSender: sender, codesPerDay: 1000, alertSender: { send: async () => {} } },
   );
 }
 

@@ -7,11 +7,13 @@
 // so each request reads it when it opens its database client.
 // The daily Cron Trigger (wrangler.jsonc) calls `scheduled`, built the same
 // way and at the same time, so it runs the same checks.
+// The send_email binding for the alert on failed sign-in emails is read here
+// too, and passed to createApp: preview has it, production not yet.
 import { env } from "cloudflare:workers";
 import { createApp, createScheduledWork } from "./app.ts";
 
 const database = { connectionString: () => env.HYPERDRIVE.connectionString };
-const app = createApp(env, database);
+const app = createApp(env, database, { alertEmail: env.ALERT_EMAIL });
 const runScheduled = createScheduledWork(env, database);
 
 export default {
