@@ -101,7 +101,8 @@ describe("TextField", () => {
   });
 
   // The label sits inside the field (DESIGN.md, section 10), in the same box,
-  // a group, so CSS can move it by the input's state (Tailwind's group-has-*);
+  // a group named field, so CSS can move it by the input's state (Tailwind's
+  // group-has-*/field) and no group around the field can;
   // the placeholder is a single space, which shows nothing and lets CSS tell
   // an empty field (:placeholder-shown).
   it("has a visible label tied to the field, after it, and a placeholder that is a space", () => {
@@ -116,7 +117,7 @@ describe("TextField", () => {
       ),
     );
     expect(attribute(input, "placeholder")).toBe(" ");
-    expect(html).toMatch(/<div class="group relative[\s"]/);
+    expect(html).toMatch(/<div class="group\/field relative[\s"]/);
     expect(attribute(input, "aria-describedby")).toBeUndefined();
   });
 
@@ -133,9 +134,60 @@ describe("TextField", () => {
     expect(attribute(inputTag(html), "value")).toBe("cook@example.invalid");
     expect(attribute(inputTag(html), "placeholder")).toBe(" ");
     expect(text).toContain("text-label");
-    expect(text).toContain("group-has-placeholder-shown:text-body");
-    expect(text).toContain("group-has-autofill:text-label");
-    expect(text).toContain("group-has-focus:text-label");
+    expect(text).toContain("group-has-placeholder-shown/field:text-body");
+    expect(text).toContain("group-has-autofill/field:text-label");
+    expect(text).toContain("group-has-focus/field:text-label");
+  });
+
+  // Empty, the label rests in the middle of the field, its text where what is
+  // typed starts: the field's 2 px border and padding, less the text's own
+  // 4 px (px-1). Too long, it ends in an ellipsis.
+  it("rests in the middle of an empty field, lined up with the text, and truncates", () => {
+    const label = (html: string) => /<label[^>]*class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    const text = (html: string) =>
+      /<label[^>]*><span class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    const field = renderToString(<TextField label="Email" name="email" type="email" />);
+    const inRow = renderToString(
+      <TextField label="Unidad" name="unit" type="text" row={{ legend: "row-0" }} />,
+    );
+
+    expect(label(field)).toContain("group-has-placeholder-shown/field:top-1/2");
+    expect(label(field)).toContain("inset-x-4.5");
+    expect(inputTag(field)).toMatch(/\spx-5[\s"]/);
+    expect(label(inRow)).toContain("inset-x-2.5");
+    expect(inputTag(inRow)).toMatch(/\spx-3[\s"]/);
+    expect(text(field)).toContain("px-1");
+    expect(text(field)).toContain("truncate");
+  });
+
+  // Floated by the focus or the browser's fill, the label takes back its
+  // floated colour, not only its size: text, red with an error, muted while
+  // the field can't be typed in. Otherwise an empty focused field shows it
+  // muted, and it changes colour at the first letter.
+  it("takes its floated colour back on the focus and the browser's fill", () => {
+    const text = (html: string) =>
+      /<label[^>]*><span class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    const cases = [
+      [<TextField key="a" label="Email" name="email" type="email" />, "text-text"],
+      [
+        <TextField
+          key="b"
+          label="Email"
+          name="email"
+          type="email"
+          error="Write a valid address."
+        />,
+        "text-danger",
+      ],
+      [<TextField key="c" label="Email" name="email" type="email" readOnly />, "text-text-muted"],
+    ] as const;
+
+    for (const [field, colour] of cases) {
+      const classes = text(renderToString(field));
+      expect(classes).toContain(colour);
+      expect(classes).toContain(`group-has-focus/field:${colour}`);
+      expect(classes).toContain(`group-has-autofill/field:${colour}`);
+    }
   });
 });
 
@@ -165,9 +217,9 @@ describe("TextField's suffix and row", () => {
     );
     const suffix = /<span id="[^"]*-suffix" class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
 
-    expect(suffix).toContain("group-has-placeholder-shown:invisible");
-    expect(suffix).toContain("group-has-autofill:visible");
-    expect(suffix).toContain("group-has-focus:visible");
+    expect(suffix).toContain("group-has-placeholder-shown/field:invisible");
+    expect(suffix).toContain("group-has-autofill/field:visible");
+    expect(suffix).toContain("group-has-focus/field:visible");
   });
 
   // A field in a row of a fieldset keeps its own label inside, and is named

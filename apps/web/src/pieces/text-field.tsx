@@ -4,7 +4,8 @@ import { useId } from "react";
 // rests where the text will be, muted, at the body size, and floats onto the
 // top border at the left, at text-label, once the field has the focus, holds
 // text (a value from the server too, from the first paint) or is filled by the
-// browser. CSS alone moves it: the box is a group, the placeholder is a single
+// browser. CSS alone moves it: the box is a group named field, so no group
+// around the field can move its label; the placeholder is a single
 // space, so :placeholder-shown tells an empty field, and the label's text is
 // floated unless the field is empty, and floated again on :focus or
 // :autofill, in that order, which Tailwind keeps. It is a real <label for>, so
@@ -77,12 +78,20 @@ export function TextField({
     .filter(Boolean)
     .join(" ");
   // Floated, the label reads as the field's own text does: muted while it
-  // can't be typed in, red with an error.
+  // can't be typed in, red with an error. The focus and the browser's fill
+  // float it over the resting colour, so they set the floated one back too,
+  // or an empty focused field shows it muted. Whole class names, which
+  // Tailwind finds in the source.
   const floatedColour =
-    readOnly || disabled ? "text-text-muted" : error ? "text-danger" : "text-text";
+    readOnly || disabled
+      ? "text-text-muted group-has-autofill/field:text-text-muted group-has-focus/field:text-text-muted"
+      : error
+        ? "text-danger group-has-autofill/field:text-danger group-has-focus/field:text-danger"
+        : "text-text group-has-autofill/field:text-text group-has-focus/field:text-text";
   return (
     <div className="flex w-full flex-col gap-2">
-      <div className="group relative">
+      {/* A named group: a group around the field never moves its label. */}
+      <div className="group/field relative">
         <input
           id={id}
           name={name}
@@ -104,15 +113,16 @@ export function TextField({
           aria-labelledby={row ? `${labelId} ${row.legend}` : undefined}
           className={`h-control w-full border-2 border-border-control bg-surface-raised text-body text-text aria-invalid:border-danger${shortCode ? " text-center tracking-code" : ""} read-only:border-border read-only:text-text-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-text-muted ${row ? "rounded-row px-3" : "rounded-control px-5"}${suffix ? " pr-20" : ""}`}
         />
-        {/* Inset by the field's padding less the text's own, so the text at
-            rest starts where what is typed does. */}
+        {/* Inset by the field's 2 px border and its padding, less the
+            text's own 4 px, so the text at rest starts where what is typed
+            does: 22 px in a field, 14 px in a row's. */}
         <label
           id={labelId}
           htmlFor={id}
-          className={`pointer-events-none absolute top-0 flex -translate-y-1/2 transition-all duration-base ease-standard group-has-placeholder-shown:top-1/2 group-has-autofill:top-0 group-has-focus:top-0 ${row ? "inset-x-2" : "inset-x-4"}`}
+          className={`pointer-events-none absolute top-0 flex -translate-y-1/2 transition-all duration-base ease-standard group-has-placeholder-shown/field:top-1/2 group-has-autofill/field:top-0 group-has-focus/field:top-0 ${row ? "inset-x-2.5" : "inset-x-4.5"}`}
         >
           <span
-            className={`min-w-0 truncate rounded-row bg-linear-to-b from-surface from-50% to-surface-raised to-50% px-1 font-bold text-label ${floatedColour} transition-all duration-base ease-standard group-has-placeholder-shown:bg-none group-has-placeholder-shown:font-normal group-has-placeholder-shown:text-body ${readOnly || disabled || !error ? "group-has-placeholder-shown:text-text-muted" : ""} group-has-autofill:bg-linear-to-b group-has-autofill:font-bold group-has-autofill:text-label group-has-focus:bg-linear-to-b group-has-focus:font-bold group-has-focus:text-label`}
+            className={`min-w-0 truncate rounded-row bg-linear-to-b from-surface from-50% to-surface-raised to-50% px-1 font-bold text-label ${floatedColour} transition-all duration-base ease-standard group-has-placeholder-shown/field:bg-none group-has-placeholder-shown/field:font-normal group-has-placeholder-shown/field:text-body ${readOnly || disabled || !error ? "group-has-placeholder-shown/field:text-text-muted" : ""} group-has-autofill/field:bg-linear-to-b group-has-autofill/field:font-bold group-has-autofill/field:text-label group-has-focus/field:bg-linear-to-b group-has-focus/field:font-bold group-has-focus/field:text-label`}
           >
             {label}
           </span>
@@ -120,7 +130,7 @@ export function TextField({
         {suffix && (
           <span
             id={suffixId}
-            className="pointer-events-none absolute inset-y-0 right-5 flex items-center text-body text-text-muted group-has-placeholder-shown:invisible group-has-autofill:visible group-has-focus:visible"
+            className="pointer-events-none absolute inset-y-0 right-5 flex items-center text-body text-text-muted group-has-placeholder-shown/field:invisible group-has-autofill/field:visible group-has-focus/field:visible"
           >
             {suffix}
           </span>

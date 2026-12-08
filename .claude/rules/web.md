@@ -271,7 +271,8 @@ that looks the same and opens a page, `busy` for its working state, its words
 laid over its own and the spinner hanging off them, taking no room, and
 `waiting` for `aria-disabled` with the disabled look), the text field
 (its label inside it, resting where the text goes and floated onto the top
-border by CSS alone, from the box's `group-has-*` on the input's
+border by CSS alone, from the box's named group (`group/field`,
+`group-has-*/field`, so no group around a field moves its label) on the input's
 `:placeholder-shown`, `:autofill` and `:focus`, its placeholder always a
 space; the floated label's cut assumes the field sits on the page's
 `surface`; `readOnly`, `shortCode` for a short code of a fixed length, shown

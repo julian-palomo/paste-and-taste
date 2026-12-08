@@ -408,6 +408,29 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(html).not.toContain('aria-hidden="true" class="grid');
     });
 
+    // A 2 px line in the border colour parts one ingredient from the next,
+    // with 16 px under it, and none above the first (DESIGN.md, the form).
+    it("parts one ingredient from the next with a line", () => {
+      const html = render();
+      const fieldsets = [
+        ...html.matchAll(
+          /<fieldset class="([^"]*)">(?:(?!<\/fieldset>).)*?name="ingredient-order-/gs,
+        ),
+      ].map(([, classes = ""]) => classes.split(" "));
+
+      expect(fieldsets.length).toBeGreaterThan(1);
+      for (const classes of fieldsets) {
+        expect(classes).toEqual(
+          expect.arrayContaining([
+            "border-t-2",
+            "border-border",
+            "pt-4",
+            "first-of-type:border-t-0",
+          ]),
+        );
+      }
+    });
+
     it("saves with the main button in a bar at the bottom, and cancels as text", () => {
       const html = render();
 
