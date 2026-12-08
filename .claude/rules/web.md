@@ -182,10 +182,11 @@ the other three do; a 401 on save sends to the sign-in with the draft kept.
 An id that isn't a UUID is not found before the API is asked, so a 400 on an
 edit is a body the API refuses and goes back to the form as a new recipe's
 does. Ingredients and steps are rows: spare empty rows to add, a cleared row
-to remove, and a `Nº` number to reorder; an ingredient is one row of fields
-under column headings, each named by its heading and the row's hidden
-legend (`TextField`'s `labelledBy`); "Cantidad" heads the quantity and the
-unit, whose own heading, "Unidad", is only for screen readers. The icon is a radio group named `icon`
+to remove, and a `Nº` number to reorder; an ingredient is a fieldset of two
+lines, "Nº" at the left, "Cantidad" and "Unidad" on the first and
+"Ingrediente" on the second, each field with its own label inside and named
+by it and then the row's hidden legend (`TextField`'s `row`), and a 2px line
+between one ingredient and the next; a step's "Nº" is named the same way. The icon is a radio group named `icon`
 in a `<details>` (`src/recipes/icon-choice.tsx`), "Automático" (`""`, the
 API's guess) first; only a name in `RECIPE_ICONS` is kept, and the draft
 carries it. With JavaScript the line above it follows the tile picked.
@@ -269,12 +270,18 @@ danger, text or danger-text, `wide` to span its column, `href` for a link
 that looks the same and opens a page, `busy` for its working state, its words
 laid over its own and the spinner hanging off them, taking no room, and
 `waiting` for `aria-disabled` with the disabled look), the text field
-(`readOnly`, a `placeholder` that is only ever a space, `shortCode` for a
-short code of a fixed length, shown centred and spaced by `tracking-code`, a
-`suffix` written inside it, `labelledBy` in place of its own label, and its
-error, `FieldError`, centred while it fits on one line and from the left once
-it wraps, which a feature's own field, such as the recipe form's text area,
-uses too), the checkbox, the card, and the sheet that confirms a destructive
+(its label inside it, resting where the text goes and floated onto the top
+border by CSS alone, from the box's named group (`group/field`,
+`group-has-*/field`, so no group around a field moves its label) on the input's
+`:placeholder-shown`, `:autofill` and `:focus`, its placeholder always a
+space; the floated label's cut assumes the field sits on the page's
+`surface`; `readOnly`, `shortCode` for a short code of a fixed length, shown
+centred and spaced by `tracking-code`, a `suffix` written inside it and shown
+once the label floats, `row` for
+a field in a fieldset's row, named by its label and the row's legend, and its
+error, `FieldError`, centred on one line or two, which a feature's own field,
+such as the recipe form's text area, uses too; `app.css` keeps an autofilled
+field's own colours), the checkbox, the card, and the sheet that confirms a destructive
 action, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a

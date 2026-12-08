@@ -24,7 +24,9 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
           </Button>
         </State>
         <State name={messages.showcaseMainWorking}>
-          <Button kind="main" type="button" busy={messages.showcaseWorking}>
+          {/* Wide, as every main button that waits on the server is: its
+              working words keep the button's width, and need the room. */}
+          <Button kind="main" type="button" wide busy={messages.showcaseWorking}>
             {messages.showcaseContinue}
           </Button>
         </State>
@@ -102,6 +104,14 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             autoComplete="one-time-code"
           />
         </State>
+        <State name={messages.showcaseFloated}>
+          <TextField
+            label={messages.showcaseEmail}
+            name="email-floated"
+            type="email"
+            defaultValue="name@example.com"
+          />
+        </State>
         <State name={messages.showcaseWithError}>
           <TextField
             label={messages.showcaseEmail}
@@ -141,13 +151,59 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             type="text"
             inputMode="numeric"
             suffix={messages.recipeFormTimeUnit}
+            defaultValue="45"
           />
         </State>
-        <State name={messages.showcaseLabelledBy}>
-          <span id="showcase-column" className="text-small font-bold">
-            {messages.recipeFormQuantity}
-          </span>
-          <TextField labelledBy="showcase-column" name="quantity" type="text" />
+        <State name={messages.showcaseLongLabel}>
+          <div className="w-40">
+            <TextField label={messages.signInRemember} name="long-label" type="text" />
+          </div>
+        </State>
+        <State name={messages.showcaseInRow}>
+          {/* As in the recipe form: two lines, each field named by its label
+              and the row's legend. */}
+          <fieldset className="flex w-full items-start gap-2">
+            <legend id="showcase-row" className="sr-only">
+              {`${messages.recipeFormIngredient} 1`}
+            </legend>
+            <div className="w-14 shrink-0">
+              <TextField
+                label={messages.recipeFormOrder}
+                row={{ legend: "showcase-row" }}
+                name="order"
+                type="text"
+                inputMode="numeric"
+                defaultValue="1"
+              />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+              <div className="flex gap-2">
+                <div className="w-25 shrink-0">
+                  <TextField
+                    label={messages.recipeFormQuantity}
+                    row={{ legend: "showcase-row" }}
+                    name="quantity"
+                    type="text"
+                    defaultValue="250"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <TextField
+                    label={messages.recipeFormUnit}
+                    row={{ legend: "showcase-row" }}
+                    name="unit"
+                    type="text"
+                  />
+                </div>
+              </div>
+              <TextField
+                label={messages.recipeFormIngredient}
+                row={{ legend: "showcase-row" }}
+                name="ingredient"
+                type="text"
+              />
+            </div>
+          </fieldset>
         </State>
       </Section>
 
@@ -189,7 +245,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function State({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2">
+    // 16 px under the state's name: a floated label rises above its field.
+    <div className="flex flex-col items-start gap-4">
       <p className="text-small text-text-muted">{name}</p>
       {children}
     </div>

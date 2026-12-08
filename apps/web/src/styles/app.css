@@ -58,6 +58,16 @@
   }
 }
 
+/* A field the browser fills keeps its own colours (DESIGN.md, section 10):
+   Chrome paints its own background there, and the floated label, cut from
+   the field's colour (pieces/text-field.tsx), would show a patch on it. An
+   inset shadow covers that background; a background colour can't, as the
+   browser's own style wins. */
+input:autofill {
+  box-shadow: inset 0 0 0 100vmax var(--color-surface-raised);
+  -webkit-text-fill-color: var(--color-text);
+}
+
 /* The passage between pages (DESIGN.md, section 7): a cross-fade the browser
    draws between the old page and the new, on every same-origin navigation,
    the code's forms with no JavaScript included. It lasts its own duration

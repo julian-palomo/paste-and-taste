@@ -100,22 +100,101 @@ describe("TextField", () => {
     expect(inputTag(html)).toMatch(/\smaxlength="6"/i);
   });
 
-  it("has a visible label tied to the field, and no placeholder", () => {
+  // The label sits inside the field (DESIGN.md, section 10), in the same box,
+  // a group named field, so CSS can move it by the input's state (Tailwind's
+  // group-has-*/field) and no group around the field can;
+  // the placeholder is a single space, which shows nothing and lets CSS tell
+  // an empty field (:placeholder-shown).
+  it("has a visible label tied to the field, after it, and a placeholder that is a space", () => {
     const html = renderToString(<TextField label="Code" name="code" type="text" />);
     const input = inputTag(html);
     const id = attribute(input, "id") ?? "";
 
     expect(id).not.toBe("");
-    expect(html).toMatch(new RegExp(`<label[^>]*for="${escapeRegExp(id)}"[^>]*>Code</label>`));
-    expect(attribute(input, "placeholder")).toBeUndefined();
+    expect(html).toMatch(
+      new RegExp(
+        `${escapeRegExp(input)}<label[^>]*for="${escapeRegExp(id)}"[^>]*><span[^>]*>Code</span></label>`,
+      ),
+    );
+    expect(attribute(input, "placeholder")).toBe(" ");
+    expect(html).toMatch(/<div class="group\/field relative[\s"]/);
     expect(attribute(input, "aria-describedby")).toBeUndefined();
+  });
+
+  // Floated with CSS alone: the label's text is floated unless the field is
+  // empty (:placeholder-shown), and floated again while the field has the
+  // focus or is filled by the browser. A field with a value, the server's
+  // too, renders floated from the first paint.
+  it("with a value, renders it with the rule that floats its label", () => {
+    const html = renderToString(
+      <TextField label="Email" name="email" type="email" defaultValue="cook@example.invalid" />,
+    );
+    const text = /<label[^>]*><span class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(attribute(inputTag(html), "value")).toBe("cook@example.invalid");
+    expect(attribute(inputTag(html), "placeholder")).toBe(" ");
+    expect(text).toContain("text-label");
+    expect(text).toContain("group-has-placeholder-shown/field:text-body");
+    expect(text).toContain("group-has-autofill/field:text-label");
+    expect(text).toContain("group-has-focus/field:text-label");
+  });
+
+  // Empty, the label rests in the middle of the field, its text where what is
+  // typed starts: the field's 2 px border and padding, less the text's own
+  // 4 px (px-1). Too long, it ends in an ellipsis.
+  it("rests in the middle of an empty field, lined up with the text, and truncates", () => {
+    const label = (html: string) => /<label[^>]*class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    const text = (html: string) =>
+      /<label[^>]*><span class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    const field = renderToString(<TextField label="Email" name="email" type="email" />);
+    const inRow = renderToString(
+      <TextField label="Unidad" name="unit" type="text" row={{ legend: "row-0" }} />,
+    );
+
+    expect(label(field)).toContain("group-has-placeholder-shown/field:top-1/2");
+    expect(label(field)).toContain("inset-x-4.5");
+    expect(inputTag(field)).toMatch(/\spx-5[\s"]/);
+    expect(label(inRow)).toContain("inset-x-2.5");
+    expect(inputTag(inRow)).toMatch(/\spx-3[\s"]/);
+    expect(text(field)).toContain("px-1");
+    expect(text(field)).toContain("truncate");
+  });
+
+  // Floated by the focus or the browser's fill, the label takes back its
+  // floated colour, not only its size: text, red with an error, muted while
+  // the field can't be typed in. Otherwise an empty focused field shows it
+  // muted, and it changes colour at the first letter.
+  it("takes its floated colour back on the focus and the browser's fill", () => {
+    const text = (html: string) =>
+      /<label[^>]*><span class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    const cases = [
+      [<TextField key="a" label="Email" name="email" type="email" />, "text-text"],
+      [
+        <TextField
+          key="b"
+          label="Email"
+          name="email"
+          type="email"
+          error="Write a valid address."
+        />,
+        "text-danger",
+      ],
+      [<TextField key="c" label="Email" name="email" type="email" readOnly />, "text-text-muted"],
+    ] as const;
+
+    for (const [field, colour] of cases) {
+      const classes = text(renderToString(field));
+      expect(classes).toContain(colour);
+      expect(classes).toContain(`group-has-focus/field:${colour}`);
+      expect(classes).toContain(`group-has-autofill/field:${colour}`);
+    }
   });
 });
 
 // A browser sends a form's ticked checkbox as name=value and leaves out an
 // unticked or disabled one, with or without JavaScript, so long as the
 // checkbox is a native <input type="checkbox"> inside the form.
-describe("TextField's suffix and labelledBy", () => {
+describe("TextField's suffix and row", () => {
   // A unit written inside the field, after what is typed, and read out with it.
   it("shows a suffix inside the field, tied to it", () => {
     const html = renderToString(
@@ -128,15 +207,33 @@ describe("TextField's suffix and labelledBy", () => {
     expect(input).toMatch(/\sinputmode="numeric"/i);
   });
 
-  // A row of fields under column headings: no label of its own, named by the
-  // heading and the row.
-  it("with labelledBy, has no label of its own and is named by the ids given", () => {
+  // A half-width field has no room for its resting label and its unit side
+  // by side ("Raciones" and "personas"), so the unit shows once the label
+  // floats: the field has the focus, holds text, or is filled by the browser.
+  // Hidden, it is still read out with the field through aria-describedby.
+  it("shows its suffix only once the label floats", () => {
     const html = renderToString(
-      <TextField name="ingredient-unit-0" type="text" labelledBy="column-unit row-0" />,
+      <TextField label="Raciones" name="servings" type="text" suffix="personas" />,
     );
+    const suffix = /<span id="[^"]*-suffix" class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
 
-    expect(html).not.toContain("<label");
-    expect(attribute(inputTag(html), "aria-labelledby")).toBe("column-unit row-0");
+    expect(suffix).toContain("group-has-placeholder-shown/field:invisible");
+    expect(suffix).toContain("group-has-autofill/field:visible");
+    expect(suffix).toContain("group-has-focus/field:visible");
+  });
+
+  // A field in a row of a fieldset keeps its own label inside, and is named
+  // by it and then the row's legend, so each row's fields differ in a screen
+  // reader's list ("Unidad Ingrediente 1").
+  it("in a row, is named by its own label and then the row's legend", () => {
+    const html = renderToString(
+      <TextField label="Unidad" name="ingredient-unit-0" type="text" row={{ legend: "row-0" }} />,
+    );
+    const labelId = /<label[^>]*id="([^"]*)"/.exec(html)?.[1] ?? "";
+
+    expect(labelId).not.toBe("");
+    expect(html).toMatch(new RegExp(`id="${labelId}"[^>]*><span[^>]*>Unidad</span>`));
+    expect(attribute(inputTag(html), "aria-labelledby")).toBe(`${labelId} row-0`);
   });
 });
 
@@ -430,18 +527,18 @@ describe("Button waiting", () => {
   });
 });
 
-// A field's error (DESIGN.md, section 10): centred under the field while it
-// fits on one line, read from the left edge once it wraps, as the sign-in's
-// alerts are. The label stays at the left.
+// A field's error (DESIGN.md, section 10): centred under the field, on one
+// line or on two. The label stays at the left.
 describe("TextField error", () => {
   const html = renderToString(
     <TextField label="Code" name="code" type="text" error="Type the 6 digits of the code." />,
   );
 
-  it("sits centred while short, and reads from the left once it wraps", () => {
+  it("is centred, on one line or on two", () => {
     const error = /<p id="[^"]*-error" class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
 
-    expect(error).toEqual(expect.arrayContaining(["mx-auto", "w-fit", "text-left"]));
+    expect(error).toContain("text-center");
+    expect(error).not.toContain("text-left");
   });
 
   it("keeps the label at the left", () => {

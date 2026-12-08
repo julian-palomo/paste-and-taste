@@ -40,14 +40,18 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(count(html, /<button type="submit"/)).toBe(1);
     expect(count(html, /<button[^>]*\sdisabled=""/)).toBe(3);
     expect(html).toContain(messages.showcaseText);
-    // Text fields: with a hint, plain, with an error, disabled, read-only, a
-    // short code, centred, with a unit inside, and named by a column heading.
-    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(8);
+    // Text fields: with a hint, plain, with text (its label floated), with an
+    // error, disabled, a short code, centred, read-only, with a unit inside,
+    // with a label too long for it, and an ingredient's row of four fields,
+    // each named by its label and the row's legend.
+    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(13);
     expect(count(html, /<input[^>]*class="[^"]*\btext-center\b/)).toBe(1);
     expect(count(html, /<input[^>]*\sreadOnly=""/i)).toBe(1);
     expect(html).toContain(messages.showcaseWithSuffix);
-    expect(html).toContain(messages.showcaseLabelledBy);
-    expect(count(html, /aria-labelledby=/)).toBe(1);
+    expect(html).toContain(messages.showcaseFloated);
+    expect(html).toContain(messages.showcaseLongLabel);
+    expect(html).toContain(messages.showcaseInRow);
+    expect(count(html, /aria-labelledby=/)).toBe(4);
     expect(count(html, /aria-invalid="true"/)).toBe(1);
     expect(html).toContain(messages.showcaseEmailError);
     // Checkboxes: unticked, ticked, disabled.
@@ -62,6 +66,15 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
   // Every value comes from a token's utility: no arbitrary value (bg-[#fff]),
   // no variable (animate-(--x)) and no number Tailwind turns into a duration
   // with no token (duration-300), in any variant; and no inline style.
+  // Every main button that waits on the server is as wide as its column, so
+  // its working words have room ("One moment…" is longer than "Continue");
+  // the showcase shows it as the screens use it.
+  it("shows the working main button as wide as its column", () => {
+    const working = /<button[^>]*aria-busy="true"[^>]*>/.exec(html)?.[0] ?? "";
+
+    expect(working).toMatch(/class="[^"]*\bw-full\b/);
+  });
+
   it("takes every value from the tokens", () => {
     const classes = [...html.matchAll(/class="([^"]*)"/g)].flatMap(([, list = ""]) =>
       list.split(/\s+/),
