@@ -172,6 +172,9 @@ asks for dark (`prefers-color-scheme`).
 - As drawn on the mock-ups, at phone width: page title 34px, section title
   20px, text 17px, secondary text 15px, navigation labels 13px. The web app's
   tokens hold the text and secondary sizes, which the interface pieces use.
+- **Decided** by the owner on 4 December 2026 (issue #152): a field's label
+  floated on its border is 14px, a token of its own (`text-label`); at rest
+  inside the field it is the text size.
 - **Decided:** both are served by the app itself, from the Latin files of the
   Fontsource variable packages, and drawn only if they are ready for the
   first paint, so the text never changes once shown
@@ -398,17 +401,25 @@ each rule (`.claude/rules/web.md`).
   says something the person can't see ("quitar: Te enviamos un código de 6
   dígitos para entrar", 1 December 2026).
 - **Boxes, labels and errors.** A checkbox's row is centred. A field's label
-  stays at the left, above its field. An error reads from the left edge when
-  it wraps: centred while it fits on one line, left-aligned once it doesn't
-  (every field's, through the text field piece's `FieldError`).
+  sits inside it, at the left: at rest where the text will be, muted and at
+  the text size, and floated onto the top border, cutting the line, at 14px,
+  once the field has the focus, holds text or is filled by the browser. The
+  move takes 200ms and none under reduced motion, and a label too long for
+  its field ends in an ellipsis. It is never only a placeholder, and works
+  with no JavaScript. The cut assumes the field sits on the page's
+  background; none sits in a card or a panel today, and one that does tells
+  the text field piece its background. An error under a field is centred, on
+  one line or on two (every field's, through the text field piece's
+  `FieldError`). A field with another field above it is at least 16px below
+  it, so its floated label never touches the field above (the owner, 3 and 4
+  December 2026, issue #152).
 - **A short code is centred; everything else typed reads from the left.** A
   field whose content is a short code of a fixed length (the sign-in's six
   digits) shows it centred and a little spaced (0.15em). Every other field,
   an email address among them, reads from the left: an address is long,
   moves while it is typed, and is what the browser fills in (the owner, 3
-  December 2026). The label stays at the left either way; whether a short
-  code's label is centred too is open, for the owner to pick from
-  screenshots.
+  December 2026). The label stays at the left either way, a short code's too
+  (issue #152).
 - **A destructive action is confirmed the same way everywhere**, deleting a
   recipe or the account. With JavaScript, a sheet rises from the bottom over
   the page; without it, a page of its own with the same content. Both send
@@ -621,12 +632,12 @@ them (issue #134):
   the recipe will have and "Cambiar", which opens every icon as a tile, the
   dashed "Automático" first (with JavaScript the line follows the tile
   picked); "Raciones" and "Tiempo" side by side with "personas" and "min"
-  inside the field; "De dónde viene"; each ingredient one row of its number,
-  quantity, unit and name under the headings "Nº", "Cantidad" (over the
-  quantity and the unit, which needs the room for "cucharadas" at 390 px;
-  "Unidad" is its name for screen readers) and "Nombre", the one place
-  labels sit above a column rather than each field; each step its number
-  and a text area; "Guardar receta" in a bar fixed at the bottom, "Cancelar"
+  inside the field; "De dónde viene"; each ingredient two lines, its "Nº" at
+  the left of both, "Cantidad" (100px) and "Unidad" on the first and
+  "Ingrediente" at full width on the second, so what is typed is read whole
+  at 390px, with a 2px line in the border colour between one ingredient and
+  the next and no card around it ("con lineas entre ellos", the owner, 4
+  December 2026, issue #152); each step its number and a text area; "Guardar receta" in a bar fixed at the bottom, "Cancelar"
   as text under it, saying "Guardando…" while it saves.
 - **Tu cuenta:** the address, a card with the "Idioma" and "Privacidad"
   rows, "Cerrar sesión", and the delete section with its red button and

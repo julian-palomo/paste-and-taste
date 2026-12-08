@@ -298,10 +298,11 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(attribute(tag, "name")).toBe("step-text-0");
       const described = attribute(tag, "aria-describedby")?.split(" ") ?? [];
       expect(described.map((id) => textOf(html, id))).toContain(escaped(m.recipeErrorStepsMissing));
-      // Centred while short, from the left once it wraps, as every field's.
+      // Centred, on one line or on two, as every field's.
       const [errorId = ""] = described;
       const error = new RegExp(`<p id="${errorId}" class="([^"]*)"`).exec(html)?.[1]?.split(" ");
-      expect(error).toEqual(expect.arrayContaining(["mx-auto", "w-fit", "text-left"]));
+      expect(error).toContain("text-center");
+      expect(error).not.toContain("text-left");
     });
 
     // The icon, version C: the line of what the recipe will have, and a
@@ -380,34 +381,31 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       }
     });
 
-    // One row per ingredient, under column headings; each field named by its
-    // heading and its row's hidden legend.
-    it("writes each ingredient as one row under column headings", () => {
+    // An ingredient takes two lines, each field with its own label inside
+    // ("Nº", "Cantidad", "Unidad", "Ingrediente"), named by it and then the
+    // row's hidden legend; there are no column headings (DESIGN.md, the form).
+    it("gives each ingredient's field its own label, and no column headings", () => {
       const html = render();
-      const quantity =
-        inputs(html).find((t) => attribute(t, "name") === "ingredient-quantity-2") ?? "";
-      const ids = attribute(quantity, "aria-labelledby")?.split(" ") ?? [];
+      const field = (name: string) => inputs(html).find((t) => attribute(t, "name") === name) ?? "";
 
-      expect(ids.map((id) => textOf(html, id))).toEqual([
-        escaped(m.recipeFormQuantity),
-        escaped(`${m.recipeFormIngredient} 3`),
-      ]);
-      expect(html).not.toMatch(/<label[^>]*>[^<]*<\/label><input[^>]*name="ingredient-quantity-2"/);
-    });
-
-    // At 390 px the unit needs the room ("cucharadas"): "Cantidad" heads the
-    // quantity and the unit together, and the unit keeps its own name for
-    // screen readers, not as a visible heading (the owner, 3 Dec 2026).
-    it("heads quantity and unit with Cantidad, and names the unit Unidad for screen readers", () => {
-      const html = render();
-      const unit = inputs(html).find((t) => attribute(t, "name") === "ingredient-unit-2") ?? "";
-      const ids = attribute(unit, "aria-labelledby")?.split(" ") ?? [];
-
-      expect(ids.map((id) => textOf(html, id))).toEqual([
-        escaped(m.recipeFormUnit),
-        escaped(`${m.recipeFormIngredient} 3`),
-      ]);
-      expect(html).toMatch(new RegExp(`<span id="${ids[0]}" class="sr-only">`));
+      for (const [name, label] of [
+        ["ingredient-order-2", m.recipeFormOrder],
+        ["ingredient-quantity-2", m.recipeFormQuantity],
+        ["ingredient-unit-2", m.recipeFormUnit],
+        ["ingredient-name-2", m.recipeFormIngredient],
+      ] as const) {
+        const id = attribute(field(name), "id") ?? "";
+        const text = escapeRegExp(escaped(label));
+        expect(html).toMatch(
+          new RegExp(`<label[^>]*for="${id}"[^>]*><span[^>]*>${text}</span></label>`),
+        );
+        const [labelId = "", legendId = "", ...rest] =
+          attribute(field(name), "aria-labelledby")?.split(" ") ?? [];
+        expect(html).toMatch(new RegExp(`id="${labelId}"[^>]*><span[^>]*>${text}</span>`));
+        expect(textOf(html, legendId)).toBe(escaped(`${m.recipeFormIngredient} 3`));
+        expect(rest).toEqual([]);
+      }
+      expect(html).not.toContain('aria-hidden="true" class="grid');
     });
 
     it("saves with the main button in a bar at the bottom, and cancels as text", () => {

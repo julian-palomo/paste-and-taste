@@ -181,6 +181,11 @@ one centred column, long text from the left, one main button per step, every
 other action a text action, no line that says what the screen shows.\
 _Avoid_: guidelines, style rules.
 
+**Floated label**: A field's label, inside the field where the text will be
+until the field has the focus or holds text, then on its top border, cutting
+the line. The app never shows the term, so it has no Spanish word.\
+_Avoid_: placeholder (a placeholder disappears; the label never does).
+
 **Main button**: A step's one filled button, as wide as the column: "Enviar
 código", "Entrar". A step has at most one.\
 _Avoid_: primary button, CTA.

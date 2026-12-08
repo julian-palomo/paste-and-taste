@@ -142,19 +142,9 @@ export function RecipeFormView({
     error?.field === name ? errorText(messages, error.kind) : undefined;
   const focus = (name: string) => error?.field === name;
   const cancel = recipe ? `/${lang}/recipes/${recipe.id}` : `/${lang}/recipes`;
-  // The ingredients' column headings, which name each row's fields with the
-  // row's legend. At 390 px the unit needs the room ("cucharadas"), so
-  // "Cantidad" heads the quantity and the unit together, and the unit's own
-  // name is only for screen readers (the owner, 3 Dec 2026).
-  const column = {
-    order: `${id}-order`,
-    quantity: `${id}-quantity`,
-    unit: `${id}-unit`,
-    name: `${id}-name`,
-  };
+  // Each row's hidden legend, which names its fields after their own labels.
   const ingredientRow = (i: number) => `${id}-ingredient-${i}`;
   const stepRow = (i: number) => `${id}-step-${i}`;
-  const stepOrder = `${id}-step-order`;
 
   return (
     <>
@@ -228,28 +218,23 @@ export function RecipeFormView({
           <section className="flex flex-col gap-4">
             <h2 className="font-display text-xl font-bold">{messages.recipeFormIngredients}</h2>
             <p className="text-small text-text-muted">{messages.recipeFormIngredientsHint}</p>
-            <div aria-hidden="true" className="grid grid-cols-12 gap-1.5 text-small font-bold">
-              <span id={column.order} className="col-span-2">
-                {messages.recipeFormOrder}
-              </span>
-              <span id={column.quantity} className="col-span-6">
-                {messages.recipeFormQuantity}
-              </span>
-              <span id={column.unit} className="sr-only">
-                {messages.recipeFormUnit}
-              </span>
-              <span id={column.name} className="col-span-4">
-                {messages.recipeFormName}
-              </span>
-            </div>
+            {/* An ingredient is two lines, so what is typed is read whole at
+              390 px: its number at the left, then the quantity (100 px) and
+              the unit, and under them the ingredient at full width. A 2 px
+              line in the border colour parts one ingredient from the next,
+              with 16 px above and below it, and no card around it. */}
             {values.ingredients.map((row, i) => (
-              <fieldset key={`ingredient-${i}`} className="grid grid-cols-12 items-start gap-1.5">
+              <fieldset
+                key={`ingredient-${i}`}
+                className="flex items-start gap-2 border-t-2 border-border pt-4 first-of-type:border-t-0 first-of-type:pt-0"
+              >
                 <legend id={ingredientRow(i)} className="sr-only">
                   {`${messages.recipeFormIngredient} ${i + 1}`}
                 </legend>
-                <div className="col-span-2">
+                <div className="w-14 shrink-0">
                   <TextField
-                    labelledBy={`${column.order} ${ingredientRow(i)}`}
+                    label={messages.recipeFormOrder}
+                    row={{ legend: ingredientRow(i) }}
                     name={`ingredient-order-${i}`}
                     type="text"
                     readOnly={readOnly}
@@ -257,27 +242,32 @@ export function RecipeFormView({
                     defaultValue={row.order}
                   />
                 </div>
-                <div className="col-span-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-4">
+                  <div className="flex gap-2">
+                    <div className="w-25 shrink-0">
+                      <TextField
+                        label={messages.recipeFormQuantity}
+                        row={{ legend: ingredientRow(i) }}
+                        name={`ingredient-quantity-${i}`}
+                        type="text"
+                        readOnly={readOnly}
+                        defaultValue={row.quantity}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <TextField
+                        label={messages.recipeFormUnit}
+                        row={{ legend: ingredientRow(i) }}
+                        name={`ingredient-unit-${i}`}
+                        type="text"
+                        readOnly={readOnly}
+                        defaultValue={row.unit}
+                      />
+                    </div>
+                  </div>
                   <TextField
-                    labelledBy={`${column.quantity} ${ingredientRow(i)}`}
-                    name={`ingredient-quantity-${i}`}
-                    type="text"
-                    readOnly={readOnly}
-                    defaultValue={row.quantity}
-                  />
-                </div>
-                <div className="col-span-4">
-                  <TextField
-                    labelledBy={`${column.unit} ${ingredientRow(i)}`}
-                    name={`ingredient-unit-${i}`}
-                    type="text"
-                    readOnly={readOnly}
-                    defaultValue={row.unit}
-                  />
-                </div>
-                <div className="col-span-4">
-                  <TextField
-                    labelledBy={`${column.name} ${ingredientRow(i)}`}
+                    label={messages.recipeFormIngredient}
+                    row={{ legend: ingredientRow(i) }}
                     name={`ingredient-name-${i}`}
                     type="text"
                     readOnly={readOnly}
@@ -293,9 +283,6 @@ export function RecipeFormView({
           <section className="flex flex-col gap-4">
             <h2 className="font-display text-xl font-bold">{messages.recipeFormSteps}</h2>
             <p className="text-small text-text-muted">{messages.recipeFormStepsHint}</p>
-            <span id={stepOrder} className="sr-only">
-              {messages.recipeFormOrder}
-            </span>
             {values.steps.map((row, i) => (
               <fieldset key={`step-${i}`} className="grid grid-cols-12 items-start gap-2">
                 <legend id={stepRow(i)} className="sr-only">
@@ -303,7 +290,8 @@ export function RecipeFormView({
                 </legend>
                 <div className="col-span-2">
                   <TextField
-                    labelledBy={`${stepOrder} ${stepRow(i)}`}
+                    label={messages.recipeFormOrder}
+                    row={{ legend: stepRow(i) }}
                     name={`step-order-${i}`}
                     type="text"
                     readOnly={readOnly}
