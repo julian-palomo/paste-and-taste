@@ -281,6 +281,19 @@ describe("Checkbox", () => {
 });
 
 describe("Button", () => {
+  // A row's menu in the recipe form is made of these: each item a menuitem,
+  // one of them in the tab order at a time, moved by the arrows.
+  it("passes a menu item's role and tab order to the button", () => {
+    const html = renderToString(
+      <Button kind="text" type="button" role="menuitem" tabIndex={-1} onKeyDown={() => {}}>
+        Subir
+      </Button>,
+    );
+
+    expect(html).toMatch(/<button[^>]*\srole="menuitem"/);
+    expect(html).toMatch(/<button[^>]*\stabindex="-1"/i);
+  });
+
   it.each(["submit", "button"] as const)("is a native button of type %s", (type) => {
     const html = renderToString(
       <Button kind="main" type={type}>

@@ -408,13 +408,65 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(html).not.toContain('aria-hidden="true" class="grid');
     });
 
+    // The page the server renders is the form with no JavaScript: every row,
+    // the spare ones included, each with its "Nº". With scripts, CSS hides
+    // from the first paint the "Nº" fields and the spare rows (an empty row,
+    // unless it is the first of a list with no filled row), and shows the
+    // handles; React then takes the rows over (row-order.ts, startingRows).
+    it("renders every row and Nº, hiding with scripts the spare rows and Nº, and the handles without", () => {
+      const classesOf = (html: string, name: string) =>
+        new RegExp(`<fieldset[^>]*class="([^"]*)">(?:(?!<fieldset).)*?name="${name}"`, "s")
+          .exec(html)?.[1]
+          ?.split(" ") ?? [];
+      const hidden = (html: string, name: string) =>
+        classesOf(html, name).includes("scripting:hidden");
+
+      const created = render();
+      expect(hidden(created, "ingredient-name-0")).toBe(false);
+      for (const i of [1, 2, 3, 4, 5, 6, 7])
+        expect(hidden(created, `ingredient-name-${i}`)).toBe(true);
+      expect(hidden(created, "step-text-0")).toBe(false);
+      for (const i of [1, 2, 3, 4]) expect(hidden(created, `step-text-${i}`)).toBe(true);
+
+      const edited = render({ recipe });
+      expect(hidden(edited, "ingredient-name-0")).toBe(false);
+      expect(hidden(edited, "ingredient-name-1")).toBe(false);
+      for (const i of [2, 3, 4]) expect(hidden(edited, `ingredient-name-${i}`)).toBe(true);
+
+      // Every "Nº" is still there, in a box hidden with scripts.
+      for (const name of ["ingredient-order-0", "ingredient-order-7", "step-order-0"]) {
+        const box = new RegExp(
+          `<div data-row-number="" class="([^"]*)">(?:(?!data-row-number).)*?name="${name}"`,
+          "s",
+        ).exec(created)?.[1];
+        expect(box?.split(" ")).toContain("scripting:hidden");
+      }
+      // A handle per row, named for its row, hidden without scripts.
+      const handle = new RegExp(
+        `<button[^>]*aria-label="${escapeRegExp(escaped(m.recipeFormMoveIngredient.replace("{n}", "3")))}"[^>]*>`,
+      ).exec(created)?.[0];
+      expect(handle).toMatch(/class="[^"]*\bno-scripting:hidden\b/);
+      expect(handle).toContain('data-row-handle=""');
+      // Each list's two hints: today's without scripts, the dots' with them.
+      expect(created).toMatch(
+        new RegExp(
+          `<p class="[^"]*\\bscripting:hidden\\b[^"]*">${escapeRegExp(escaped(m.recipeFormIngredientsHint))}`,
+        ),
+      );
+      expect(created).toMatch(
+        new RegExp(
+          `<p class="[^"]*\\bno-scripting:hidden\\b[^"]*">${escapeRegExp(escaped(m.recipeFormDragHint))}`,
+        ),
+      );
+    });
+
     // A 2 px line in the border colour parts one ingredient from the next,
     // with 16 px under it, and none above the first (DESIGN.md, the form).
     it("parts one ingredient from the next with a line", () => {
       const html = render();
       const fieldsets = [
         ...html.matchAll(
-          /<fieldset class="([^"]*)">(?:(?!<\/fieldset>).)*?name="ingredient-order-/gs,
+          /<fieldset[^>]*class="([^"]*)">(?:(?!<\/fieldset>).)*?name="ingredient-order-/gs,
         ),
       ].map(([, classes = ""]) => classes.split(" "));
 

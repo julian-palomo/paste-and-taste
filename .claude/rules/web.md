@@ -186,7 +186,22 @@ to remove, and a `Nº` number to reorder; an ingredient is a fieldset of two
 lines, "Nº" at the left, "Cantidad" and "Unidad" on the first and
 "Ingrediente" on the second, each field with its own label inside and named
 by it and then the row's hidden legend (`TextField`'s `row`), and a 2px line
-between one ingredient and the next; a step's "Nº" is named the same way. The icon is a radio group named `icon`
+between one ingredient and the next; a step's "Nº" is named the same way.
+With JavaScript (`src/recipes/form-rows.tsx`) the lists take the rows over:
+the server's HTML is the form above, and the `scripting` and `no-scripting`
+variants (`app.css`, `@media (scripting: …)`) hide from the first paint the
+"Nº" boxes and the spare rows (`spareRows`) and show the handles and "+
+Añadir"; React hydrates that markup unchanged, then an effect reads what
+the page holds, drops the spare rows and posts the rows numbered by their
+place, with no "Nº", which `readRecipeForm` keeps in that order. The rows
+keep their first render's keys and the "Nº" box its slot, so no field is
+remounted. A row's handle opens a `role="menu"` line ("Subir", "Bajar",
+"Quitar") or drags it (`src/recipes/row-drag.ts`, pointer capture, no
+library); during a drag React's order doesn't change, since moving the
+handle's node would release its capture: the others slide aside and the
+order is committed on release, removed over the × (`form[data-dragging]`
+moves the save bar aside). The logic is pure in `row-order.ts` and
+`row-drag.ts`, tested on Node. The icon is a radio group named `icon`
 in a `<details>` (`src/recipes/icon-choice.tsx`), "Automático" (`""`, the
 API's guess) first; only a name in `RECIPE_ICONS` is kept, and the draft
 carries it. With JavaScript the line above it follows the tile picked.

@@ -638,8 +638,25 @@ them (issue #134):
   "Ingrediente" at full width on the second, so what is typed is read whole
   at 390px, with a 2px line in the border colour between one ingredient and
   the next and no card around it ("con lineas entre ellos", the owner, 4
-  December 2026, issue #152); each step its number and a text area; "Guardar receta" in a bar fixed at the bottom, "Cancelar"
-  as text under it, saying "Guardando…" while it saves.
+  December 2026, issue #152); each step its number and a text area.
+  With JavaScript the numbers go: each row has a handle at its left, six
+  dots 48px wide and as tall as the row, that drags it with a mouse or a
+  finger, or, tapped or from the keyboard, opens a line of three text
+  actions under the row, in the page's flow: "Subir", "Bajar" and "Quitar"
+  in the danger colour. A screen reader hears the new place ("Ingrediente 3,
+  ahora el 2 de 5"). While a row is dragged it is lifted, a card over the
+  others, which slide aside; the page scrolls near the top and just above
+  a round × at the bottom centre, with "Suelta aquí para quitarlo" above
+  it, which fills with the danger colour while the row is over it, and the
+  save bar steps aside for it. Let go over the × the row is removed,
+  anywhere else it stays where it was taken; Escape puts it back. "+
+  Añadir ingrediente" and "+ Añadir paso" add a row, and the spare empty
+  rows go: a new recipe starts with one row in each list. "Quitar" isn't
+  confirmed, since nothing is deleted until "Guardar receta". The hint
+  reads "Arrastra los puntos para cambiar el orden." (the owner, 2 and 4
+  December 2026, issue #135). With no JavaScript the form is as above,
+  with its spare rows and "Nº". "Guardar receta" in a bar fixed at the
+  bottom, "Cancelar" as text under it, saying "Guardando…" while it saves.
 - **Tu cuenta:** the address, a card with the "Idioma" and "Privacidad"
   rows, "Cerrar sesión", and the delete section with its red button and
   sheet. Its own delete and "Cerrar sesión" wait on the server with no
