@@ -24,7 +24,9 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
           </Button>
         </State>
         <State name={messages.showcaseMainWorking}>
-          <Button kind="main" type="button" busy={messages.showcaseWorking}>
+          {/* Wide, as every main button that waits on the server is: its
+              working words keep the button's width, and need the room. */}
+          <Button kind="main" type="button" wide busy={messages.showcaseWorking}>
             {messages.showcaseContinue}
           </Button>
         </State>

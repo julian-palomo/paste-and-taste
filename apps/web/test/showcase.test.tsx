@@ -66,6 +66,15 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
   // Every value comes from a token's utility: no arbitrary value (bg-[#fff]),
   // no variable (animate-(--x)) and no number Tailwind turns into a duration
   // with no token (duration-300), in any variant; and no inline style.
+  // Every main button that waits on the server is as wide as its column, so
+  // its working words have room ("One moment…" is longer than "Continue");
+  // the showcase shows it as the screens use it.
+  it("shows the working main button as wide as its column", () => {
+    const working = /<button[^>]*aria-busy="true"[^>]*>/.exec(html)?.[0] ?? "";
+
+    expect(working).toMatch(/class="[^"]*\bw-full\b/);
+  });
+
   it("takes every value from the tokens", () => {
     const classes = [...html.matchAll(/class="([^"]*)"/g)].flatMap(([, list = ""]) =>
       list.split(/\s+/),
