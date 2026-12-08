@@ -140,7 +140,7 @@ Every choice like these has a short record, with the options that lost, in
 | [`apps/api`](apps/api) | Hono on Cloudflare Workers, one module per feature; Better Auth; Drizzle |
 | [`packages/api-client`](packages/api-client) | The typed client, generated from `apps/api/openapi.json` |
 | Data | Postgres on Neon, through Hyperdrive |
-| Email | Resend, for the sign-in code |
+| Email | Resend, for the sign-in code; Cloudflare, for the owner's alert when one fails |
 | Tooling | pnpm workspaces with a version catalog, Turborepo, Biome, knip, Vitest, lefthook |
 
 ## Running it locally
