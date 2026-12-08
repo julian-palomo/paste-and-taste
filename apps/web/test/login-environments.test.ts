@@ -21,9 +21,14 @@ const alertEmail = { send: async () => ({}) };
 // A route the API didn't mount is its usual 404; a mounted one goes on to the
 // database, which noDatabase refuses, so it answers anything but 404.
 // The API logs that 500; the test only reads its status.
-async function mounted(app: ReturnType<typeof createApp>, path: string): Promise<boolean> {
+async function mounted(
+  app: ReturnType<typeof createApp>,
+  path: string,
+  method = "GET",
+): Promise<boolean> {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const response = await app.request(path);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const response = await app.request(path, { method });
   return response.status !== 404;
 }
 
@@ -37,6 +42,9 @@ describe("where the login runs", () => {
 
       expect(await mounted(app, "/login/session")).toBe(signInShown(environment));
       expect(await mounted(app, "/recipes")).toBe(recipesShown(environment));
+      // Resend's webhook runs where the sign-in email is sent from: a POST with
+      // no signature is its 401 there, and the usual 404 anywhere else.
+      expect(await mounted(app, "/webhooks/resend", "POST")).toBe(signInShown(environment));
     },
   );
 });
