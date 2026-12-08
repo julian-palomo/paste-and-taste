@@ -3,9 +3,10 @@ import type { Avatar } from "../session/signed-in-user.ts";
 // What the deepest page's loader data asks of the layout. `account` is the
 // avatar's initial. `app` marks a signed-in app screen, the recipes and the
 // account: no header bar, and the bottom navigation with "Mis recetas"
-// current, nothing current, or none at all (the form, the delete page). A
+// current, nothing current, or none at all (the form, the delete page);
+// `saveBar` marks the form, whose own bar floats where the navigation would. A
 // page with neither keeps the header: the sign-in, the privacy page, the home.
-export type AppScreen = { navigation: "recipes" | "none" | false };
+export type AppScreen = { navigation: "recipes" | "none" | false; saveBar?: true };
 export type PageChrome = { account?: Avatar; app?: AppScreen };
 
 const NAVIGATION = ["recipes", "none", false] as const;
@@ -29,18 +30,28 @@ export function chromeOf(matches: readonly { loaderData?: unknown }[]): PageChro
     const app = "app" in loaderData ? loaderData.app : undefined;
     if (typeof app === "object" && app !== null && "navigation" in app) {
       const navigation = NAVIGATION.find((known) => known === app.navigation);
-      if (navigation !== undefined) chrome.app = { navigation };
+      if (navigation !== undefined) {
+        chrome.app =
+          "saveBar" in app && app.saveBar === true ? { navigation, saveBar: true } : { navigation };
+      }
     }
     return chrome;
   }
   return {};
 }
 
-// The room an app screen keeps clear at the bottom of the page's scroll, so a
-// field that takes the focus by keyboard is never left under the fixed bottom
-// navigation or the form's save bar (WCAG 2.2, 2.4.11 Focus Not Obscured):
-// the browser scrolls a focused field only to the window's bottom edge,
-// which the bar covers. One size, as tall as the taller bar, the form's.
+// Whether a screen has a bar floating at its bottom: the navigation or the
+// form's save bar.
+export function hasBar(app: AppScreen): boolean {
+  return app.navigation !== false || app.saveBar === true;
+}
+
+// The room a screen with a bar keeps clear at the bottom of the page's
+// scroll, so a field that takes the focus by keyboard is never left under the
+// floating bottom navigation or the form's save bar (WCAG 2.2, 2.4.11 Focus
+// Not Obscured): the browser scrolls a focused field only to the window's
+// bottom edge, which the bar covers. Both bars are the same height. A screen
+// with no bar, such as the delete page, needs none.
 export function scrollPaddingOf(app: AppScreen | undefined): string | undefined {
-  return app ? "scroll-pb-36" : undefined;
+  return app && hasBar(app) ? "scroll-pb-under-bar" : undefined;
 }

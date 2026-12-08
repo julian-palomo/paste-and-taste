@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { messagesFor } from "../src/i18n/i18n.ts";
 import { Layout } from "../src/layout/layout.tsx";
+import type { AppScreen } from "../src/layout/page-chrome.ts";
 
 // Text as renderToString writes it: "Paste & Taste" becomes "Paste &amp; Taste".
 const escaped = (text: string) => text.replaceAll("&", "&amp;");
@@ -166,6 +167,35 @@ it("a page that isn't an app screen has no bottom navigation", () => {
   expect(html).toMatch(/hreflang="en"/i);
   expect(html).toContain('href="/es/account"');
   expect(html).not.toContain("<nav");
+});
+
+// The last thing on a page scrolls clear of its floating bar; a page with no
+// bar keeps only its own margin.
+describe("the room under the page", () => {
+  const mainOf = (app: AppScreen) =>
+    /<main class="([^"]*)"/
+      .exec(
+        renderToString(
+          <Layout lang="es" path="/es/recipes" app={app}>
+            <h1>Página</h1>
+          </Layout>,
+        ),
+      )?.[1]
+      ?.split(" ") ?? [];
+
+  it.each([
+    ["the bottom navigation", { navigation: "recipes" } as const],
+    ["the form's save bar", { navigation: false, saveBar: true } as const],
+  ])("is the bar's on a screen with %s", (_, app) => {
+    expect(mainOf(app)).toContain("pb-under-bar");
+  });
+
+  it("is a margin on a screen with no bar, the delete page", () => {
+    const classes = mainOf({ navigation: false });
+
+    expect(classes).toContain("pb-8");
+    expect(classes).not.toContain("pb-under-bar");
+  });
 });
 
 // With viewport-fit=cover a phone on its side lays the page out under its

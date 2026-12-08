@@ -157,13 +157,11 @@ export function RecipeFormView({
           <h1>{recipe ? messages.editRecipeHeading : messages.newRecipeHeading}</h1>
         </div>
         {error && !draft && <p className="text-body text-text-muted">{messages.recipeDraftLost}</p>}
-        {/* Padded at the bottom, so the bar that holds "Guardar receta" never
-          covers the last field. */}
         <form
           action={action}
           method="post"
           encType="multipart/form-data"
-          className="flex flex-col gap-8 pb-36"
+          className="flex flex-col gap-8"
           onSubmit={() => dispatch({ type: "started", label: messages.workingSaving, on: action })}
         >
           <input type="hidden" name="lang" value={lang} />

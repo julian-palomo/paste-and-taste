@@ -3,7 +3,7 @@ import { type Language, messagesFor } from "../i18n/i18n.ts";
 import type { Avatar } from "../session/signed-in-user.ts";
 import { BottomNavigation } from "./bottom-navigation.tsx";
 import { pathInLanguage } from "./language-path.ts";
-import type { AppScreen } from "./page-chrome.ts";
+import { type AppScreen, hasBar } from "./page-chrome.ts";
 import { PageContext } from "./page-context.ts";
 
 // What every page shares: a header with the app's name, a link to the same
@@ -52,9 +52,7 @@ export function Layout({
               <div className="pointer-events-auto">{avatar}</div>
             </div>
           )}
-          <main
-            className={`w-full flex-1 px-page pt-5 ${navigation === false ? "pb-8" : "pb-under-bar"}`}
-          >
+          <main className={`w-full flex-1 px-page pt-5 ${hasBar(app) ? "pb-under-bar" : "pb-8"}`}>
             {children}
           </main>
           {navigation !== false && (

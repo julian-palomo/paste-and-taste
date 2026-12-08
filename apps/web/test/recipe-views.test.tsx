@@ -434,6 +434,14 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
     // The save bar floats as a pill over the form's bottom (DESIGN.md,
     // section 5): "Cancelar" as text at its left, "Guardar receta" filling
     // the rest at the bar's height.
+    // The layout gives a screen with the save bar its room at the bottom
+    // (saveBar), so the form keeps none of its own.
+    it("leaves the room under the bar to the layout", () => {
+      const form = /<form [^>]*class="([^"]*)"/.exec(render())?.[1] ?? "";
+
+      expect(form).not.toMatch(/\bpb-/);
+    });
+
     it("saves from a floating bar: Cancelar at its left, then Guardar receta", () => {
       const html = render();
       const bar =

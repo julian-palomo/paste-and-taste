@@ -20,6 +20,15 @@ describe("chromeOf", () => {
     });
   });
 
+  it("reads the form's save bar", () => {
+    expect(chromeOf([{ loaderData: { app: { navigation: false, saveBar: true } } }])).toEqual({
+      app: { navigation: false, saveBar: true },
+    });
+    expect(chromeOf([{ loaderData: { app: { navigation: false, saveBar: "yes" } } }])).toEqual({
+      app: { navigation: false },
+    });
+  });
+
   it.each([
     [[]],
     [[{ loaderData: undefined }]],
@@ -33,17 +42,22 @@ describe("chromeOf", () => {
 });
 
 // A field that takes the focus by keyboard is scrolled only to the window's
-// bottom edge, under a fixed bar: an app screen reserves the bar's height in
-// the page's scroll (WCAG 2.2, 2.4.11 Focus Not Obscured).
+// bottom edge, under a floating bar: a screen with one reserves the bar, its
+// gap and the safe area in the page's scroll (WCAG 2.2, 2.4.11 Focus Not
+// Obscured).
 describe("scrollPaddingOf", () => {
-  it.each(["recipes", "none", false] as const)(
-    "reserves room at the bottom of an app screen whose navigation is %s",
-    (navigation) => {
-      expect(scrollPaddingOf({ navigation })).toBe("scroll-pb-36");
-    },
-  );
+  it.each([
+    ["the bottom navigation, Mis recetas current", { navigation: "recipes" }],
+    ["the bottom navigation, nothing current", { navigation: "none" }],
+    ["the form's save bar", { navigation: false, saveBar: true }],
+  ] as const)("reserves room at the bottom of a screen with %s", (_, app) => {
+    expect(scrollPaddingOf(app)).toBe("scroll-pb-under-bar");
+  });
 
-  it("reserves none on a page with no fixed bar", () => {
-    expect(scrollPaddingOf(undefined)).toBeUndefined();
+  it.each([
+    ["an app screen with no bar, the delete page", { navigation: false } as const],
+    ["a page that isn't an app screen", undefined],
+  ])("reserves none on %s", (_, app) => {
+    expect(scrollPaddingOf(app)).toBeUndefined();
   });
 });
