@@ -198,6 +198,7 @@ describe("the code's language and sending", () => {
       {
         codeSender: createResendCodeSender({
           apiKey: key,
+          environment: "development",
           fetch: async () =>
             new Response(JSON.stringify({ name: "invalid_parameter" }), { status: 422 }),
         }),

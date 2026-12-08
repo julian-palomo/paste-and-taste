@@ -1,3 +1,4 @@
+import type { AppConfig } from "../config/config.schema.ts";
 import type { CodeSender, Language } from "./code-sender.ts";
 import { CodeNotSentError } from "./login-errors.ts";
 
@@ -67,6 +68,11 @@ function codeEmail(code: string, language: Language) {
 
 type ResendSenderOptions = {
   apiKey: string;
+  // Tagged on every email: one webhook endpoint hears all the account's
+  // emails, and the tag tells which environment sent each
+  // (docs/adr/2026-12-08-alerts-on-failed-sign-in-emails.md). A tag's name and
+  // value take only ASCII letters, digits, "_" and "-", which these do.
+  environment: AppConfig["APP_ENV"];
   // Called as a plain function, never as a stored method: workerd refuses a
   // global fetch called detached from its owner ("Illegal invocation").
   fetch?: (request: Request) => Promise<Response>;
@@ -78,6 +84,7 @@ class TimedOut extends Error {}
 
 export function createResendCodeSender({
   apiKey,
+  environment,
   fetch = (request) => globalThis.fetch(request),
   timeoutMs = 10_000,
 }: ResendSenderOptions): CodeSender {
@@ -88,7 +95,12 @@ export function createResendCodeSender({
         method: "POST",
         // The key goes only here: never in the URL, the body or a log line.
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: FROM, to: email, ...codeEmail(code, language) }),
+        body: JSON.stringify({
+          from: FROM,
+          to: email,
+          ...codeEmail(code, language),
+          tags: [{ name: "environment", value: environment }],
+        }),
         signal: controller.signal,
       });
 
