@@ -18,6 +18,8 @@ catalog:
   "@cloudflare/vite-plugin": 1.69.1
   "@fontsource-variable/nunito-sans": 5.3.0
   "@fontsource-variable/outfit": 5.3.0
+  # The browser tests' runner and its Chromium build (apps/web/browser).
+  "@playwright/test": 1.65.2
   "@google/genai": 3.3.0
   "@hono/zod-openapi": 1.6.3
   "@tailwindcss/vite": 4.3.5

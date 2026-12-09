@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "invite": "node scripts/invite.ts",
+    "browser-api": "node scripts/browser-api.ts",
     "types": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler types"
   },
   "dependencies": {
