@@ -9,7 +9,7 @@
 // deployed, and codes go to a recording sender instead of an email. A control
 // server, on 127.0.0.1:8790 and only here, lets a test invite an address,
 // read its code, and sign in without the pages:
-//   GET  /ready                   204 once both servers listen
+//   GET  /ready                   204 once the API and this server listen, 503 before
 //   POST /invite   { email }      204
 //   GET  /code?email=<address>    200 { code } for its last code, 404 {} for none
 //   POST /sign-in  { email }      200 { cookies }: the session's Set-Cookie values
@@ -79,7 +79,7 @@ const nextIp = () => {
 async function control(request: Request): Promise<Response> {
   const url = new URL(request.url);
   if (request.method === "GET" && url.pathname === "/ready")
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: listening === required ? 204 : 503 });
   if (request.method === "POST" && url.pathname === "/invite") {
     const { email } = (await request.json()) as { email: string };
     await invite(db, email);
@@ -127,21 +127,40 @@ function serve(handle: (request: Request) => Response | Promise<Response>) {
 }
 
 // localhost may resolve to either address, so the API listens on both; the
-// control server only on 127.0.0.1, which the tests call by number.
-const servers = [
-  serve((request) => app.fetch(request)).listen(API_PORT, "127.0.0.1"),
-  serve((request) => app.fetch(request)).listen(API_PORT, "::1"),
-  serve(control).listen(CONTROL_PORT, "127.0.0.1"),
+// control server only on 127.0.0.1, which the tests call by number. Where the
+// machine has no IPv6, nothing resolves to ::1, so that one listener's
+// address error is let go; any other error, a port in use above all, stops
+// the run: the port is another session's or the owner's server.
+const NO_ADDRESS = new Set(["EAFNOSUPPORT", "EADDRNOTAVAIL"]);
+const listeners = [
+  { handle: (request: Request) => app.fetch(request), port: API_PORT, host: "127.0.0.1" },
+  { handle: (request: Request) => app.fetch(request), port: API_PORT, host: "::1", optional: true },
+  { handle: control, port: CONTROL_PORT, host: "127.0.0.1" },
 ];
-for (const server of servers) {
-  server.on("error", (error) => {
+// The servers that must listen: the API on 127.0.0.1 and the control server.
+const required = listeners.filter((listener) => !listener.optional).length;
+let listening = 0;
+const servers = listeners.map(({ handle, port, host, optional }) => {
+  const server = serve(handle);
+  server.on("listening", () => {
+    if (optional) return;
+    listening += 1;
+    if (listening === required) {
+      console.log(
+        `browser-api: the API on localhost:${API_PORT}, its control on 127.0.0.1:${CONTROL_PORT}`,
+      );
+    }
+  });
+  server.on("error", (error: NodeJS.ErrnoException) => {
+    if (optional && error.code !== undefined && NO_ADDRESS.has(error.code)) {
+      console.log(`browser-api: no ${host} here, so the API listens on 127.0.0.1 only`);
+      return;
+    }
     console.error(`browser-api: ${error.message}`);
     process.exit(1);
   });
-}
-console.log(
-  `browser-api: the API on localhost:${API_PORT}, its control on 127.0.0.1:${CONTROL_PORT}`,
-);
+  return server.listen(port, host);
+});
 
 const stop = async () => {
   for (const server of servers) server.close();
