@@ -13,7 +13,7 @@ needs, and a phase gets its issues when it is next.
 | --- | ----------------------------- | ----------- | ---------------------------------------------------------------------- |
 | 1   | The API's base                | Done        | [#35](https://github.com/julian-palomo/paste-and-taste/issues/35)      |
 | 2   | The Instagram prototype       | In progress | [#22](https://github.com/julian-palomo/paste-and-taste/issues/22)      |
-| 3   | Database and login            | In progress | [#42](https://github.com/julian-palomo/paste-and-taste/issues/42), [#58](https://github.com/julian-palomo/paste-and-taste/issues/58), [#66](https://github.com/julian-palomo/paste-and-taste/issues/66), [#69](https://github.com/julian-palomo/paste-and-taste/issues/69), [#80](https://github.com/julian-palomo/paste-and-taste/issues/80), [#77](https://github.com/julian-palomo/paste-and-taste/issues/77), [#90](https://github.com/julian-palomo/paste-and-taste/issues/90), [#93](https://github.com/julian-palomo/paste-and-taste/issues/93), [#94](https://github.com/julian-palomo/paste-and-taste/issues/94) |
+| 3   | Database and login            | In progress | [#42](https://github.com/julian-palomo/paste-and-taste/issues/42), [#58](https://github.com/julian-palomo/paste-and-taste/issues/58), [#66](https://github.com/julian-palomo/paste-and-taste/issues/66), [#69](https://github.com/julian-palomo/paste-and-taste/issues/69), [#80](https://github.com/julian-palomo/paste-and-taste/issues/80), [#77](https://github.com/julian-palomo/paste-and-taste/issues/77), [#90](https://github.com/julian-palomo/paste-and-taste/issues/90), [#93](https://github.com/julian-palomo/paste-and-taste/issues/93), [#94](https://github.com/julian-palomo/paste-and-taste/issues/94), [#106](https://github.com/julian-palomo/paste-and-taste/issues/106) |
 | 4   | The first recipe, end to end  | Done        | [#46](https://github.com/julian-palomo/paste-and-taste/issues/46), [#73](https://github.com/julian-palomo/paste-and-taste/issues/73), [#98](https://github.com/julian-palomo/paste-and-taste/issues/98), [#85](https://github.com/julian-palomo/paste-and-taste/issues/85), [#96](https://github.com/julian-palomo/paste-and-taste/issues/96) |
 | 5   | The real import               | Not started |                                                                        |
 | 6   | The native app                | Not started |                                                                        |
@@ -64,6 +64,12 @@ needs, and a phase gets its issues when it is next.
    ([the record](adr/2026-12-01-the-login-runs-in-preview.md)). Since #139 a
    session keeps no IP address or browser
    ([the record](adr/2026-12-02-sessions-keep-no-ip-or-browser.md)). Since
+   #106 preview's database, where the invited friends' accounts and recipes
+   are, is backed up once a day, encrypted, to a private R2 bucket that keeps
+   each backup 30 days
+   ([the record](adr/2026-12-03-database-backups.md)). Backups are in place
+   before the login reaches production, and production's database joins them
+   the day it does. Since
    #154 a sign-in email that fails or bounces alerts the owner, from Resend's
    webhook, by an email through Cloudflare
    ([the record](adr/2026-12-08-alerts-on-failed-sign-in-emails.md)).

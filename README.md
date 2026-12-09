@@ -89,7 +89,7 @@ flowchart TB
 | 3. The plan's review | A reviewer AI checks that every "done" has its proof. Plans that touch login, data or deploys wait for me. | The `plan-reviewer` subagent; `Plan review: owner`. |
 | 4. Test first | Each test is written first and seen failing for the right reason. | Vitest; database tests on PGlite, a Postgres that runs inside the test. |
 | 5. Checks and docs | Everything CI runs passes, and every doc the change made untrue is fixed. | `/handoff`: `pnpm verify`. |
-| 6. The pull request | It goes to GitHub, where six checks run again. | `/ship-pr`: Hook tests, Biome, knip, Contract, Typecheck, Tests. |
+| 6. The pull request | It goes to GitHub, where seven checks run again. | `/ship-pr`: Hook tests, Biome, knip, Contract, Typecheck, Tests, Backup dry run. |
 | 7. The second review | Another Claude reviews it, runs it, and often breaks the code on purpose to see that the tests notice. | A review that starts with `Verdict:`, with the commands it ran. |
 | 8. I merge | Only I accept a change. | Agents never merge or push to `main`. |
 | 9. It deploys | Every merge goes to preview and is checked, then to production and is checked again. | GitHub Actions: a deploy and a smoke test per environment ([the guide](docs/deploying-the-api.md)). |
