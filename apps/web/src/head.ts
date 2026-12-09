@@ -1,5 +1,11 @@
 import { type Language, languages, type Messages, messagesFor } from "./i18n/i18n.ts";
 
+// The viewport: the page laid out to the full screen, under the notch and
+// the home indicator, so env(safe-area-inset-*) holds their size for what
+// sits near an edge (src/styles/app.css). WebKit, "Designing Websites for
+// iPhone X": https://webkit.org/blog/7929/designing-websites-for-iphone-x/
+export const VIEWPORT = "width=device-width, initial-scale=1, viewport-fit=cover";
+
 // Each page's address after the language, and the keys of its title and
 // description.
 const pages = {

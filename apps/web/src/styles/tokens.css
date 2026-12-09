@@ -34,6 +34,15 @@
   --color-danger-button: #b93226;
   --color-on-danger-button: #ffffff;
   --color-danger-button-hover: #8a2219;
+  /* The tiles a recipe's icon sits on, one per icon (src/recipes/recipe-icon.ts). */
+  --color-tile-green: #e6f1d6;
+  --color-tile-peach: #fbe6d4;
+  --color-tile-butter: #fbf1cc;
+  --color-tile-blue: #e4ecf5;
+  --color-tile-lilac: #ece6f5;
+  /* The floating bars' shadow, as a colour with its own transparency, so
+     dark mode has its own: --shadow-float reads it through var(). */
+  --color-shadow-float: #1f2a172e;
 
   --font-*: initial;
   /* Each first family is one fonts.css declares; the rest is the system's. */
@@ -41,12 +50,15 @@
   --font-display: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Tailwind's own type scale stays (h1 reads --text-2xl); these are the two
-     sizes DESIGN.md gives at phone width that it lacks. */
+  /* Tailwind's own type scale stays (h1 reads --text-2xl); these are the
+     sizes DESIGN.md gives at phone width that it lacks. A field's label is
+     text-body at rest and text-label floated on the field's border. */
   --text-body: 1.0625rem;
   --text-body--line-height: 1.5;
   --text-small: 0.9375rem;
   --text-small--line-height: 1.4;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
 
   --radius-*: initial;
   /* Buttons, inputs, tags and filters are pills; Tailwind's rounded-full is this value. */
@@ -61,6 +73,15 @@
      least 48px, Google's minimum, which also covers Apple's 44pt. */
   --spacing-control: 3.375rem;
   --spacing-touch: 3rem;
+  /* The floating bars (DESIGN.md, section 5): 56 px tall, 14 px above the
+     bottom edge and its safe area (app.css, bottom-float). */
+  --spacing-bar: 3.5rem;
+  --spacing-bar-gap: 0.875rem;
+
+  /* No shadows, except on what floats over the page's content: Tailwind's own
+     are cleared, so shadow-float is the only one. */
+  --shadow-*: initial;
+  --shadow-float: 0 6px 20px var(--color-shadow-float);
 
   /* Tailwind's duration-* utilities read --transition-duration-*. Every one
      must be zeroed in the reduced-motion block below. */
@@ -227,6 +248,12 @@
     --color-danger-button: #b3463a;
     --color-on-danger-button: #f4f8ef;
     --color-danger-button-hover: #bb4d40;
+    --color-tile-green: #232d1e;
+    --color-tile-peach: #3a2a22;
+    --color-tile-butter: #37321e;
+    --color-tile-blue: #222c36;
+    --color-tile-lilac: #2e2838;
+    --color-shadow-float: #0000008c;
   }
 }
 

@@ -6,19 +6,17 @@ import {
   useLocation,
   useMatches,
 } from "@tanstack/react-router";
-import { avatarOf } from "../layout/avatar.ts";
+import { VIEWPORT } from "../head.ts";
 import { languageOfPath } from "../layout/language-path.ts";
 import { Layout } from "../layout/layout.tsx";
 import { NotFoundPage } from "../layout/not-found-page.tsx";
+import { chromeOf, scrollPaddingOf } from "../layout/page-chrome.ts";
 import appCss from "../styles/app.css?url";
 import { fontPreloads } from "../styles/fonts.ts";
 
 export const Route = createRootRoute({
   head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-    ],
+    meta: [{ charSet: "utf-8" }, { name: "viewport", content: VIEWPORT }],
     links: [{ rel: "stylesheet", href: appCss }, ...fontPreloads],
   }),
   component: RootDocument,
@@ -32,14 +30,14 @@ export const Route = createRootRoute({
 function RootDocument() {
   const { pathname } = useLocation();
   const lang = languageOfPath(pathname);
-  const account = avatarOf(useMatches());
+  const { account, app } = chromeOf(useMatches());
   return (
-    <html lang={lang}>
+    <html lang={lang} className={scrollPaddingOf(app)}>
       <head>
         <HeadContent />
       </head>
       <body>
-        <Layout lang={lang} path={pathname} account={account}>
+        <Layout lang={lang} path={pathname} account={account} app={app}>
           <Outlet />
         </Layout>
         <Scripts />

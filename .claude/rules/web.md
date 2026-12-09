@@ -28,7 +28,8 @@ it holds no logic of its own.
 **The layout comes from the root.** `src/routes/__root.tsx` reads the
 language from the address with `languageOfPath` and wraps every page in
 `Layout` (`src/layout/`): the header with the app's name and the link to the
-same page in the other language, and `<main>`. There is no footer until it has
+same page in the other language, and `<main>`; a signed-in app screen gets
+the avatar and the bottom navigation instead of the header (below). There is no footer until it has
 something to hold, such as the legal links at launch. A page renders only its
 own content, starting with its one `<h1>`; it never renders `<main>`, a header
 or a footer. `Layout` also provides the page's language and address,
@@ -108,7 +109,10 @@ address, the page is passkey-first: `PasskeyFirstForm`, a GET form to
 the email step; "Mantener la sesión iniciada" sits outside that form. The
 session's `hasPasskey` hides the passkey offer from an account that has one.
 Every action that waits on the server shows its working state
-(`src/sign-in/working.tsx`): a form's submit, or a passkey handed over
+(`src/pieces/working.tsx`, around each page that has one: the sign-in, a
+recipe, its delete page and its form, where "Guardar receta" says
+"Guardando…" and "Borrar receta", on the page or in the sheet,
+"Borrando…"): a form's submit, or a passkey handed over
 (`handedOver`), starts it; the step's `<section>` is `inert` and
 `aria-busy`, its fields `readOnly`, the button that carries the words says
 them, and a `role="status"` line after the section, outside what is inert,
@@ -178,12 +182,38 @@ the other three do; a 401 on save sends to the sign-in with the draft kept.
 An id that isn't a UUID is not found before the API is asked, so a 400 on an
 edit is a body the API refuses and goes back to the form as a new recipe's
 does. Ingredients and steps are rows: spare empty rows to add, a cleared row
-to remove, and an `Orden` number to reorder. A recipe keeps its own language:
+to remove, and a `Nº` number to reorder; an ingredient is a fieldset of two
+lines, "Nº" at the left, "Cantidad" and "Unidad" on the first and
+"Ingrediente" on the second, each field with its own label inside and named
+by it and then the row's hidden legend (`TextField`'s `row`), and a 2px line
+between one ingredient and the next; a step's "Nº" is named the same way.
+With JavaScript (`src/recipes/form-rows.tsx`) the lists take the rows over:
+the server's HTML is the form above, and the `scripting` and `no-scripting`
+variants (`app.css`, `@media (scripting: …)`) hide from the first paint the
+"Nº" boxes and the spare rows (`spareRows`) and show the handles and "+
+Añadir"; React hydrates that markup unchanged, then an effect reads what
+the page holds, drops the spare rows and posts the rows numbered by their
+place, with no "Nº", which `readRecipeForm` keeps in that order. The rows
+keep their first render's keys and the "Nº" box its slot, so no field is
+remounted. A row's handle opens a `role="menu"` line ("Subir", "Bajar",
+"Quitar") or drags it (`src/recipes/row-drag.ts`, pointer capture, no
+library); during a drag React's order doesn't change, since moving the
+handle's node would release its capture: the others slide aside and the
+order is committed on release, removed over the × (`form[data-dragging]`
+moves the save bar aside). The logic is pure in `row-order.ts` and
+`row-drag.ts`, tested on Node. The icon is a radio group named `icon`
+in a `<details>` (`src/recipes/icon-choice.tsx`), "Automático" (`""`, the
+API's guess) first; only a name in `RECIPE_ICONS` is kept, and the draft
+carries it. With JavaScript the line above it follows the tile picked.
+"Guardar receta" sits in the save bar, floating at the bottom, with
+"Cancelar" at its left. A recipe keeps its own language:
 a new one takes the page's, an edited one sends back its own from a hidden
 field, and its content carries its `lang`, which may not be the interface's.
 A recipe's page links to `/<id>/delete`, which only reads the recipe: the
 delete is that page's form, posted to `deleteRecipeForm`, never a link, which
-preloading or a crawler could follow. It answers a 303 to the list; a 404
+preloading or a crawler could follow. With JavaScript the link opens the same
+question in a `Sheet` over the recipe (`RecipeDeleteQuestion`, the page's and
+the sheet's one component), with the same form and its cancel focused. It answers a 303 to the list; a 404
 goes to the recipe's page, not found; a 401 goes to the sign-in and back to
 the question, never to a delete; any other failure goes back to it with
 `?error=`.
@@ -199,17 +229,45 @@ button, `signInAgainForm`, signs out first and then opens the sign-in with
 the question as `next`, since the sign-in sends a signed-in user with `next`
 straight back; any other failure goes back with `?error=`. With
 JavaScript, the red button opens the same question in a sheet over the
-account page (`src/account/delete-sheet.tsx`): a `<dialog>` opened with
-`showModal`, which `openSheet` (`delete-sheet-flow.ts`) does in place of
-following the link, unless the click is for a new tab; its cancel is a
+account page (`src/account/delete-sheet.tsx`, from the `Sheet` piece): a
+`<dialog>` opened with `showModal`, which `openSheet`
+(`src/pieces/sheet-flow.ts`) does in place of following the link, unless
+the click is for a new tab; its cancel is a
 `method="dialog"` form, which sends nothing, and the one control marked
 `autoFocus`, so the sheet opens on it: `showModal()` otherwise focuses the
 first control, the confirm, and Enter twice would delete the account. The pages answer
-where the login runs (`signInShown`). Every signed-in page's loader returns
-`account`, the initial of the address (`src/session/signed-in-user.ts`),
-read beside the page's own call; the root finds it with `avatarOf`
-(`src/layout/avatar.ts`) and `Layout` shows the avatar, a link to the
-account page. A page with no `account` shows none.
+where the login runs (`signInShown`). The account page also changes the
+language: an "Idioma" row links to the same page in the other one, and a
+"Privacidad" row links to the privacy page. Settings and information live
+there on signed-in screens, never in a footer on each one (DESIGN.md, the
+screen rules); the sign-in keeps its own privacy link.
+
+**Signed-in app screens.** The recipes and the account are app screens: their
+loaders return `app: { navigation }` and, where the avatar shows, `account`,
+the initial of the address (`src/session/signed-in-user.ts`), read beside
+the page's own call. The root finds both with `chromeOf`
+(`src/layout/page-chrome.ts`) and passes them to `Layout`. An app screen has
+no header: the avatar sits at the top right, beside the page's first row, and
+the bottom navigation (`src/layout/bottom-navigation.tsx`) holds "Mis
+recetas" and "Añadir", with `"recipes"` current on the list, `"none"` on a
+recipe and the account, and `false`, no navigation and no avatar, on the form
+(`saveBar: true`: its own bar holds "Guardar receta") and the delete page (a
+question). Both bars float (DESIGN.md, section 5): a full-width
+`pointer-events-none` fixed layer at `bottom-float`, the page's column
+(`max-w-3xl px-page`) inside it, and the pill (`h-bar`, `shadow-float`)
+inside that, so a wide screen keeps them at the column's width and taps
+beside them reach the page. A screen with a bar (`hasBar`) gets
+`pb-under-bar` on `<main>`, so its last content scrolls clear, and
+`scroll-pb-under-bar` on `<html>` (`scrollPaddingOf`), so a field that takes
+the focus by keyboard is scrolled clear of the bar, never under it (WCAG 2.2,
+2.4.11); the delete page gets neither. The browser scrolls a focused control
+only when it is out of the window, so the scroll padding's 4rem is what
+keeps a taller control beside it in a row clear. Every page has
+`viewport-fit=cover` (`VIEWPORT`, `src/head.ts`), so the bars, `<main>` and
+the header take the safe-area insets themselves (`bottom-float`, `px-page`
+in `app.css`). Any
+other page keeps the header, with the avatar when its loader returns
+`account`: the sign-in does.
 
 **Where the login runs is the API's rule.** `signInShown` and `recipesShown`
 call `loginRunsIn` from `@paste-and-taste/api/login-environments`, the same
@@ -235,16 +293,25 @@ to a screen meets them, and a plan that touches a screen lists each screen it
 changes with how it meets each rule, or which it breaks and why.
 
 **Shared pieces live in `src/pieces/`**: the button (main, secondary,
-danger or text, `wide` to span its column, `href` for a link that looks the
-same and opens a page, `busy` for its working state, its words laid over its
-own and the spinner hanging off them, taking no room, and `waiting` for
-`aria-disabled` with the disabled look), the text field (`readOnly`, a
-`placeholder` that is only ever a space, `shortCode` for a short code of a
-fixed length, shown centred and spaced by `tracking-code`, and its error,
-`FieldError`, centred
-while it fits on one line and from the left once it wraps, which a feature's
-own field, such as the recipe form's text area, uses too), the checkbox and the
-card, one file each. A piece is plain React with no router
+danger, text or danger-text, `wide` to span its column, `size="bar"` for a
+button fixed in a floating bar, 48px tall and filling what the bar leaves,
+`href` for a link
+that looks the same and opens a page, `busy` for its working state, its words
+laid over its own and the spinner hanging off them, taking no room, and
+`waiting` for `aria-disabled` with the disabled look), the text field
+(its label inside it, resting where the text goes and floated onto the top
+border by CSS alone, from the box's named group (`group/field`,
+`group-has-*/field`, so no group around a field moves its label) on the input's
+`:placeholder-shown`, `:autofill` and `:focus`, its placeholder always a
+space; the floated label's cut takes the page's `surface`, or a card's
+with `raised`; `readOnly`, `shortCode` for a short code of a fixed length, shown
+centred and spaced by `tracking-code`, a `suffix` written inside it and shown
+once the label floats, `row` for
+a field in a fieldset's row, named by its label and the row's legend, and its
+error, `FieldError`, centred on one line or two, which a feature's own field,
+such as the recipe form's text area, uses too; `app.css` keeps an autofilled
+field's own colours), the checkbox, the card, and the sheet that confirms a destructive
+action, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a
 piece moves to `src/pieces/` when a second feature needs it. A screen

@@ -31,13 +31,44 @@ function errorLog() {
 }
 
 describe("the Resend sender", () => {
+  // One webhook endpoint hears every email the account sends: the tag tells
+  // which environment sent it (docs/adr/2026-12-08-alerts-on-failed-sign-in-emails.md).
+  it.each(["development", "preview", "production"] as const)(
+    "tags the email with %s, its environment",
+    async (environment) => {
+      const { fetch, requests } = recording(sent);
+
+      await createResendCodeSender({ apiKey: KEY, environment, fetch }).send(EMAIL, CODE, "es");
+
+      const body = (await requests[0]?.json()) as { tags?: unknown };
+      expect(body.tags).toEqual([{ name: "environment", value: environment }]);
+    },
+  );
+
+  it("is tagged by chooseCodeSender with the config's environment", async () => {
+    const { fetch, requests } = recording(sent);
+
+    await chooseCodeSender({ APP_ENV: "preview", RESEND_API_KEY: KEY }, fetch).send(
+      EMAIL,
+      CODE,
+      "es",
+    );
+
+    const body = (await requests[0]?.json()) as { tags?: unknown };
+    expect(body.tags).toEqual([{ name: "environment", value: "preview" }]);
+  });
+
   it.each([
     ["es", "Tu código para entrar"],
     ["en", "Your sign-in code"],
   ] as const)("posts the code to Resend in %s", async (language, subject) => {
     const { fetch, requests } = recording(sent);
 
-    await createResendCodeSender({ apiKey: KEY, fetch }).send(EMAIL, CODE, language);
+    await createResendCodeSender({ apiKey: KEY, environment: "preview", fetch }).send(
+      EMAIL,
+      CODE,
+      language,
+    );
 
     const request = requests[0];
     const body = (await request?.json()) as Record<string, string>;
@@ -53,7 +84,11 @@ describe("the Resend sender", () => {
   it("puts the key only in the Authorization header", async () => {
     const { fetch, requests } = recording(sent);
 
-    await createResendCodeSender({ apiKey: KEY, fetch }).send(EMAIL, CODE, "en");
+    await createResendCodeSender({ apiKey: KEY, environment: "preview", fetch }).send(
+      EMAIL,
+      CODE,
+      "en",
+    );
 
     const request = requests[0] as Request;
     const others = [...request.headers].filter(([name]) => name !== "authorization");
@@ -73,7 +108,7 @@ describe("the Resend sender", () => {
         ),
     );
 
-    const error = await createResendCodeSender({ apiKey: KEY, fetch })
+    const error = await createResendCodeSender({ apiKey: KEY, environment: "preview", fetch })
       .send(EMAIL, CODE, "en")
       .catch((e: unknown) => e);
 
@@ -88,7 +123,7 @@ describe("the Resend sender", () => {
       throw new TypeError(`connect failed for ${EMAIL}`);
     };
 
-    const error = await createResendCodeSender({ apiKey: KEY, fetch })
+    const error = await createResendCodeSender({ apiKey: KEY, environment: "preview", fetch })
       .send(EMAIL, CODE, "en")
       .catch((e: unknown) => e);
 
@@ -102,7 +137,12 @@ describe("the Resend sender", () => {
     const never = () => new Promise<Response>(() => {});
 
     const started = performance.now();
-    const error = await createResendCodeSender({ apiKey: KEY, fetch: never, timeoutMs: 50 })
+    const error = await createResendCodeSender({
+      apiKey: KEY,
+      environment: "preview",
+      fetch: never,
+      timeoutMs: 50,
+    })
       .send(EMAIL, CODE, "en")
       .catch((e: unknown) => e);
 

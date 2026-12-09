@@ -53,8 +53,8 @@ _Avoid_: instruction (as the name for one), direction.
 _Avoid_: duration, cook time (for the whole).
 
 **Icon**: The food drawing that stands for a recipe in the lists: the one the
-user chose, or the one guessed from its ingredients; **plate** when none has
-a drawing.\
+user chose, or the one guessed from its ingredients (**Automático** on the
+form); **plate** when none fits. It sits on a tile of its own colour.\
 _Avoid_: image, picture, thumbnail (a picture of the dish is a photo).
 
 **Photo**: A picture on a recipe, from its source or added by a user.\
@@ -82,6 +82,16 @@ Better Auth's own table of that name is `auth_account` in the database and
 
 **Account page** (Tu cuenta): The page with the address a user signs in
 with, signing out and deleting the account, opened from the avatar.
+
+**Bottom navigation**: The bar floating at the bottom of a signed-in app
+screen with the places that exist, each an icon over its label: today "Mis
+recetas" and "Añadir".\
+_Avoid_: tab bar, bottom bar, menu.
+
+**Save bar**: The bar floating at the bottom of the recipe form, in place of
+the bottom navigation: "Cancelar" as text and "Guardar receta", the form's
+submit.\
+_Avoid_: action bar, footer, toolbar.
 
 **Avatar**: The round tile at the top right of every signed-in screen that
 opens the account page: the initial of the user's email address on a soft
@@ -166,7 +176,7 @@ _Avoid_: comment, note (as names for it).
 
 ## Building the interface
 
-**Piece**: A button, text field, checkbox or card that screens are made of,
+**Piece**: A button, text field, checkbox, card or sheet that screens are made of,
 in the look `DESIGN.md` describes. A screen arranges pieces and picks no
 colour or size of its own.\
 _Avoid_: widget, primitive.
@@ -175,6 +185,17 @@ _Avoid_: widget, primitive.
 one centred column, long text from the left, one main button per step, every
 other action a text action, no line that says what the screen shows.\
 _Avoid_: guidelines, style rules.
+
+**Floated label**: A field's label, inside the field where the text will be
+until the field has the focus or holds text, then on its top border, cutting
+the line. The app never shows the term, so it has no Spanish word.\
+_Avoid_: placeholder (a placeholder disappears; the label never does).
+
+**Handle**: The six dots at the left of a row of the recipe form, with
+JavaScript: dragged, it moves the row; tapped or from the keyboard, it opens
+the row's menu ("Subir", "Bajar", "Quitar"). The app never shows the term, so
+it has no Spanish word.\
+_Avoid_: grip, drag icon.
 
 **Main button**: A step's one filled button, as wide as the column: "Enviar
 código", "Entrar". A step has at most one.\

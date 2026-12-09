@@ -43,6 +43,38 @@ const filled = {
   "step-text-2": "Cuaja la tortilla.",
 };
 
+describe("the icon", () => {
+  it("is sent when one is picked, and Automático sends none", () => {
+    const input = (icon: string | undefined) =>
+      toRecipeInput(
+        readRecipeForm(form({ ...filled, ...(icon === undefined ? {} : { icon }) })),
+        "es",
+      );
+
+    expect(input("lemon")).toMatchObject({ icon: "lemon" });
+    expect(input("")).toMatchObject({ icon: null });
+    expect(input(undefined)).toMatchObject({ icon: null });
+  });
+
+  // Anyone can post the form: a name the API doesn't know is Automático.
+  it("drops a name the API doesn't know", () => {
+    expect(readRecipeForm(form({ ...filled, icon: "pizza" })).icon).toBe("");
+  });
+
+  it("is kept in the draft, and a draft from before it reads as Automático", () => {
+    const values = readRecipeForm(form({ ...filled, icon: "cheese" }));
+    const cookies = (draftCookies(values, { secure: false }, "new") ?? []).map(
+      (cookie) => cookie.split(";")[0],
+    );
+
+    expect(readDraft(cookies.join("; "), "new")?.icon).toBe("cheese");
+
+    const { icon: _, ...before } = values;
+    const old = `recipe_draft_0=${encodeURIComponent(JSON.stringify({ form: "new", values: before }))}`;
+    expect(readDraft(old, "new")?.icon).toBe("");
+  });
+});
+
 describe("readRecipeForm and toRecipeInput", () => {
   it("sends time and servings as numbers: blank is null, and text that isn't a number NaN", () => {
     const input = (servings: string, time: string) =>

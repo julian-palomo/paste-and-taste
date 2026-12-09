@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
+import { Card } from "../pieces/card.tsx";
 import type { DeleteError } from "./account.ts";
 
 // The account's screens, plain React with no router. Each follows DESIGN.md's
@@ -65,6 +66,34 @@ export function AccountView({
           {messages.accountSignedInWith} <strong>{email}</strong>
         </p>
       </div>
+      <Card>
+        {/* The language, moved here from the top row: a link to this same
+            page in the other language, named by where it goes. */}
+        <a
+          href={`/${lang === "en" ? "es" : "en"}/account`}
+          hrefLang={lang === "en" ? "es" : "en"}
+          aria-label={messages.accountLanguageSwitch}
+          className="flex min-h-touch items-center justify-between gap-4 text-body"
+        >
+          <span className="font-bold">{messages.accountLanguage}</span>
+          <span className="flex items-center gap-2 text-text-muted">
+            {messages.accountLanguageName}
+            <span aria-hidden="true">›</span>
+          </span>
+        </a>
+        {/* Settings and information live here on signed-in screens, not in a
+            footer on each one (DESIGN.md): the privacy page, like the
+            language. */}
+        <a
+          href={`/${lang}/privacy`}
+          className="flex min-h-touch items-center justify-between gap-4 border-t border-border text-body"
+        >
+          <span className="font-bold">{messages.accountPrivacy}</span>
+          <span className="text-text-muted">
+            <span aria-hidden="true">›</span>
+          </span>
+        </a>
+      </Card>
       <div className="flex justify-center">
         <PostForm action={actions.signOut} lang={lang}>
           <Button kind="text" type="submit">

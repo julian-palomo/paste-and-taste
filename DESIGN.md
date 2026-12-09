@@ -86,6 +86,12 @@ look adds.
 | `danger-button`         | `#B93226` | `#B3463A` | The danger button's fill                  |
 | `on-danger-button`      | `#FFFFFF` | `#F4F8EF` | Text on the danger button                 |
 | `danger-button-hover`   | `#8A2219` | `#BB4D40` | The danger button's fill under the pointer |
+| `tile-green`            | `#E6F1D6` | `#232D1E` | A recipe icon's tile: reds and browns     |
+| `tile-peach`            | `#FBE6D4` | `#3A2A22` | A recipe icon's tile: greens              |
+| `tile-butter`           | `#FBF1CC` | `#37321E` | A recipe icon's tile: purples             |
+| `tile-blue`             | `#E4ECF5` | `#222C36` | A recipe icon's tile: oranges and creams  |
+| `tile-lilac`            | `#ECE6F5` | `#2E2838` | A recipe icon's tile: yellows             |
+| `shadow-float`          | `#1F2A172E` | `#0000008C` | The shadow under a floating bar: the text colour at 18% in light, black at 55% in dark |
 
 Contrast, computed with WCAG 2's formula, in light and in dark: `text` and
 `text-muted` on both surfaces, the accent as text on both surfaces,
@@ -116,6 +122,17 @@ asks for dark (`prefers-color-scheme`).
   sage accent; under the pointer it turns slightly lighter, `#4A7639` (1.10:1
   against the fill), since the text colour there would leave its text at
   1.09:1.
+- **Decided** on 3 December 2026 (issue #134): each recipe icon has its own
+  tile, fixed, so a recipe keeps its colour wherever it is in the list, and
+  the tile is the drawing's opposite so the drawing stands out: reds and
+  browns on green, greens on peach, purples on butter, oranges and creams on
+  blue, yellows on lilac (`TILE_OF`, `apps/web/src/recipes/recipe-icon.ts`).
+  The tiles are a drawing's background, never under text. Measured as each
+  drawing's main colour against its own tile: in light the deep drawings stand
+  out (the aubergine 7.96:1) and the pale ones hardly (garlic 1.07:1, the
+  plate 1.26:1, lemon 1.22:1); in dark it turns round (garlic 11.15:1, the
+  aubergine 1.42:1). In its weaker mode a drawing stands out by hue, which is
+  why each tile is its drawing's opposite.
 - **Decided** on 3 December 2026 (issue #129): the danger button, the one
   filled red action of a page, such as deleting the account, has colours of
   its own. In light it is filled with `danger` and white text (5.92:1),
@@ -156,6 +173,14 @@ asks for dark (`prefers-color-scheme`).
 - As drawn on the mock-ups, at phone width: page title 34px, section title
   20px, text 17px, secondary text 15px, navigation labels 13px. The web app's
   tokens hold the text and secondary sizes, which the interface pieces use.
+  The bottom navigation's labels are built at 14px, `text-label`: measured in
+  Chrome at 390px with four places ("Cocinar" and "Mi gente" added for the
+  measure), every label fits on one line in Spanish and English, "Mis
+  recetas" taking 73 of its tab's 85px (the owner's condition, 8 December
+  2026, issue #153).
+- **Decided** by the owner on 4 December 2026 (issue #152): a field's label
+  floated on its border is 14px, a token of its own (`text-label`); at rest
+  inside the field it is the text size.
 - **Decided:** both are served by the app itself, from the Latin files of the
   Fontsource variable packages, and drawn only if they are ready for the
   first paint, so the text never changes once shown
@@ -212,8 +237,22 @@ asks for dark (`prefers-color-scheme`).
     to match the email step);
   - an account that has a passkey isn't offered another (#148).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
-  and no shadows beyond a 2px line under a card. The web app's button, text
+  and no shadows beyond a 2px line under a card, except on what floats
+  (below). The web app's button, text
   field and card are built with these values; rows are not built yet.
+- **Decided** by the owner (issue #153): no shadows, except on what floats
+  over the page's content: the bottom navigation and the form's save bar.
+  Both are a pill 56px tall with the control radius, on `surface-raised`
+  with no border, 16px from each side and 14px above the bottom edge, each
+  plus the device's safe-area inset (`viewport-fit=cover`), and capped at the
+  page's column, centred, so a wide screen doesn't stretch them. The one
+  shadow is `0 6px 20px` in `shadow-float`. Content scrolls under them and
+  ends clear of them; a field focused by keyboard is scrolled 4rem clear of
+  them.
+- **Decided** by the owner on 4 December 2026: a button fixed inside a
+  floating bar takes the touch target's 48px, which the 56px bar holds, and
+  fills what the bar leaves beside its other actions; every other button
+  keeps the 54px control.
 - **Decided** on 25 November 2026: every touch target is at least 48px.
   WCAG 2.2's minimum is 24px. Apple gives iOS a default control size of
   44x44 pt ([Human Interface Guidelines, Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)),
@@ -245,10 +284,17 @@ and one small highlight. The reference drawings are in
   mushroom, avocado, strawberry, broccoli, bread, cheese, pitted olives and a
   sprig of green olives. They are also a recipe's icon, by their file names:
   the one the user chose, or the one the API guesses from the ingredients,
-  and `plate` when none fits, which has no drawing yet (decided on design
-  round 15; the icon's look on a screen is open).
+  and `plate` when none fits (decided on design round 15).
 - `utensils/`: wooden spoon, pot, apron, salt shaker, oil cruet, mortar, pan
-  with an egg, oven mitt.
+  with an egg, oven mitt, and the plate: a recipe's icon when no ingredient
+  fits, a smaller cream plate with a green ring on its rim, a fork at its left
+  and a knife at its right, so it reads as a plate and not a circle (chosen by
+  the owner on 8 December 2026 of four drawings, issue #152, after "se ve muy
+  feo, podemos ponerle unos cubiertos a los lados"). On the icon's tile, the
+  cutlery is at least 3.06:1 in light and 3.13:1 in dark.
+
+A screen that shows a drawing uses its copy in `apps/web/src/drawings/`, kept
+byte for byte equal to the reference here by `apps/web/test/drawings.test.ts`.
 - `states/`: the rating in spoons, the broken egg, and the envelope sent.
 - `loaders/`: the four waits, animated as mock-ups (section 8).
 - `screens/`: the mock-ups of rounds 11 and 12 (section 10), one file per
@@ -375,17 +421,25 @@ each rule (`.claude/rules/web.md`).
   says something the person can't see ("quitar: Te enviamos un código de 6
   dígitos para entrar", 1 December 2026).
 - **Boxes, labels and errors.** A checkbox's row is centred. A field's label
-  stays at the left, above its field. An error reads from the left edge when
-  it wraps: centred while it fits on one line, left-aligned once it doesn't
-  (every field's, through the text field piece's `FieldError`).
+  sits inside it, at the left: at rest where the text will be, muted and at
+  the text size, and floated onto the top border, cutting the line, at 14px,
+  once the field has the focus, holds text or is filled by the browser. The
+  move takes 200ms and none under reduced motion, and a label too long for
+  its field ends in an ellipsis. It is never only a placeholder, and works
+  with no JavaScript. The cut takes the colour around the field: the
+  page's, or a card's for a field that sits on one, which tells the text
+  field piece so (a recipe row while it is dragged). An error under a field is centred, on
+  one line or on two (every field's, through the text field piece's
+  `FieldError`). A field with another field above it is at least 16px below
+  it, so its floated label never touches the field above (the owner, 3 and 4
+  December 2026, issue #152).
 - **A short code is centred; everything else typed reads from the left.** A
   field whose content is a short code of a fixed length (the sign-in's six
   digits) shows it centred and a little spaced (0.15em). Every other field,
   an email address among them, reads from the left: an address is long,
   moves while it is typed, and is what the browser fills in (the owner, 3
-  December 2026). The label stays at the left either way; whether a short
-  code's label is centred too is open, for the owner to pick from
-  screenshots.
+  December 2026). The label stays at the left either way, a short code's too
+  (issue #152).
 - **A destructive action is confirmed the same way everywhere**, deleting a
   recipe or the account. With JavaScript, a sheet rises from the bottom over
   the page; without it, a page of its own with the same content. Both send
@@ -393,6 +447,10 @@ each rule (`.claude/rules/web.md`).
   modal? es por alguna razón?", 2 December 2026). Built so far: the page,
   for a recipe and for the account; the sheet, for the account (#129), a
   native `<dialog>` that rises from the bottom edge (`animate-rise`).
+- **Settings and information live on the account page** on signed-in
+  screens, as rows: the language, the privacy page. No signed-in screen has
+  a footer of such links (the owner, 3 December 2026, issue #134). The
+  sign-in screens keep their own privacy link.
 - **Drawings are flat food and utensils with no faces** (section 6). Faces
   are "muy infantil" (2 December 2026).
 - **An action that waits on the server shows its working state.** From the
@@ -565,10 +623,66 @@ owner hasn't said which holds.
 
 The built screens: the sign-in's email step, passkey-first step, code step,
 signed-in page and passkey offer follow the rules (issues #132 and #148),
-the working state included. The recipe pages (the list, a recipe, its form
-and the page that asks before a delete) were built before them: their titles
-sit at the left and their main buttons don't span the column. They and the
-account page wait on the server with no working state yet.
+the working state included. The recipe screens follow them as round 15 drew
+them (issue #134):
+
+- **Signed-in app screens** (the recipes and the account) have no header:
+  the avatar, the initial on a soft tint, sits at the top right beside the
+  page's first row, and the bottom navigation, floating over the page
+  (section 5), holds "Mis recetas" and "Añadir", each its share of the bar,
+  the current one on the soft green pill. The form and the page
+  that asks before a delete show neither, only their own way back. The
+  sign-in keeps its header.
+- **Mis recetas:** the heading at the left of the top row, the one departure
+  from a centred column, as drawn; one card of rows, each the recipe's icon
+  on its own tile (section 3), its title and a chevron, the whole row a
+  link. With no recipes, a card with the apron, the wooden spoon and the
+  tomato, "Ponte el delantal y escribe tu primera receta." and the main
+  button "Añadir una receta".
+- **A recipe:** "Mis recetas" back at the top; the icon large and centred,
+  the title under it; "Raciones" and "Tiempo" in two soft boxes, time in
+  minutes ("50 min"); the ingredients in a card, quantity and unit bold;
+  the steps with numbered circles; "De dónde viene"; then "Editar" and
+  "Borrar receta", text actions, the second in the danger colour so it reads
+  as destructive before its question.
+- **Deleting a recipe:** the sheet over the recipe, or its own page with no
+  JavaScript: the icon, "¿Borrar esta receta?", the title, the warning, the
+  red "Borrar receta" as wide as the column, and "Cancelar", which takes the
+  focus in the sheet. While it deletes, it says "Borrando…".
+- **The form:** the heading centred; "Título"; the icon, a line with the one
+  the recipe will have and "Cambiar", which opens every icon as a tile, the
+  dashed "Automático" first (with JavaScript the line follows the tile
+  picked); "Raciones" and "Tiempo" side by side with "personas" and "min"
+  inside the field, shown once its label floats, since a half-width field has
+  no room for its resting label and its unit side by side (issue #152); "De dónde viene"; each ingredient two lines, its "Nº" at
+  the left of both, "Cantidad" (100px) and "Unidad" on the first and
+  "Ingrediente" at full width on the second, so what is typed is read whole
+  at 390px, with a 2px line in the border colour between one ingredient and
+  the next and no card around it ("con lineas entre ellos", the owner, 4
+  December 2026, issue #152); each step its number and a text area.
+  With JavaScript the numbers go: each row has a handle at its left, six
+  dots 48px wide and as tall as the row, that drags it with a mouse or a
+  finger, or, tapped or from the keyboard, opens a line of three text
+  actions under the row, in the page's flow: "Subir", "Bajar" and "Quitar"
+  in the danger colour. A screen reader hears the new place ("Ingrediente 3,
+  ahora el 2 de 5"). While a row is dragged it is lifted, a card over the
+  others, which slide aside; the page scrolls near the top and just above
+  a round × at the bottom centre, with "Suelta aquí para quitarlo" above
+  it, which fills with the danger colour while the row is over it, and the
+  save bar steps aside for it. Let go over the × the row is removed,
+  anywhere else it stays where it was taken; Escape puts it back. "+
+  Añadir ingrediente" and "+ Añadir paso" add a row, and the spare empty
+  rows go: a new recipe starts with one row in each list. "Quitar" isn't
+  confirmed, since nothing is deleted until "Guardar receta". The hint
+  reads "Arrastra los puntos para cambiar el orden." (the owner, 2 and 4
+  December 2026, issue #135). With no JavaScript the form is as above,
+  with its spare rows and "Nº". The save bar floats at the bottom
+  (section 5), "Cancelar" as text at its left and "Guardar receta" filling
+  the rest, saying "Guardando…" while it saves (issue #153).
+- **Tu cuenta:** the address, a card with the "Idioma" and "Privacidad"
+  rows, "Cerrar sesión", and the delete section with its red button and
+  sheet. Its own delete and "Cerrar sesión" wait on the server with no
+  working state yet.
 
 All the screens live on the owner's private design canvas. A copy of the
 screens of rounds 11 and 12 is in [`docs/design/screens/`](docs/design/screens),

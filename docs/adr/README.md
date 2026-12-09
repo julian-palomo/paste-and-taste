@@ -75,6 +75,7 @@ is here, written down at the time instead of remembered afterwards.
 | 2026-12-02 | [A session keeps no IP address or browser](2026-12-02-sessions-keep-no-ip-or-browser.md) |
 | 2026-12-03 | [A mark in the browser that a passkey was used here](2026-12-03-a-mark-that-a-passkey-was-used-here.md) |
 | 2026-12-03 | [A daily encrypted backup of the database, kept 30 days in R2](2026-12-03-database-backups.md) |
+| 2026-12-08 | [The owner is alerted when a sign-in email fails, by an email from Cloudflare](2026-12-08-alerts-on-failed-sign-in-emails.md) |
 
 ## Not decided yet
 

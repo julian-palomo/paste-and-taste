@@ -28,9 +28,10 @@ also how I'm learning: every task names the concept it practises.
   the next times if you want one. Tick "Keep me signed in" and the session
   lasts 90 days from its last use; otherwise it ends when you close the
   browser, or after a day.
-- **Your recipes:** list, open, add by hand, edit and delete them. Time and
-  servings are numbers, and each recipe gets an icon guessed from its main
-  ingredient.
+- **Your recipes:** list, open, add by hand, edit and delete them, on phone
+  screens with a bottom navigation. Time and servings are numbers, and each
+  recipe has an icon, a food drawing on its own tile: one you choose, or one
+  guessed from its main ingredient.
 - **Delete your account** with everything in it, from the account page your
   initial at the top right opens, after a question; a session older than a
   day signs in again first.
@@ -139,7 +140,7 @@ Every choice like these has a short record, with the options that lost, in
 | [`apps/api`](apps/api) | Hono on Cloudflare Workers, one module per feature; Better Auth; Drizzle |
 | [`packages/api-client`](packages/api-client) | The typed client, generated from `apps/api/openapi.json` |
 | Data | Postgres on Neon, through Hyperdrive |
-| Email | Resend, for the sign-in code |
+| Email | Resend, for the sign-in code; Cloudflare, for the owner's alert when one fails |
 | Tooling | pnpm workspaces with a version catalog, Turborepo, Biome, knip, Vitest, lefthook |
 
 ## Running it locally

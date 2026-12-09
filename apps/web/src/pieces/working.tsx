@@ -27,7 +27,8 @@ export const WorkingContext = createContext<WorkingValue>({
 
 export const useWorking = () => useContext(WorkingContext);
 
-// Around the sign-in page. A page the back/forward cache restores comes back
+// Around a page whose actions wait on the server: the sign-in, a recipe and
+// its form. A page the back/forward cache restores comes back
 // as it was left, mid-action: `pageshow` with `persisted` resets it.
 export function WorkingProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(working, null);

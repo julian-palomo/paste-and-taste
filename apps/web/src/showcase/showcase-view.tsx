@@ -3,6 +3,7 @@ import type { Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
 import { Card } from "../pieces/card.tsx";
 import { Checkbox } from "../pieces/checkbox.tsx";
+import { Sheet } from "../pieces/sheet.tsx";
 import { TextField } from "../pieces/text-field.tsx";
 
 // Every piece in every state, each named in words, for the owner to look at
@@ -23,9 +24,23 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
           </Button>
         </State>
         <State name={messages.showcaseMainWorking}>
-          <Button kind="main" type="button" busy={messages.showcaseWorking}>
+          {/* Wide, as every main button that waits on the server is: its
+              working words keep the button's width, and need the room. */}
+          <Button kind="main" type="button" wide busy={messages.showcaseWorking}>
             {messages.showcaseContinue}
           </Button>
+        </State>
+        <State name={messages.showcaseInBar}>
+          {/* As the form's save bar holds it, though not fixed here: 48 px
+              tall, filling what the text action beside it leaves. */}
+          <div className="flex h-bar items-center gap-1 rounded-control bg-surface-raised p-1 shadow-float">
+            <Button kind="text" type="button">
+              {messages.showcaseBack}
+            </Button>
+            <Button kind="main" type="button" size="bar">
+              {messages.showcaseContinue}
+            </Button>
+          </div>
         </State>
         <State name={messages.showcaseMainWaiting}>
           <Button kind="main" type="button" waiting>
@@ -57,6 +72,19 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             {messages.showcaseDelete}
           </Button>
         </State>
+        <State name={messages.showcaseDangerText}>
+          <Button kind="danger-text" href="#">
+            {messages.showcaseDelete}
+          </Button>
+        </State>
+        <State name={messages.showcaseSheet}>
+          <Sheet
+            trigger={{ href: "#", text: messages.showcaseDelete, kind: "danger-text" }}
+            label={messages.showcaseSheet}
+          >
+            <p className="text-center text-body">{messages.showcaseCardBody}</p>
+          </Sheet>
+        </State>
         <State name={messages.showcaseText}>
           <Button kind="text" type="button">
             {messages.showcaseBack}
@@ -86,6 +114,14 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
+          />
+        </State>
+        <State name={messages.showcaseFloated}>
+          <TextField
+            label={messages.showcaseEmail}
+            name="email-floated"
+            type="email"
+            defaultValue="name@example.com"
           />
         </State>
         <State name={messages.showcaseWithError}>
@@ -119,6 +155,81 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             defaultValue="name@example.com"
             readOnly
           />
+        </State>
+        <State name={messages.showcaseWithSuffix}>
+          <TextField
+            label={messages.recipeFormTime}
+            name="time"
+            type="text"
+            inputMode="numeric"
+            suffix={messages.recipeFormTimeUnit}
+            defaultValue="45"
+          />
+        </State>
+        <State name={messages.showcaseLongLabel}>
+          <div className="w-40">
+            <TextField label={messages.signInRemember} name="long-label" type="text" />
+          </div>
+        </State>
+        <State name={messages.showcaseOnCard}>
+          {/* Its floated label cuts the border with the card's colour. */}
+          <div className="w-full">
+            <Card>
+              <TextField
+                label={messages.showcaseEmail}
+                name="email-on-card"
+                type="email"
+                defaultValue="name@example.com"
+                raised
+              />
+            </Card>
+          </div>
+        </State>
+        <State name={messages.showcaseInRow}>
+          {/* As in the recipe form: two lines, each field named by its label
+              and the row's legend. */}
+          <fieldset className="flex w-full items-start gap-2">
+            <legend id="showcase-row" className="sr-only">
+              {`${messages.recipeFormIngredient} 1`}
+            </legend>
+            <div className="w-14 shrink-0">
+              <TextField
+                label={messages.recipeFormOrder}
+                row={{ legend: "showcase-row" }}
+                name="order"
+                type="text"
+                inputMode="numeric"
+                defaultValue="1"
+              />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+              <div className="flex gap-2">
+                <div className="w-25 shrink-0">
+                  <TextField
+                    label={messages.recipeFormQuantity}
+                    row={{ legend: "showcase-row" }}
+                    name="quantity"
+                    type="text"
+                    defaultValue="250"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <TextField
+                    label={messages.recipeFormUnit}
+                    row={{ legend: "showcase-row" }}
+                    name="unit"
+                    type="text"
+                  />
+                </div>
+              </div>
+              <TextField
+                label={messages.recipeFormIngredient}
+                row={{ legend: "showcase-row" }}
+                name="ingredient"
+                type="text"
+              />
+            </div>
+          </fieldset>
         </State>
       </Section>
 
@@ -160,7 +271,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function State({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2">
+    // 16 px under the state's name: a floated label rises above its field.
+    <div className="flex flex-col items-start gap-4">
       <p className="text-small text-text-muted">{name}</p>
       {children}
     </div>

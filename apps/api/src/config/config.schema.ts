@@ -33,6 +33,19 @@ const configSchema = z.object({
     .url()
     .optional()
     .describe("The address of the page the browser runs the passkey ceremony on."),
+  RESEND_WEBHOOK_SECRET: z
+    .string()
+    .startsWith("whsec_")
+    .optional()
+    .describe(
+      "The signing secret of Resend's webhook, whsec_ and base64. Never committed (docs/adr/2026-12-08-alerts-on-failed-sign-in-emails.md).",
+    ),
+  ALERT_EMAIL_TO: z
+    .email()
+    .optional()
+    .describe(
+      "The owner's address, verified in Cloudflare, that alerts on failed sign-in emails go to. A secret: never committed or logged.",
+    ),
   // Optional so a missing value fails closed: the app treats it as "invited".
   SIGN_UP: z
     .enum(["invited", "open"])

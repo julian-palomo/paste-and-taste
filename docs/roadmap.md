@@ -69,8 +69,10 @@ needs, and a phase gets its issues when it is next.
    each backup 30 days
    ([the record](adr/2026-12-03-database-backups.md)). Backups are in place
    before the login reaches production, and production's database joins them
-   the day it does. The Resend
-   webhook that alerts on failed and bounced emails is an issue of its own.
+   the day it does. Since
+   #154 a sign-in email that fails or bounces alerts the owner, from Resend's
+   webhook, by an email through Cloudflare
+   ([the record](adr/2026-12-08-alerts-on-failed-sign-in-emails.md)).
    The first table, a user's recipes, holds each recipe's copy owner; who
    else may see a recipe comes with sending and sharing, in their own issue
    ([the record](adr/2026-11-24-friends-groups-and-copies.md)).

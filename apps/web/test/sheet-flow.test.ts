@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openSheet } from "../src/account/delete-sheet-flow.ts";
+import { openSheet } from "../src/pieces/sheet-flow.ts";
 
 // A click as the browser reports it, and a dialog with or without showModal.
 function click(keys: Partial<{ button: number; metaKey: boolean; ctrlKey: boolean }> = {}) {
