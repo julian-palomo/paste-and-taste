@@ -679,10 +679,10 @@ doesn't have creates it, with no branch rule.
    ```
 
    `-pq=false` asks for a classic X25519 key. Homebrew's age 1.4.0 makes a
-   post-quantum one by default (`age1pq1…`), which the age 1.1.1 that apt
-   installs on the runner refuses as "malformed recipient"; the `Backup dry
-   run` check encrypts to `recipient.txt` with the runner's age, so such a key
-   fails the pull request. It prints `Public key: age1…`. That line, and only that line, goes in the
+   post-quantum one by default (`age1pq1…`), which the older age that apt
+   installs on the runner refuses (1.2.1 in CI on 9 December 2026); the
+   `Backup dry run` check encrypts to `recipient.txt` with the runner's age
+   and prints its version, so such a key fails the pull request. It prints `Public key: age1…`. That line, and only that line, goes in the
    repo, as `.github/backup/recipient.txt`, through a pull request: it can only
    encrypt. Put the whole of `backup-key.txt` in your password manager, then
    delete the file. Without that key no backup can be read, by anyone.

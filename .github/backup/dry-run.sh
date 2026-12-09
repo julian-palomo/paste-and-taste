@@ -35,8 +35,8 @@ cleanup() {
 trap cleanup EXIT
 
 # 0. The repo's recipient, with this run's age. A key this age can't read,
-# such as a post-quantum age1pq1… key, which the runner's age 1.1.1 from apt
-# refuses as "malformed recipient", fails here.
+# such as a post-quantum age1pq1… key, which the runner's older age from apt
+# refuses, fails here; the line below prints which age that is.
 echo "dry run: $(age --version)"
 if ! printf 'dry run\n' | age --encrypt -R "$here/recipient.txt" > "$work/recipient.age" 2> "$work/recipient.log"; then
   cat "$work/recipient.log" >&2
