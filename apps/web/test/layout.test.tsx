@@ -125,17 +125,25 @@ describe.each(["en", "es"] as const)("a signed-in app screen in %s", (lang) => {
 
   // A pill over the bottom of the page (DESIGN.md, section 5): capped at the
   // page's column and centred, so a wide screen gets the column's width and a
-  // phone the screen less 16 px and its insets at each side.
+  // phone the screen less 16 px and its insets at each side. The full-width
+  // layer lets taps through to the page; the pill takes them back, or the
+  // navigation would answer no tap.
   it("floats the bottom navigation as a pill over the page", () => {
     const html = render("recipes");
     const navTag = /<nav[^>]*>/.exec(html)?.[0] ?? "";
     const classes = (tag: string) => /class="([^"]*)"/.exec(tag)?.[1]?.split(" ") ?? [];
 
     expect(html).toMatch(
-      /<div class="(?=[^"]*\bfixed\b)(?=[^"]*\binset-x-0\b)(?=[^"]*\bbottom-float\b)[^"]*"><div class="(?=[^"]*\bmax-w-3xl\b)(?=[^"]*\bpx-page\b)[^"]*"><nav/,
+      /<div class="(?=[^"]*\bpointer-events-none\b)(?=[^"]*\bfixed\b)(?=[^"]*\binset-x-0\b)(?=[^"]*\bbottom-float\b)[^"]*"><div class="(?=[^"]*\bmax-w-3xl\b)(?=[^"]*\bpx-page\b)[^"]*"><nav/,
     );
     expect(classes(navTag)).toEqual(
-      expect.arrayContaining(["h-bar", "rounded-control", "bg-surface-raised", "shadow-float"]),
+      expect.arrayContaining([
+        "pointer-events-auto",
+        "h-bar",
+        "rounded-control",
+        "bg-surface-raised",
+        "shadow-float",
+      ]),
     );
     expect(classes(navTag).filter((name) => name.startsWith("border"))).toEqual([]);
   });
