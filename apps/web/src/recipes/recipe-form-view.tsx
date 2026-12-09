@@ -1,8 +1,8 @@
-import { useId } from "react";
 import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
-import { FieldError, TextField } from "../pieces/text-field.tsx";
+import { TextField } from "../pieces/text-field.tsx";
 import { useWorking } from "../pieces/working.tsx";
+import { IngredientRows, StepRows } from "./form-rows.tsx";
 import { IconChoice } from "./icon-choice.tsx";
 import type { RecipeErrorKind, RecipeFormValues } from "./recipe-form.ts";
 import type { Recipe } from "./recipes.ts";
@@ -79,43 +79,6 @@ function errorText(messages: Messages, kind: RecipeErrorKind): string {
   }[kind];
 }
 
-// A step's text: a text area, which no shared piece has yet, named by its
-// row's legend; the same hint and error tie as TextField.
-function StepText({
-  labelledBy,
-  name,
-  defaultValue,
-  error,
-  readOnly,
-}: {
-  labelledBy: string;
-  name: string;
-  defaultValue: string;
-  error: string | undefined;
-  readOnly: boolean;
-}) {
-  const id = useId();
-  const errorId = `${id}-error`;
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <textarea
-        id={id}
-        name={name}
-        defaultValue={defaultValue}
-        rows={3}
-        readOnly={readOnly}
-        aria-labelledby={labelledBy}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        // biome-ignore lint/a11y/noAutofocus: only a field with an error is given the focus, after its form was sent, so a screen reader reads the field with its error.
-        autoFocus={error !== undefined}
-        className="w-full rounded-card border-2 border-border-control bg-surface-raised px-5 py-3 text-body text-text aria-invalid:border-danger read-only:border-border read-only:text-text-muted"
-      />
-      {error && <FieldError id={errorId} text={error} />}
-    </div>
-  );
-}
-
 export function RecipeFormView({
   lang,
   messages,
@@ -131,7 +94,6 @@ export function RecipeFormView({
   draft: RecipeFormValues | undefined;
   error: FormError | undefined;
 }) {
-  const id = useId();
   // Once "Guardar receta" is pressed, the form says so, can't be typed in and
   // can't be pressed until the next page shows (DESIGN.md, the screen rules).
   const { working, dispatch } = useWorking();
@@ -142,9 +104,6 @@ export function RecipeFormView({
     error?.field === name ? errorText(messages, error.kind) : undefined;
   const focus = (name: string) => error?.field === name;
   const cancel = recipe ? `/${lang}/recipes/${recipe.id}` : `/${lang}/recipes`;
-  // Each row's hidden legend, which names its fields after their own labels.
-  const ingredientRow = (i: number) => `${id}-ingredient-${i}`;
-  const stepRow = (i: number) => `${id}-step-${i}`;
 
   return (
     <>
@@ -213,109 +172,49 @@ export function RecipeFormView({
             autoFocus={focus("source")}
           />
 
+          {/* Each list's hint: today's, which tells "Nº" sets the order, with
+            no JavaScript; the dots', which drag, with it. */}
           <section className="flex flex-col gap-4">
             <h2 className="font-display text-xl font-bold">{messages.recipeFormIngredients}</h2>
-            <p className="text-small text-text-muted">{messages.recipeFormIngredientsHint}</p>
-            {/* An ingredient is two lines, so what is typed is read whole at
-              390 px: its number at the left, then the quantity (100 px) and
-              the unit, and under them the ingredient at full width. A 2 px
-              line in the border colour parts one ingredient from the next,
-              with 16 px above and below it, and no card around it. */}
-            {values.ingredients.map((row, i) => (
-              <fieldset
-                key={`ingredient-${i}`}
-                className="flex items-start gap-2 border-t-2 border-border pt-4 first-of-type:border-t-0 first-of-type:pt-0"
-              >
-                <legend id={ingredientRow(i)} className="sr-only">
-                  {`${messages.recipeFormIngredient} ${i + 1}`}
-                </legend>
-                <div className="w-14 shrink-0">
-                  <TextField
-                    label={messages.recipeFormOrder}
-                    row={{ legend: ingredientRow(i) }}
-                    name={`ingredient-order-${i}`}
-                    type="text"
-                    readOnly={readOnly}
-                    inputMode="numeric"
-                    defaultValue={row.order}
-                  />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-4">
-                  <div className="flex gap-2">
-                    <div className="w-25 shrink-0">
-                      <TextField
-                        label={messages.recipeFormQuantity}
-                        row={{ legend: ingredientRow(i) }}
-                        name={`ingredient-quantity-${i}`}
-                        type="text"
-                        readOnly={readOnly}
-                        defaultValue={row.quantity}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <TextField
-                        label={messages.recipeFormUnit}
-                        row={{ legend: ingredientRow(i) }}
-                        name={`ingredient-unit-${i}`}
-                        type="text"
-                        readOnly={readOnly}
-                        defaultValue={row.unit}
-                      />
-                    </div>
-                  </div>
-                  <TextField
-                    label={messages.recipeFormIngredient}
-                    row={{ legend: ingredientRow(i) }}
-                    name={`ingredient-name-${i}`}
-                    type="text"
-                    readOnly={readOnly}
-                    defaultValue={row.name}
-                    error={on(`ingredient-name-${i}`)}
-                    autoFocus={focus(`ingredient-name-${i}`)}
-                  />
-                </div>
-              </fieldset>
-            ))}
+            <p className="text-small text-text-muted scripting:hidden">
+              {messages.recipeFormIngredientsHint}
+            </p>
+            <p className="text-small text-text-muted no-scripting:hidden">
+              {messages.recipeFormDragHint}
+            </p>
+            <IngredientRows
+              messages={messages}
+              readOnly={readOnly}
+              on={on}
+              focus={focus}
+              initial={values.ingredients.map(({ order, ...rest }) => ({ order, values: rest }))}
+            />
           </section>
 
           <section className="flex flex-col gap-4">
             <h2 className="font-display text-xl font-bold">{messages.recipeFormSteps}</h2>
-            <p className="text-small text-text-muted">{messages.recipeFormStepsHint}</p>
-            {values.steps.map((row, i) => (
-              <fieldset key={`step-${i}`} className="grid grid-cols-12 items-start gap-2">
-                <legend id={stepRow(i)} className="sr-only">
-                  {`${messages.recipeFormStep} ${i + 1}`}
-                </legend>
-                <div className="col-span-2">
-                  <TextField
-                    label={messages.recipeFormOrder}
-                    row={{ legend: stepRow(i) }}
-                    name={`step-order-${i}`}
-                    type="text"
-                    readOnly={readOnly}
-                    inputMode="numeric"
-                    defaultValue={row.order}
-                  />
-                </div>
-                <div className="col-span-10">
-                  <StepText
-                    labelledBy={stepRow(i)}
-                    name={`step-text-${i}`}
-                    defaultValue={row.text}
-                    error={on(`step-text-${i}`)}
-                    readOnly={readOnly}
-                  />
-                </div>
-              </fieldset>
-            ))}
+            <p className="text-small text-text-muted scripting:hidden">
+              {messages.recipeFormStepsHint}
+            </p>
+            <p className="text-small text-text-muted no-scripting:hidden">
+              {messages.recipeFormDragHint}
+            </p>
+            <StepRows
+              messages={messages}
+              readOnly={readOnly}
+              on={on}
+              focus={focus}
+              initial={values.steps.map(({ order, text }) => ({ order, values: { text } }))}
+            />
           </section>
 
           {/* The save bar: "Guardar receta" stays in reach while the form
             scrolls, the form's own submit, floating over the page as the
             bottom navigation does (DESIGN.md, section 5), capped at the
             page's column. "Cancelar" is text at its left, and the button
-            fills the rest. The outer layers pass taps through to the page. */}
-          <div className="pointer-events-none fixed inset-x-0 bottom-float">
+            fills the rest. The outer layers pass taps through to the page. While a
+            row is dragged it steps aside for the × (app.css, data-dragging). */}
+          <div className="pointer-events-none fixed inset-x-0 bottom-float transition-transform duration-base ease-standard">
             <div className="mx-auto max-w-3xl px-page">
               <div className="pointer-events-auto flex h-bar items-center gap-1 rounded-control bg-surface-raised p-1 shadow-float">
                 <a

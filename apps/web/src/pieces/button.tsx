@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from "react";
 
 // A pill with a fill loses the fill when disabled and gets a dashed outline:
 // its shape changes, not only its colour.
@@ -49,6 +49,12 @@ export function Button(
         // Waits for something typed first: aria-disabled, not disabled.
         waiting?: boolean;
         onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+        // For an item of a menu, such as a recipe row's: its role, its place
+        // in the tab order, its keyboard and a ref to focus it.
+        role?: "menuitem";
+        tabIndex?: number;
+        onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
+        ref?: Ref<HTMLButtonElement>;
         href?: never;
       }
     | {
@@ -88,6 +94,10 @@ export function Button(
       aria-busy={props.busy ? true : undefined}
       aria-disabled={props.waiting ? true : undefined}
       onClick={props.onClick}
+      role={props.role}
+      tabIndex={props.tabIndex}
+      onKeyDown={props.onKeyDown}
+      ref={props.ref}
       className={`${shared} ${look}${width}${props.busy ? " relative" : ""} enabled:not-aria-disabled:cursor-pointer disabled:cursor-not-allowed disabled:text-text-muted ${waitingLook}`}
     >
       {props.busy === undefined ? (

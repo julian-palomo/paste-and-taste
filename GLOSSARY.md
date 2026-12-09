@@ -191,6 +191,12 @@ until the field has the focus or holds text, then on its top border, cutting
 the line. The app never shows the term, so it has no Spanish word.\
 _Avoid_: placeholder (a placeholder disappears; the label never does).
 
+**Handle**: The six dots at the left of a row of the recipe form, with
+JavaScript: dragged, it moves the row; tapped or from the keyboard, it opens
+the row's menu ("Subir", "Bajar", "Quitar"). The app never shows the term, so
+it has no Spanish word.\
+_Avoid_: grip, drag icon.
+
 **Main button**: A step's one filled button, as wide as the column: "Enviar
 código", "Entrar". A step has at most one.\
 _Avoid_: primary button, CTA.

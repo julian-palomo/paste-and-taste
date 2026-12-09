@@ -96,6 +96,32 @@
   }
 }
 
+/* Whether the page runs scripts (MDN, the scripting media feature): with
+   them, the recipe form hides from the first paint what its script replaces
+   (the "Nº" fields, the spare rows) and shows its handles; without them, the
+   reverse. Tailwind's documented block form, with @slot. */
+@custom-variant scripting {
+  @media (scripting: enabled) {
+    @slot;
+  }
+}
+@custom-variant no-scripting {
+  @media (scripting: none) {
+    @slot;
+  }
+}
+
+/* While a row of the recipe form is dragged, its save bar steps aside for
+   the × at the bottom (recipes/form-rows.tsx). A row's handle shows no
+   callout or selection on a long press, which touch-action doesn't stop. */
+form[data-dragging] .bottom-float {
+  /* Its height, the gap it floats above the bottom, and its shadow. */
+  transform: translateY(calc(100% + var(--spacing-bar-gap) + env(safe-area-inset-bottom) + 2rem));
+}
+[data-row-handle] {
+  -webkit-touch-callout: none;
+}
+
 /* A field the browser fills keeps its own colours (DESIGN.md, section 10):
    Chrome paints its own background there, and the floated label, cut from
    the field's colour (pieces/text-field.tsx), would show a patch on it. An

@@ -160,6 +160,22 @@ describe("TextField", () => {
     expect(text(field)).toContain("truncate");
   });
 
+  // The floated label cuts the border with a background half the page's and
+  // half the field's colour; on a card (`raised`), half the card's, so no
+  // patch of the page's colour shows over it.
+  it("on a card, cuts its border with the card's colour", () => {
+    const text = (html: string) =>
+      /<label[^>]*><span class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    const onPage = text(renderToString(<TextField label="Unidad" name="unit" type="text" />));
+    const onCard = text(
+      renderToString(<TextField label="Unidad" name="unit" type="text" raised />),
+    );
+
+    expect(onPage).toContain("from-surface");
+    expect(onCard).toContain("from-surface-raised");
+    expect(onCard).not.toContain("from-surface");
+  });
+
   // Floated by the focus or the browser's fill, the label takes back its
   // floated colour, not only its size: text, red with an error, muted while
   // the field can't be typed in. Otherwise an empty focused field shows it
@@ -281,6 +297,19 @@ describe("Checkbox", () => {
 });
 
 describe("Button", () => {
+  // A row's menu in the recipe form is made of these: each item a menuitem,
+  // one of them in the tab order at a time, moved by the arrows.
+  it("passes a menu item's role and tab order to the button", () => {
+    const html = renderToString(
+      <Button kind="text" type="button" role="menuitem" tabIndex={-1} onKeyDown={() => {}}>
+        Subir
+      </Button>,
+    );
+
+    expect(html).toMatch(/<button[^>]*\srole="menuitem"/);
+    expect(html).toMatch(/<button[^>]*\stabindex="-1"/i);
+  });
+
   it.each(["submit", "button"] as const)("is a native button of type %s", (type) => {
     const html = renderToString(
       <Button kind="main" type={type}>

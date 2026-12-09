@@ -426,9 +426,9 @@ each rule (`.claude/rules/web.md`).
   once the field has the focus, holds text or is filled by the browser. The
   move takes 200ms and none under reduced motion, and a label too long for
   its field ends in an ellipsis. It is never only a placeholder, and works
-  with no JavaScript. The cut assumes the field sits on the page's
-  background; none sits in a card or a panel today, and one that does tells
-  the text field piece its background. An error under a field is centred, on
+  with no JavaScript. The cut takes the colour around the field: the
+  page's, or a card's for a field that sits on one, which tells the text
+  field piece so (a recipe row while it is dragged). An error under a field is centred, on
   one line or on two (every field's, through the text field piece's
   `FieldError`). A field with another field above it is at least 16px below
   it, so its floated label never touches the field above (the owner, 3 and 4
@@ -659,7 +659,24 @@ them (issue #134):
   "Ingrediente" at full width on the second, so what is typed is read whole
   at 390px, with a 2px line in the border colour between one ingredient and
   the next and no card around it ("con lineas entre ellos", the owner, 4
-  December 2026, issue #152); each step its number and a text area; the save bar floating at the bottom
+  December 2026, issue #152); each step its number and a text area.
+  With JavaScript the numbers go: each row has a handle at its left, six
+  dots 48px wide and as tall as the row, that drags it with a mouse or a
+  finger, or, tapped or from the keyboard, opens a line of three text
+  actions under the row, in the page's flow: "Subir", "Bajar" and "Quitar"
+  in the danger colour. A screen reader hears the new place ("Ingrediente 3,
+  ahora el 2 de 5"). While a row is dragged it is lifted, a card over the
+  others, which slide aside; the page scrolls near the top and just above
+  a round × at the bottom centre, with "Suelta aquí para quitarlo" above
+  it, which fills with the danger colour while the row is over it, and the
+  save bar steps aside for it. Let go over the × the row is removed,
+  anywhere else it stays where it was taken; Escape puts it back. "+
+  Añadir ingrediente" and "+ Añadir paso" add a row, and the spare empty
+  rows go: a new recipe starts with one row in each list. "Quitar" isn't
+  confirmed, since nothing is deleted until "Guardar receta". The hint
+  reads "Arrastra los puntos para cambiar el orden." (the owner, 2 and 4
+  December 2026, issue #135). With no JavaScript the form is as above,
+  with its spare rows and "Nº". The save bar floats at the bottom
   (section 5), "Cancelar" as text at its left and "Guardar receta" filling
   the rest, saying "Guardando…" while it saves (issue #153).
 - **Tu cuenta:** the address, a card with the "Idioma" and "Privacidad"
