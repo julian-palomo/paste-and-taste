@@ -42,15 +42,16 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(html).toContain(messages.showcaseText);
     // Text fields: with a hint, plain, with text (its label floated), with an
     // error, disabled, a short code, centred, read-only, with a unit inside,
-    // with a label too long for it, and an ingredient's row of four fields,
-    // each named by its label and the row's legend.
-    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(13);
+    // with a label too long for it, an ingredient's row of four fields, each
+    // named by its label and the row's legend, and one on a card.
+    expect(count(html, /<input(?![^>]*type="checkbox")[^>]*>/)).toBe(14);
     expect(count(html, /<input[^>]*class="[^"]*\btext-center\b/)).toBe(1);
     expect(count(html, /<input[^>]*\sreadOnly=""/i)).toBe(1);
     expect(html).toContain(messages.showcaseWithSuffix);
     expect(html).toContain(messages.showcaseFloated);
     expect(html).toContain(messages.showcaseLongLabel);
     expect(html).toContain(messages.showcaseInRow);
+    expect(html).toContain(messages.showcaseOnCard);
     expect(count(html, /aria-labelledby=/)).toBe(4);
     expect(count(html, /aria-invalid="true"/)).toBe(1);
     expect(html).toContain(messages.showcaseEmailError);

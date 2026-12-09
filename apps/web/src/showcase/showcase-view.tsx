@@ -159,6 +159,20 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             <TextField label={messages.signInRemember} name="long-label" type="text" />
           </div>
         </State>
+        <State name={messages.showcaseOnCard}>
+          {/* Its floated label cuts the border with the card's colour. */}
+          <div className="w-full">
+            <Card>
+              <TextField
+                label={messages.showcaseEmail}
+                name="email-on-card"
+                type="email"
+                defaultValue="name@example.com"
+                raised
+              />
+            </Card>
+          </div>
+        </State>
         <State name={messages.showcaseInRow}>
           {/* As in the recipe form: two lines, each field named by its label
               and the row's legend. */}

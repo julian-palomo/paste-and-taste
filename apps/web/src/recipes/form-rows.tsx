@@ -76,7 +76,7 @@ export function IngredientRows({
       item={messages.recipeFormIngredient}
       move={messages.recipeFormMoveIngredient}
       add={messages.recipeFormAddIngredient}
-      fields={(i, values, legend) => (
+      fields={(i, values, legend, lifted) => (
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <div className="flex gap-2">
             <div className="w-25 shrink-0">
@@ -84,6 +84,7 @@ export function IngredientRows({
                 label={messages.recipeFormQuantity}
                 row={{ legend }}
                 name={`ingredient-quantity-${i}`}
+                raised={lifted}
                 type="text"
                 readOnly={readOnly}
                 defaultValue={values.quantity}
@@ -94,6 +95,7 @@ export function IngredientRows({
                 label={messages.recipeFormUnit}
                 row={{ legend }}
                 name={`ingredient-unit-${i}`}
+                raised={lifted}
                 type="text"
                 readOnly={readOnly}
                 defaultValue={values.unit}
@@ -104,6 +106,7 @@ export function IngredientRows({
             label={messages.recipeFormIngredient}
             row={{ legend }}
             name={`ingredient-name-${i}`}
+            raised={lifted}
             type="text"
             readOnly={readOnly}
             defaultValue={values.name}
@@ -226,7 +229,8 @@ function RowList<V extends IngredientValues | StepValues>({
   item: string;
   move: string;
   add: string;
-  fields: (index: number, values: V, legend: string) => ReactNode;
+  // `lifted`: the row is in the hand, a card, so its fields sit on one.
+  fields: (index: number, values: V, legend: string, lifted: boolean) => ReactNode;
 }) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
@@ -378,6 +382,8 @@ function RowList<V extends IngredientValues | StepValues>({
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>, key: string) => {
     if (event.button !== 0 || readOnly || !enhanced) return;
+    // A new press starts clean, whatever an earlier drag left.
+    suppressClick.current = false;
     const handle = event.currentTarget;
     const row = handle.closest<HTMLElement>("[data-row-key]");
     const element = list.current;
@@ -440,28 +446,33 @@ function RowList<V extends IngredientValues | StepValues>({
     current.control.move({ x: event.clientX, y: event.clientY });
     if (current.started) follow();
   };
+  // The browser sends a click after the pointer is let go: after a drag,
+  // or a drag put back with Escape, it isn't a tap and opens no menu.
+  const afterDrag = (was: "tap" | "drag" | undefined) => {
+    if (was !== "drag") return;
+    suppressClick.current = true;
+    requestAnimationFrame(() => {
+      suppressClick.current = false;
+    });
+  };
   const onPointerUp = (event: PointerEvent<HTMLButtonElement>) => {
     const current = drag.current;
     if (!current) return;
-    if (current.control.up({ x: event.clientX, y: event.clientY }) === "drag") {
-      // The browser sends a click after the pointer is let go: not a tap.
-      suppressClick.current = true;
-      requestAnimationFrame(() => {
-        suppressClick.current = false;
-      });
-    }
+    afterDrag(current.control.up({ x: event.clientX, y: event.clientY }));
     finish();
   };
   const onPointerCancel = () => {
-    drag.current?.control.cancel();
+    afterDrag(drag.current?.control.cancel());
     finish();
   };
-  // Escape puts a dragged row back where it was picked up.
+  // Escape puts a dragged row back where it was picked up. The pointer is
+  // still down, so the click its release sends comes after this frame:
+  // the flag stays set until that click clears it.
   useEffect(() => {
     if (!dragging) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      drag.current?.control.cancel();
+      if (drag.current?.control.cancel() === "drag") suppressClick.current = true;
       finish();
     };
     window.addEventListener("keydown", onKey);
@@ -519,14 +530,33 @@ function RowList<V extends IngredientValues | StepValues>({
     setMenu({ key: menu.key, item: chosen });
     pending.current = { to: "menu", item: chosen };
   };
-  // The menu closes when the focus leaves it for anything but its handle.
+  // The menu closes when the focus moves to something outside it and its
+  // handle, as Tab does. A blur with nowhere to go closes nothing: Safari
+  // doesn't focus a clicked button (MDN, <button>, "Clicking and focus"), so
+  // a click on "Bajar" blurs the menu with no new focus, and closing there
+  // would unmount the button before its click lands. A pointer pressed
+  // outside the menu and its handle closes it instead (below).
   const onMenuBlur = (event: FocusEvent<HTMLDivElement>, key: string) => {
     const next = event.relatedTarget as Node | null;
-    if (next && event.currentTarget.contains(next)) return;
+    if (!next || event.currentTarget.contains(next)) return;
     const handle = list.current?.querySelector(`[data-row-key="${key}"] [data-row-handle]`);
-    if (next && handle === next) return;
+    if (handle === next) return;
     setMenu((now) => (now?.key === key ? null : now));
   };
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (event: globalThis.PointerEvent) => {
+      const row = list.current?.querySelector(`[data-row-key="${menu.key}"]`);
+      const target = event.target as Node | null;
+      const inside =
+        target !== null &&
+        (row?.querySelector('[role="menu"]')?.contains(target) ||
+          row?.querySelector("[data-row-handle]")?.contains(target));
+      if (!inside) setMenu(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [menu]);
 
   return (
     <>
@@ -581,7 +611,7 @@ function RowList<V extends IngredientValues | StepValues>({
               >
                 <Dots />
               </button>
-              {fields(i, row.values, legend)}
+              {fields(i, row.values, legend, lifted)}
               {menu?.key === row.key && (
                 <div
                   id={menuId}

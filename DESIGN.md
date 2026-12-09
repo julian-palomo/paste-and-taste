@@ -406,9 +406,9 @@ each rule (`.claude/rules/web.md`).
   once the field has the focus, holds text or is filled by the browser. The
   move takes 200ms and none under reduced motion, and a label too long for
   its field ends in an ellipsis. It is never only a placeholder, and works
-  with no JavaScript. The cut assumes the field sits on the page's
-  background; none sits in a card or a panel today, and one that does tells
-  the text field piece its background. An error under a field is centred, on
+  with no JavaScript. The cut takes the colour around the field: the
+  page's, or a card's for a field that sits on one, which tells the text
+  field piece so (a recipe row while it is dragged). An error under a field is centred, on
   one line or on two (every field's, through the text field piece's
   `FieldError`). A field with another field above it is at least 16px below
   it, so its floated label never touches the field above (the owner, 3 and 4

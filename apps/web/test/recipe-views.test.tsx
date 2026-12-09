@@ -447,6 +447,11 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       ).exec(created)?.[0];
       expect(handle).toMatch(/class="[^"]*\bno-scripting:hidden\b/);
       expect(handle).toContain('data-row-handle=""');
+      // "+ Añadir" needs the script, so it shows only with it.
+      const addBox = new RegExp(
+        `<div class="([^"]*)"><button[^>]*>${escapeRegExp(escaped(m.recipeFormAddIngredient))}`,
+      ).exec(created)?.[1];
+      expect(addBox?.split(" ")).toContain("no-scripting:hidden");
       // Each list's two hints: today's without scripts, the dots' with them.
       expect(created).toMatch(
         new RegExp(

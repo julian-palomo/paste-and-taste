@@ -11,10 +11,10 @@ import { useId } from "react";
 // :autofill, in that order, which Tailwind keeps. It is a real <label for>, so
 // a tap on it reaches the field, and too long a label ends in an ellipsis.
 //
-// The floated label cuts the border with a background half the page's colour
-// (surface) and half the field's (surface-raised): that assumes the field
-// sits on the page. No field is inside a card or a panel today; one that is
-// needs to tell this piece its background.
+// The floated label cuts the border with a background half the colour
+// around the field and half the field's (surface-raised): the page's
+// (surface), or a card's when the field sits on one (`raised`), as a recipe
+// row does while it is dragged.
 //
 // The hint and the error sit under it. aria-describedby names, in this order,
 // describedBy (an element outside the field, such as a notice), the suffix,
@@ -45,6 +45,7 @@ export function TextField({
   describedBy,
   readOnly,
   shortCode,
+  raised,
 }: {
   label: string;
   // The id of the row's <legend>.
@@ -68,6 +69,8 @@ export function TextField({
   // shown centred and a little spaced. Every other field reads from the left.
   // Its label still rests and floats at the left.
   shortCode?: boolean;
+  // It sits on a card (surface-raised), not on the page.
+  raised?: boolean;
 }) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -122,7 +125,7 @@ export function TextField({
           className={`pointer-events-none absolute top-0 flex -translate-y-1/2 transition-all duration-base ease-standard group-has-placeholder-shown/field:top-1/2 group-has-autofill/field:top-0 group-has-focus/field:top-0 ${row ? "inset-x-2.5" : "inset-x-4.5"}`}
         >
           <span
-            className={`min-w-0 truncate rounded-row bg-linear-to-b from-surface from-50% to-surface-raised to-50% px-1 font-bold text-label ${floatedColour} transition-all duration-base ease-standard group-has-placeholder-shown/field:bg-none group-has-placeholder-shown/field:font-normal group-has-placeholder-shown/field:text-body ${readOnly || disabled || !error ? "group-has-placeholder-shown/field:text-text-muted" : ""} group-has-autofill/field:bg-linear-to-b group-has-autofill/field:font-bold group-has-autofill/field:text-label group-has-focus/field:bg-linear-to-b group-has-focus/field:font-bold group-has-focus/field:text-label`}
+            className={`min-w-0 truncate rounded-row bg-linear-to-b ${raised ? "from-surface-raised" : "from-surface"} from-50% to-surface-raised to-50% px-1 font-bold text-label ${floatedColour} transition-all duration-base ease-standard group-has-placeholder-shown/field:bg-none group-has-placeholder-shown/field:font-normal group-has-placeholder-shown/field:text-body ${readOnly || disabled || !error ? "group-has-placeholder-shown/field:text-text-muted" : ""} group-has-autofill/field:bg-linear-to-b group-has-autofill/field:font-bold group-has-autofill/field:text-label group-has-focus/field:bg-linear-to-b group-has-focus/field:font-bold group-has-focus/field:text-label`}
           >
             {label}
           </span>

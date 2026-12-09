@@ -61,26 +61,30 @@ export function createRowDrag(options: {
   };
 
   // The row goes past every other row whose middle is above the pointer.
+  // During a drag the rows keep the order they were picked up in, so the
+  // box to leave out is the row's own, at `from`, wherever it is placed now:
+  // leaving out the box at its current place would count its own and miss a
+  // neighbour's, and a row taken past a neighbour and back lands one off.
   const place = (point: Point) => {
     const to = options
       .rowRects()
-      .filter((box, i) => i !== at && (box.top + box.bottom) / 2 < point.y).length;
+      .filter((box, i) => i !== from && (box.top + box.bottom) / 2 < point.y).length;
     if (to !== at) {
       options.onPlace(to);
       at = to;
     }
   };
 
-  // Up near the top; down in the band just above the × (or the screen's
-  // bottom when it isn't there), never over the × itself.
+  // Up near the top. Down from the band just above the × (or the screen's
+  // bottom when it isn't there) to the bottom, beside the × as well, since
+  // the × is narrower than the screen and the handle is at its left edge;
+  // never over the × itself.
   const speed = (point: Point) => {
     if (point.y < EDGE) return -MOST * ((EDGE - point.y) / EDGE);
     const zone = options.removeZone();
     const bottom = zone ? zone.top : options.viewportHeight();
-    if (point.y >= bottom - EDGE && point.y < bottom) {
-      return MOST * ((point.y - (bottom - EDGE)) / EDGE);
-    }
-    return 0;
+    if (point.y < bottom - EDGE || inZone(point)) return 0;
+    return MOST * Math.min(1, (point.y - (bottom - EDGE)) / EDGE);
   };
 
   const scroll = () => {
@@ -128,11 +132,15 @@ export function createRowDrag(options: {
       options.onEnd(inZone(point) ? { kind: "remove" } : { kind: "keep", to: at });
       return "drag";
     },
-    cancel() {
+    // Says, as up does, whether a drag had started: after one, the click the
+    // browser sends when the pointer is let go isn't a tap either.
+    cancel(): "tap" | "drag" {
       stop();
       start = null;
+      const was = started;
       if (started) options.onEnd({ kind: "cancel", from });
       started = false;
+      return was ? "drag" : "tap";
     },
   };
 }
