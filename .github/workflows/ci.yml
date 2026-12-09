@@ -78,9 +78,10 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test
 
-  # The backup's dry run (.github/backup/dry-run.sh): dump.sh against made-up
-  # rows in a throwaway Postgres, with a throwaway age key and a directory for
-  # the bucket. No secret and no R2: the service's password is only this job's.
+  # The backup's dry run (.github/backup/dry-run.sh): the runner's age
+  # encrypting to the repo's recipient.txt, then dump.sh against made-up rows
+  # in a throwaway Postgres, with a throwaway age key and a directory for the
+  # bucket. No secret and no R2: the service's password is only this job's.
   backup:
     name: Backup dry run
     runs-on: ubuntu-latest

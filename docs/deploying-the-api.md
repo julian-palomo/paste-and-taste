@@ -675,10 +675,14 @@ doesn't have creates it, with no branch rule.
 1. **The age key pair**, on your Mac (`brew install age`):
 
    ```bash
-   age-keygen -o backup-key.txt
+   age-keygen -pq=false -o backup-key.txt
    ```
 
-   It prints `Public key: age1…`. That line, and only that line, goes in the
+   `-pq=false` asks for a classic X25519 key. Homebrew's age 1.4.0 makes a
+   post-quantum one by default (`age1pq1…`), which the age 1.1.1 that apt
+   installs on the runner refuses as "malformed recipient"; the `Backup dry
+   run` check encrypts to `recipient.txt` with the runner's age, so such a key
+   fails the pull request. It prints `Public key: age1…`. That line, and only that line, goes in the
    repo, as `.github/backup/recipient.txt`, through a pull request: it can only
    encrypt. Put the whole of `backup-key.txt` in your password manager, then
    delete the file. Without that key no backup can be read, by anyone.
@@ -753,6 +757,9 @@ there.
 changed the workflow's `cron` line. Open the run: it names the step.
 
 - **`holds no age public key`:** `recipient.txt` is missing or wrong.
+- **`age can't encrypt to .github/backup/recipient.txt`**, in the `Backup dry
+  run` check of a pull request: the runner's age can't read that key, such as
+  a post-quantum one; make a classic one, as in step 1.
 - **At the install step, from `psql`:** `PREVIEW_DATABASE_URL` is missing,
   wrong, or its role was removed.
 - **`the dump failed; nothing was uploaded`:** `pg_dump` or `age` failed; the

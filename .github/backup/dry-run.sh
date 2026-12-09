@@ -3,6 +3,8 @@
 # against a Postgres holding only made-up rows, with a throwaway age key and a
 # local directory standing in for the R2 bucket. It proves what dump.sh writes
 # and where, with no real data:
+#   0. the age this run has can encrypt to the repo's own recipient.txt, so a
+#      key it can't read fails the pull request, not the night's backup;
 #   1. a good run leaves one age file in the bucket, named by its UTC date and
 #      time, which decrypts with the key and restores with the made-up recipe,
 #      and its output holds neither the recipe's title nor the database's
@@ -31,6 +33,17 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
+
+# 0. The repo's recipient, with this run's age. A key this age can't read,
+# such as a post-quantum age1pq1… key, which the runner's age 1.1.1 from apt
+# refuses as "malformed recipient", fails here.
+echo "dry run: $(age --version)"
+if ! printf 'dry run\n' | age --encrypt -R "$here/recipient.txt" > "$work/recipient.age" 2> "$work/recipient.log"; then
+  cat "$work/recipient.log" >&2
+  fail "age can't encrypt to .github/backup/recipient.txt"
+fi
+head -c 21 "$work/recipient.age" | grep -qxF 'age-encryption.org/v1' || fail "encrypting to recipient.txt didn't write an age file"
+echo "dry run: age encrypts to the repo's recipient.txt"
 
 # A database URL for another database on the same server.
 url_for() {
