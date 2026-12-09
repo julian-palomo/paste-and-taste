@@ -116,13 +116,11 @@ export function RecipeFormView({
           <h1>{recipe ? messages.editRecipeHeading : messages.newRecipeHeading}</h1>
         </div>
         {error && !draft && <p className="text-body text-text-muted">{messages.recipeDraftLost}</p>}
-        {/* Padded at the bottom, so the bar that holds "Guardar receta" never
-          covers the last field. */}
         <form
           action={action}
           method="post"
           encType="multipart/form-data"
-          className="flex flex-col gap-8 pb-36"
+          className="flex flex-col gap-8"
           onSubmit={() => dispatch({ type: "started", label: messages.workingSaving, on: action })}
         >
           <input type="hidden" name="lang" value={lang} />
@@ -210,27 +208,30 @@ export function RecipeFormView({
             />
           </section>
 
-          {/* "Guardar receta" stays in reach at the bottom while the form
-            scrolls, the form's own submit, with "Cancelar" as text under it. */}
-          <div
-            data-save-bar=""
-            className="fixed inset-x-0 bottom-0 border-t border-border bg-surface-raised transition-transform duration-base ease-standard"
-          >
-            <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-1 px-4 pt-3 pb-2">
-              <Button
-                kind="main"
-                type="submit"
-                wide
-                busy={working?.on === action ? working.label : undefined}
-              >
-                {messages.recipeFormSave}
-              </Button>
-              <a
-                href={cancel}
-                className="inline-flex min-h-touch items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
-              >
-                {messages.recipeFormCancel}
-              </a>
+          {/* The save bar: "Guardar receta" stays in reach while the form
+            scrolls, the form's own submit, floating over the page as the
+            bottom navigation does (DESIGN.md, section 5), capped at the
+            page's column. "Cancelar" is text at its left, and the button
+            fills the rest. The outer layers pass taps through to the page. While a
+            row is dragged it steps aside for the × (app.css, data-dragging). */}
+          <div className="pointer-events-none fixed inset-x-0 bottom-float transition-transform duration-base ease-standard">
+            <div className="mx-auto max-w-3xl px-page">
+              <div className="pointer-events-auto flex h-bar items-center gap-1 rounded-control bg-surface-raised p-1 shadow-float">
+                <a
+                  href={cancel}
+                  className="inline-flex min-h-touch shrink-0 items-center px-3 font-bold text-body text-accent underline underline-offset-4 transition-colors hover:text-text"
+                >
+                  {messages.recipeFormCancel}
+                </a>
+                <Button
+                  kind="main"
+                  type="submit"
+                  size="bar"
+                  busy={working?.on === action ? working.label : undefined}
+                >
+                  {messages.recipeFormSave}
+                </Button>
+              </div>
             </div>
           </div>
         </form>

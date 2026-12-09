@@ -25,7 +25,7 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     // Buttons: main, secondary and text, each normal and disabled, main working,
     // main waiting for something typed, danger as a button and as a link, and
     // the form's submit.
-    expect(count(html, /<button type="button"/)).toBe(9);
+    expect(count(html, /<button type="button"/)).toBe(11);
     expect(count(html, /<button[^>]*aria-busy="true"/)).toBe(1);
     expect(count(html, /<button[^>]*aria-disabled="true"/)).toBe(1);
     expect(count(html, /<a href="[^"]*"[^>]*bg-danger-button/)).toBe(1);
@@ -36,6 +36,9 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(count(html, /<a href="[^"]*"[^>]*text-danger/)).toBe(2);
     // The sheet: its trigger, and the dialog that holds its content.
     expect(html).toContain(messages.showcaseSheet);
+    // The main button in a floating bar, beside a text action.
+    expect(html).toContain(messages.showcaseInBar);
+    expect(count(html, /<button[^>]*class="[^"]*\bh-touch\b[^"]*\bbg-main-button/)).toBe(1);
     expect(count(html, /<dialog /)).toBe(1);
     expect(count(html, /<button type="submit"/)).toBe(1);
     expect(count(html, /<button[^>]*\sdisabled=""/)).toBe(3);

@@ -401,6 +401,21 @@ describe("Button", () => {
     expect(classes.filter((c) => /^(hover:)?bg-|^border(-|$)/.test(c))).toEqual([]);
   });
 
+  // A button fixed inside a floating bar takes the bar's height and fills
+  // what the bar has left (DESIGN.md, section 5); every other keeps 54 px.
+  it("of size bar is 48 px tall and fills the rest of its bar", () => {
+    const html = renderToString(
+      <Button kind="main" type="submit" size="bar">
+        Save recipe
+      </Button>,
+    );
+    const classes = /class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+
+    expect(classes).toEqual(expect.arrayContaining(["h-touch", "flex-1", "min-w-0"]));
+    expect(classes).not.toContain("h-control");
+    expect(classes).not.toContain("w-full");
+  });
+
   it("is disabled as a form control", () => {
     const html = renderToString(
       <Button kind="secondary" type="button" disabled>

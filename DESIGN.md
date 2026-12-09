@@ -91,6 +91,7 @@ look adds.
 | `tile-butter`           | `#FBF1CC` | `#37321E` | A recipe icon's tile: purples             |
 | `tile-blue`             | `#E4ECF5` | `#222C36` | A recipe icon's tile: oranges and creams  |
 | `tile-lilac`            | `#ECE6F5` | `#2E2838` | A recipe icon's tile: yellows             |
+| `shadow-float`          | `#1F2A172E` | `#0000008C` | The shadow under a floating bar: the text colour at 18% in light, black at 55% in dark |
 
 Contrast, computed with WCAG 2's formula, in light and in dark: `text` and
 `text-muted` on both surfaces, the accent as text on both surfaces,
@@ -172,6 +173,11 @@ asks for dark (`prefers-color-scheme`).
 - As drawn on the mock-ups, at phone width: page title 34px, section title
   20px, text 17px, secondary text 15px, navigation labels 13px. The web app's
   tokens hold the text and secondary sizes, which the interface pieces use.
+  The bottom navigation's labels are built at 14px, `text-label`: measured in
+  Chrome at 390px with four places ("Cocinar" and "Mi gente" added for the
+  measure), every label fits on one line in Spanish and English, "Mis
+  recetas" taking 73 of its tab's 85px (the owner's condition, 8 December
+  2026, issue #153).
 - **Decided** by the owner on 4 December 2026 (issue #152): a field's label
   floated on its border is 14px, a token of its own (`text-label`); at rest
   inside the field it is the text size.
@@ -231,8 +237,22 @@ asks for dark (`prefers-color-scheme`).
     to match the email step);
   - an account that has a passkey isn't offered another (#148).
 - **Proposed:** cards with a 28px radius, rows with 22px, controls 54px tall,
-  and no shadows beyond a 2px line under a card. The web app's button, text
+  and no shadows beyond a 2px line under a card, except on what floats
+  (below). The web app's button, text
   field and card are built with these values; rows are not built yet.
+- **Decided** by the owner (issue #153): no shadows, except on what floats
+  over the page's content: the bottom navigation and the form's save bar.
+  Both are a pill 56px tall with the control radius, on `surface-raised`
+  with no border, 16px from each side and 14px above the bottom edge, each
+  plus the device's safe-area inset (`viewport-fit=cover`), and capped at the
+  page's column, centred, so a wide screen doesn't stretch them. The one
+  shadow is `0 6px 20px` in `shadow-float`. Content scrolls under them and
+  ends clear of them; a field focused by keyboard is scrolled 4rem clear of
+  them.
+- **Decided** by the owner on 4 December 2026: a button fixed inside a
+  floating bar takes the touch target's 48px, which the 56px bar holds, and
+  fills what the bar leaves beside its other actions; every other button
+  keeps the 54px control.
 - **Decided** on 25 November 2026: every touch target is at least 48px.
   WCAG 2.2's minimum is 24px. Apple gives iOS a default control size of
   44x44 pt ([Human Interface Guidelines, Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)),
@@ -608,8 +628,9 @@ them (issue #134):
 
 - **Signed-in app screens** (the recipes and the account) have no header:
   the avatar, the initial on a soft tint, sits at the top right beside the
-  page's first row, and the bottom navigation holds "Mis recetas" and
-  "Añadir", the current one on the soft green pill. The form and the page
+  page's first row, and the bottom navigation, floating over the page
+  (section 5), holds "Mis recetas" and "Añadir", each its share of the bar,
+  the current one on the soft green pill. The form and the page
   that asks before a delete show neither, only their own way back. The
   sign-in keeps its header.
 - **Mis recetas:** the heading at the left of the top row, the one departure
@@ -655,8 +676,9 @@ them (issue #134):
   confirmed, since nothing is deleted until "Guardar receta". The hint
   reads "Arrastra los puntos para cambiar el orden." (the owner, 2 and 4
   December 2026, issue #135). With no JavaScript the form is as above,
-  with its spare rows and "Nº". "Guardar receta" in a bar fixed at the
-  bottom, "Cancelar" as text under it, saying "Guardando…" while it saves.
+  with its spare rows and "Nº". The save bar floats at the bottom
+  (section 5), "Cancelar" as text at its left and "Guardar receta" filling
+  the rest, saying "Guardando…" while it saves (issue #153).
 - **Tu cuenta:** the address, a card with the "Idioma" and "Privacidad"
   rows, "Cerrar sesión", and the delete section with its red button and
   sheet. Its own delete and "Cerrar sesión" wait on the server with no

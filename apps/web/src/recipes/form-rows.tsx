@@ -577,7 +577,7 @@ function RowList<V extends IngredientValues | StepValues>({
                   : ""
               }${
                 !enhanced && spare[i] ? " scripting:hidden" : ""
-              }${lifted ? " z-20 -mx-2 rounded-card border-t-transparent bg-surface-raised px-2" : ""}`}
+              }${lifted ? " z-20 -mx-2 rounded-card border-t-transparent bg-surface-raised px-2 shadow-float" : ""}`}
             >
               <legend id={legend} className="sr-only">
                 {`${item} ${i + 1}`}

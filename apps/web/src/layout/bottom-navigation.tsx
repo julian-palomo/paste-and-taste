@@ -1,9 +1,14 @@
 import type { Language, Messages } from "../i18n/i18n.ts";
 
 // The bottom navigation of a signed-in app screen: the places that exist,
-// each an icon over its label, the current one on the soft green pill. It
-// shows only the places built so far; Cocinar and Mi gente join when they
-// exist. Fixed at the bottom, so the layout pads <main> to keep it clear.
+// each an icon over its label and its share of the bar, the current one on
+// the soft green pill. It shows only the places built so far; Cocinar and Mi
+// gente join when they exist, so it must hold four. A pill floating over the
+// bottom of the page (DESIGN.md, section 5): 56 px tall, 14 px above the
+// bottom edge and its safe area, as wide as the page's column less 16 px and
+// the side insets, so a phone gets the screen and a desktop the column. The
+// wrapper as wide as the window lets taps through to the page beside the
+// bar. The layout keeps the page's last thing and a focused field clear of it.
 export function BottomNavigation({
   lang,
   messages,
@@ -18,32 +23,36 @@ export function BottomNavigation({
     { key: "add", href: `/${lang}/recipes/new`, label: messages.navigationAdd, icon: <Plus /> },
   ];
   return (
-    <nav
-      aria-label={messages.navigationLabel}
-      className="fixed inset-x-0 bottom-0 border-t border-border bg-surface-raised"
-    >
-      <ul className="mx-auto flex max-w-3xl justify-around px-4 py-2">
-        {places.map((place) => {
-          const isCurrent = place.key === current;
-          return (
-            <li key={place.key}>
-              <a
-                href={place.href}
-                aria-current={isCurrent ? "page" : undefined}
-                className={`flex min-h-touch min-w-touch flex-col items-center gap-1 rounded-control px-5 py-1 text-small font-bold transition-colors ${
-                  isCurrent
-                    ? "bg-accent-soft text-on-accent-soft"
-                    : "text-text-muted hover:text-text"
-                }`}
-              >
-                {place.icon}
-                {place.label}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <div className="pointer-events-none fixed inset-x-0 bottom-float">
+      <div className="mx-auto max-w-3xl px-page">
+        <nav
+          aria-label={messages.navigationLabel}
+          className="pointer-events-auto h-bar rounded-control bg-surface-raised shadow-float"
+        >
+          <ul className="flex h-full items-center gap-1 p-1">
+            {places.map((place) => {
+              const isCurrent = place.key === current;
+              return (
+                <li key={place.key} className="flex-1">
+                  <a
+                    href={place.href}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={`flex h-touch flex-col items-center justify-center rounded-control text-label font-bold transition-colors ${
+                      isCurrent
+                        ? "bg-accent-soft text-on-accent-soft"
+                        : "text-text-muted hover:text-text"
+                    }`}
+                  >
+                    {place.icon}
+                    {place.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </div>
   );
 }
 

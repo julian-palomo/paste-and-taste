@@ -83,10 +83,15 @@ Better Auth's own table of that name is `auth_account` in the database and
 **Account page** (Tu cuenta): The page with the address a user signs in
 with, signing out and deleting the account, opened from the avatar.
 
-**Bottom navigation**: The bar fixed at the bottom of a signed-in app screen
-with the places that exist, each an icon over its label: today "Mis recetas"
-and "Añadir".\
+**Bottom navigation**: The bar floating at the bottom of a signed-in app
+screen with the places that exist, each an icon over its label: today "Mis
+recetas" and "Añadir".\
 _Avoid_: tab bar, bottom bar, menu.
+
+**Save bar**: The bar floating at the bottom of the recipe form, in place of
+the bottom navigation: "Cancelar" as text and "Guardar receta", the form's
+submit.\
+_Avoid_: action bar, footer, toolbar.
 
 **Avatar**: The round tile at the top right of every signed-in screen that
 opens the account page: the initial of the user's email address on a soft

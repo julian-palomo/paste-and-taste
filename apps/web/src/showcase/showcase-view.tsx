@@ -30,6 +30,18 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             {messages.showcaseContinue}
           </Button>
         </State>
+        <State name={messages.showcaseInBar}>
+          {/* As the form's save bar holds it, though not fixed here: 48 px
+              tall, filling what the text action beside it leaves. */}
+          <div className="flex h-bar items-center gap-1 rounded-control bg-surface-raised p-1 shadow-float">
+            <Button kind="text" type="button">
+              {messages.showcaseBack}
+            </Button>
+            <Button kind="main" type="button" size="bar">
+              {messages.showcaseContinue}
+            </Button>
+          </div>
+        </State>
         <State name={messages.showcaseMainWaiting}>
           <Button kind="main" type="button" waiting>
             {messages.showcaseContinue}

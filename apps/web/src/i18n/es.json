@@ -25,6 +25,7 @@
   "showcaseMain": "Principal",
   "showcaseMainWorking": "Principal, trabajando",
   "showcaseWorking": "Un momento…",
+  "showcaseInBar": "Principal, en una barra flotante junto a una acción de texto",
   "showcaseMainWaiting": "Principal, esperando a que escribas",
   "showcaseMainDisabled": "Principal, desactivado",
   "showcaseSecondary": "Secundario",

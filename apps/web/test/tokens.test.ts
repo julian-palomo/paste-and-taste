@@ -18,10 +18,11 @@ function block(opening: string): string {
 // A block's colours by name: "text" for --color-text.
 function colorsIn(text: string) {
   return new Map(
-    [...text.matchAll(/--color-([a-z-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map(([, name, hex]) => [
-      name,
-      hex,
-    ]),
+    // #rrggbb, or #rrggbbaa for a colour with its own transparency (the
+    // floating bars' shadow); contrast reads the first six digits.
+    [...text.matchAll(/--color-([a-z-]+):\s*(#[0-9a-f]{6}(?:[0-9a-f]{2})?)\s*;/gi)].map(
+      ([, name, hex]) => [name, hex],
+    ),
   );
 }
 
@@ -289,5 +290,70 @@ describe("the code step's waiting button", () => {
     );
     expect(rule).toContain("var(--color-text-muted)");
     expect(rule).toContain("var(--color-border-control)");
+  });
+});
+
+// The floating bars (DESIGN.md, section 5): 56 px tall, 14 px above the bottom
+// edge, and the one shadow, on what floats over the page's content. Its colour
+// is a token of its own, so dark mode has its own shadow: Tailwind writes a
+// shadow utility from the token's value, and the var() inside follows the mode.
+describe("the floating bars", () => {
+  const theme = block("@theme static");
+
+  it.each([
+    ["light", "#1f2a172e"],
+    ["dark", "#0000008c"],
+  ] as const)("in %s, the shadow's colour is %s", (mode, hex) => {
+    expect(color(mode, "shadow-float")).toBe(hex);
+  });
+
+  it("has one shadow, which reads its colour token", () => {
+    expect([...theme.matchAll(/--shadow-([a-z-]+):/g)].map(([, name]) => name)).toEqual(["float"]);
+    expect(theme).toMatch(/--shadow-float:\s*0 6px 20px var\(--color-shadow-float\);/);
+  });
+
+  it("is 56 px tall, 14 px above the bottom edge", () => {
+    expect(theme).toMatch(/--spacing-bar:\s*3\.5rem;/);
+    expect(theme).toMatch(/--spacing-bar-gap:\s*0\.875rem;/);
+  });
+});
+
+// With viewport-fit=cover the page reaches the screen's edges, so what sits
+// near one keeps clear of the notch and the home indicator itself.
+describe("the safe area", () => {
+  const app = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8");
+  const utility = (name: string) =>
+    new RegExp(`@utility ${name} \\{([^}]*)\\}`).exec(app)?.[1] ?? "";
+
+  it("lifts the bars above the bottom inset", () => {
+    expect(utility("bottom-float")).toMatch(
+      /var\(--spacing-bar-gap\)[\s\S]*env\(safe-area-inset-bottom\)/,
+    );
+  });
+
+  it.each(["pb-under-bar", "scroll-pb-under-bar"])(
+    "keeps %s clear of the bar, its gap and the bottom inset",
+    (name) => {
+      expect(utility(name)).toMatch(
+        /var\(--spacing-bar\)[\s\S]*var\(--spacing-bar-gap\)[\s\S]*env\(safe-area-inset-bottom\)/,
+      );
+    },
+  );
+
+  // The browser scrolls a focused control only when it is out of the window,
+  // and then lands its bottom at the scroll padding; a taller control beside
+  // it in the same row, a step's text beside its "Nº", is already in the
+  // window and isn't scrolled. The 4 rem above the bar keeps that one clear
+  // (a 105 px text beside a 54 px number).
+  it("scrolls a focused control 4 rem clear of the bar", () => {
+    expect(utility("scroll-pb-under-bar")).toMatch(
+      /env\(safe-area-inset-bottom\)\s*\+\s*4rem\s*\)/,
+    );
+  });
+
+  // A phone with a notch, on its side: the page's padding and the bars'.
+  it("pads the sides with the left and right insets too", () => {
+    expect(utility("px-page")).toMatch(/env\(safe-area-inset-left\)/);
+    expect(utility("px-page")).toMatch(/env\(safe-area-inset-right\)/);
   });
 });
