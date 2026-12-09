@@ -423,5 +423,24 @@ plugin rewrites it on `dev` and `build`) and `worker-configuration.d.ts`
 no build first, and both are excluded from Biome.
 
 **Tests** are vitest on Node with `vitest.config.ts`, which loads no Vite
-plugin. Code with behaviour gets a test there; the routes' wiring is checked
-by running `pnpm -C apps/web dev` and reading the HTML.
+plugin, and browser tests, `browser/*.spec.ts`, which Playwright runs
+(`playwright.config.ts`, `pnpm test:browser`). Code with behaviour gets a test
+on Node first: logic goes in a pure module, with what it touches passed in
+(`sign-in/code.ts`, `recipes/row-drag.ts`), and a view's markup is read from
+`renderToString`. A browser test holds what Node can't see: the focus, pointer
+events and touch, navigation, a page with no JavaScript, the routes' wiring,
+and what CSS lets through (`pointer-events`). It runs the built app, served by
+`vite preview` as it deploys, against the real API code on a database the run
+throws away (`pnpm -C apps/api browser-api`); it finds things by role and
+visible text, at 390 px in Spanish, and waits on what the page shows, never a
+fixed time: `git grep waitForTimeout -- apps/web
+':!apps/web/worker-configuration.d.ts'` prints nothing (the generated Workers
+types name an option of Cloudflare's own). It waits
+for the page to be ready before acting on what only the script answers
+(`hydrated`, and `rowsReady` in the form), or it passes by luck. Each test
+signs in an address of its own through the harness (`account`), so none reads
+another's data; only the sign-in's own test asks for a code through the pages.
+A page that asks any host but this machine fails its test (`onlyLocalhost`).
+Nothing in `src/`, the Worker or `wrangler.jsonc` exists for a test. A browser
+test is written after its code, so it is seen failing by breaking that code
+once, and the pull request names the change.

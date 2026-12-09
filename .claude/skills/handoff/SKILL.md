@@ -13,6 +13,11 @@ Run every command in the table in `AGENTS.md` section 3. A failure stops the
 handoff: report it with its output, find the cause, and start again from here
 after the fix.
 
+When the change touches `apps/web`, or the API's login or recipes, run
+`pnpm test:browser` too, which `pnpm verify` leaves out. If it stops with a port
+in use, another session is running it: wait, then run it again. Never stop that
+server and never change a port (`AGENTS.md` section 2).
+
 ## 2. Done when
 
 Take the issue's "Done when" one line at a time. Run its check now, after the
