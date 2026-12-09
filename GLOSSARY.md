@@ -251,6 +251,12 @@ _Avoid_: style guide, storybook.
 
 ## Running the app
 
+**Backup** (copia de seguridad): An encrypted copy of a database, made once a
+day and kept 30 days, to bring the database back after a mistake. Only the
+owner's key reads one.\
+_Avoid_: copy (a recipe a user keeps), snapshot (Neon's own), dump (the file
+`pg_dump` writes, before it is encrypted).
+
 **Browser test**: A test that runs the web app in a real browser,
 Playwright's Chromium, built as it deploys, against the real API code on a
 database the run throws away, for what a test on Node can't see: the focus,

@@ -1,0 +1,57 @@
+name: Backup
+
+# A daily backup of preview's database: pg_dump, encrypted with age to the
+# owner's public key, kept 30 days in a private R2 bucket
+# (docs/adr/2026-12-03-database-backups.md). docs/deploying-the-api.md
+# section 8 has the owner's setup, the restore and what to do on a failure.
+#
+# Never upload the copy as an artifact and never print a variable: on a public
+# repository anyone signed in can read the log and download an artifact.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    name: Back up preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only main may use this environment, so a branch can't read its secrets.
+    environment: backup
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # psql and pg_dump name the host in a connection error, and GitHub masks
+      # only the secret as a whole, so the host is masked first, for every
+      # step after this line. Then pg_dump must be at least the server's major
+      # version, so the server is asked, with the runner's own psql, and its
+      # major is printed.
+      - name: Install age and the client matching the server
+        env:
+          DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
+        run: |
+          host="${DATABASE_URL##*@}"
+          host="${host%%[:/?]*}"
+          echo "::add-mask::$host"
+          num="$(psql "$DATABASE_URL" -tA -c 'SHOW server_version_num')"
+          major="$((num / 10000))"
+          echo "backup: preview's server runs PostgreSQL $major."
+          bin="$(bash .github/backup/install-tools.sh "$major")"
+          echo "PG_BIN=$bin" >> "$GITHUB_ENV"
+      - name: Dump, encrypt and upload
+        env:
+          DATABASE_URL: ${{ secrets.PREVIEW_DATABASE_URL }}
+          AGE_RECIPIENT_FILE: .github/backup/recipient.txt
+          BACKUP_LABEL: preview
+          DESTINATION: s3://paste-and-taste-backups
+          S3_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash .github/backup/dump.sh

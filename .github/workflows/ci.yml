@@ -78,6 +78,37 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test
 
+  # The backup's dry run (.github/backup/dry-run.sh): the runner's age
+  # encrypting to the repo's recipient.txt, then dump.sh against made-up rows
+  # in a throwaway Postgres, with a throwaway age key and a directory for the
+  # bucket. No secret and no R2: the service's password is only this job's.
+  backup:
+    name: Backup dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: dry-run-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U admin"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install age and the PostgreSQL 18 client
+        run: |
+          bin="$(bash .github/backup/install-tools.sh 18)"
+          echo "PG_BIN=$bin" >> "$GITHUB_ENV"
+      - run: bash .github/backup/dry-run.sh
+        env:
+          ADMIN_URL: postgres://admin:dry-run-only@localhost:5432/postgres
+
   # The browser tests (apps/web/browser): the web app built and served as it
   # deploys, in Playwright's Chromium, against the real API code on a
   # database the run throws away. No secret. The browser is cached by
