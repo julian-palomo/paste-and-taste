@@ -28,4 +28,9 @@ test("adds and edits a recipe with no JavaScript, in the order Nº gives", async
   await page.getByRole("textbox", { name: "Título" }).fill("Sin JavaScript, editada");
   await page.getByRole("button", { name: "Guardar receta" }).click();
   await expect(page.getByRole("heading", { name: "Sin JavaScript, editada" })).toBeVisible();
+
+  // The edit changed the recipe, not saved a second one: the list holds one.
+  await page.goto("/es/recipes");
+  await expect(page.getByRole("link", { name: /Sin JavaScript/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Sin JavaScript, editada/ })).toHaveCount(1);
 });

@@ -25,6 +25,13 @@ test("adds, shows, edits and deletes a recipe", async ({ page, account: _ }) => 
   await page.getByRole("button", { name: "Guardar receta" }).click();
   await expect(page.getByRole("heading", { name: "Tortilla editada" })).toBeVisible();
 
+  // The edit changed the recipe, not saved a second one: the list holds it
+  // once, under its new title, and the old title is gone.
+  await page.goto("/es/recipes");
+  await expect(page.getByRole("link", { name: /Tortilla/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Tortilla de prueba/ })).toHaveCount(0);
+  await page.getByRole("link", { name: /Tortilla editada/ }).click();
+
   await page.getByRole("link", { name: "Borrar receta" }).click();
   const question = page.getByRole("dialog");
   await expect(question.getByRole("heading", { name: "¿Borrar esta receta?" })).toBeVisible();
