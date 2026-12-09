@@ -6,6 +6,7 @@ import {
   useLocation,
   useMatches,
 } from "@tanstack/react-router";
+import { VIEWPORT } from "../head.ts";
 import { languageOfPath } from "../layout/language-path.ts";
 import { Layout } from "../layout/layout.tsx";
 import { NotFoundPage } from "../layout/not-found-page.tsx";
@@ -15,10 +16,7 @@ import { fontPreloads } from "../styles/fonts.ts";
 
 export const Route = createRootRoute({
   head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-    ],
+    meta: [{ charSet: "utf-8" }, { name: "viewport", content: VIEWPORT }],
     links: [{ rel: "stylesheet", href: appCss }, ...fontPreloads],
   }),
   component: RootDocument,

@@ -28,7 +28,12 @@ export const Route = createFileRoute("/$lang/recipes/$id/edit")({
     if (state.kind === "signed-out")
       throw redirect({ href: signInFor(params.lang, location.pathname) });
     // The form: its own bar holds "Guardar receta", so no navigation and no avatar.
-    return { state, draft: page.draft, origin: page.origin, app: { navigation: false } as const };
+    return {
+      state,
+      draft: page.draft,
+      origin: page.origin,
+      app: { navigation: false, saveBar: true } as const,
+    };
   },
   onError: keepErrorOnServer,
   head: ({ params, loaderData }) => {
