@@ -167,8 +167,8 @@ describe("goAfterPasskey", () => {
     return urls;
   };
 
-  it("goes to the signed-in page, or the page asked for", () => {
-    expect(assigned({ ok: true })).toEqual(["/es/sign-in"]);
+  it("goes to Mis recetas, or the page asked for", () => {
+    expect(assigned({ ok: true })).toEqual(["/es/recipes"]);
     expect(assigned({ ok: true }, "/es/recipes")).toEqual(["/es/recipes"]);
   });
 

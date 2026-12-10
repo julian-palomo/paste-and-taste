@@ -597,11 +597,13 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
       expect(html).not.toContain(escaped(m.signInPasskeyOfferBody));
     });
 
-    it("after signing in, offers a passkey with its explanation, and 'not now' home", () => {
+    it("after signing in, offers a passkey with its explanation, and 'not now' to Mis recetas", () => {
       const html = render(lang, { session: signedIn, step: "passkey" });
 
       expect(html).toContain(escaped(m.signInPasskeyOfferBody));
-      expect(html).toMatch(new RegExp(`href="/${lang}"[^>]*>${escaped(m.signInNotNow)}</a>`));
+      expect(html).toMatch(
+        new RegExp(`href="/${lang}/recipes"[^>]*>${escaped(m.signInNotNow)}</a>`),
+      );
     });
 
     // An account that has a passkey isn't offered another.
@@ -613,6 +615,22 @@ describe.each(["en", "es"] as const)("in %s", (lang) => {
 
       expect(html).not.toContain(escaped(m.signInPasskeyOfferBody));
       expect(html).toContain(`<h1>${escaped(m.signInSignedInHeading)}</h1>`);
+    });
+
+    // The step's one filled button, as wide as the column; signing out stays
+    // a text action.
+    it("goes on to Mis recetas after a new passkey, with the step's one main button", () => {
+      const html = render(lang, { session: signedIn, step: "passkey-added" });
+      const button = new RegExp(
+        `<a href="/${lang}/recipes" class="([^"]*)">${escaped(m.signInGoToRecipes)}</a>`,
+      ).exec(html);
+
+      expect(button?.[1]?.split(" ")).toEqual(expect.arrayContaining(["bg-main-button", "w-full"]));
+      const filled = [...html.matchAll(/class="([^"]*)"/g)].filter(([, list = ""]) =>
+        list.split(" ").includes("bg-main-button"),
+      );
+      expect(filled).toHaveLength(1);
+      expect(html).toMatch(new RegExp(`>${escaped(m.signInSignOut)}</button>`));
     });
 
     it("says when the passkey is ready, on a centred line", () => {

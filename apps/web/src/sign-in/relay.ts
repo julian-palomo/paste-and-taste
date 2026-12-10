@@ -1,5 +1,6 @@
 import { ApiError, ApiUnreachableError } from "@paste-and-taste/api-client";
 import type { Language } from "../i18n/i18n.ts";
+import type { Session } from "./sign-in.ts";
 
 // The address being signed in with, between the address step and the code
 // step, in a cookie of the web app's own: never in the page's address, which
@@ -108,13 +109,41 @@ export function parseNext(value: unknown): string | undefined {
   return value;
 }
 
-// Where a sign-in goes: back to the page asked for, else the passkey offer
-// after a code, or the signed-in page after a passkey.
+// Where a sign-in goes: back to the page asked for, else Mis recetas after a
+// passkey, or the passkey offer after a code. The code's server function
+// can't tell whether the account has a passkey; the offer's page can, and
+// signedInLanding sends on an account that has one.
 export function afterSignIn(
   lang: Language,
   next: string | undefined,
   by: "code" | "passkey",
 ): string {
   if (next) return next;
-  return by === "code" ? `/${lang}/sign-in?step=passkey` : `/${lang}/sign-in`;
+  return by === "code" ? `/${lang}/sign-in?step=passkey` : `/${lang}/recipes`;
+}
+
+// Where the sign-in page sends someone already signed in, or undefined to show
+// it. It shows "Has entrado" only around the passkey offer, after a new
+// passkey, and with an error, such as a failed sign-out, which a redirect
+// would hide; anywhere else it is a page with nothing to do, so it goes on
+// to Mis recetas.
+export function signedInLanding({
+  lang,
+  session,
+  step,
+  error,
+  next,
+}: {
+  lang: Language;
+  session: Session;
+  step?: "passkey" | "passkey-added" | "email" | undefined;
+  error?: string | undefined;
+  next?: string | undefined;
+}): string | undefined {
+  if (session.kind !== "signed-in") return undefined;
+  if (next) return next;
+  if (error) return undefined;
+  if (step === "passkey-added") return undefined;
+  if (step === "passkey" && !session.hasPasskey) return undefined;
+  return `/${lang}/recipes`;
 }

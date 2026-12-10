@@ -11,8 +11,10 @@ import {
   pendingCookie,
   readPending,
   registrationError,
+  signedInLanding,
   signInError,
 } from "../src/sign-in/relay.ts";
+import type { Session } from "../src/sign-in/sign-in.ts";
 import { signInShown } from "../src/sign-in/sign-in-shown.ts";
 
 const apiError = (status: number) =>
@@ -258,13 +260,77 @@ describe("parseNext", () => {
   });
 });
 
+// A sign-in with no page asked for lands on Mis recetas; by code, it passes
+// through the passkey offer first, whose page decides (signedInLanding).
 describe("afterSignIn", () => {
   it.each([
     ["code", undefined, "/es/sign-in?step=passkey"],
-    ["passkey", undefined, "/es/sign-in"],
+    ["passkey", undefined, "/es/recipes"],
     ["code", "/es/recipes", "/es/recipes"],
     ["passkey", "/es/recipes", "/es/recipes"],
   ] as const)("after a %s sign-in with next %s, goes to %s", (by, next, destination) => {
     expect(afterSignIn("es", next, by)).toBe(destination);
+  });
+});
+
+// The sign-in page, opened by someone already signed in: where it sends them,
+// or undefined to show the page. "Has entrado" shows only around the passkey
+// offer, after a new passkey, and with an error, which a redirect would hide.
+describe("signedInLanding", () => {
+  const user = { id: "u1", email: "ana@example.com", name: "" };
+  const withPasskey: Session = { kind: "signed-in", user, hasPasskey: true };
+  const withoutPasskey: Session = { kind: "signed-in", user, hasPasskey: false };
+  type Case = {
+    session: Session;
+    step?: "passkey" | "passkey-added" | "email";
+    error?: "passkey-not-created" | "unreachable";
+    next?: string;
+  };
+
+  it.each<[string, Case, string | undefined]>([
+    ["signed out", { session: { kind: "signed-out" } }, undefined],
+    ["unreachable", { session: { kind: "unreachable" } }, undefined],
+    ["a page asked for", { session: withoutPasskey, next: "/es/account" }, "/es/account"],
+    [
+      "a page asked for, after a new passkey",
+      { session: withPasskey, step: "passkey-added", next: "/es/account" },
+      "/es/account",
+    ],
+    ["the offer, no passkey yet", { session: withoutPasskey, step: "passkey" }, undefined],
+    [
+      "the offer, no passkey yet, with an error",
+      { session: withoutPasskey, step: "passkey", error: "passkey-not-created" },
+      undefined,
+    ],
+    [
+      "the offer's step, a passkey already",
+      { session: withPasskey, step: "passkey" },
+      "/es/recipes",
+    ],
+    [
+      "the offer's step, a passkey already, with an error",
+      { session: withPasskey, step: "passkey", error: "unreachable" },
+      undefined,
+    ],
+    ["after a new passkey", { session: withPasskey, step: "passkey-added" }, undefined],
+    ["no step, a passkey", { session: withPasskey }, "/es/recipes"],
+    ["no step, no passkey", { session: withoutPasskey }, "/es/recipes"],
+    ["the email step", { session: withoutPasskey, step: "email" }, "/es/recipes"],
+    [
+      "no step, with an error (a failed sign-out)",
+      { session: withPasskey, error: "unreachable" },
+      undefined,
+    ],
+    [
+      "the email step, with an error",
+      { session: withoutPasskey, step: "email", error: "unreachable" },
+      undefined,
+    ],
+  ])("%s", (_, { session, step, error, next }, destination) => {
+    expect(signedInLanding({ lang: "es", session, step, error, next })).toBe(destination);
+  });
+
+  it("lands in the page's language", () => {
+    expect(signedInLanding({ lang: "en", session: withPasskey })).toBe("/en/recipes");
   });
 });

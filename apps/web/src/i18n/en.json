@@ -92,6 +92,7 @@
   "signInCreatePasskey": "Create a passkey",
   "signInNotNow": "Not now",
   "signInPasskeyAdded": "Your passkey is ready. Next time you can sign in with it.",
+  "signInGoToRecipes": "Go to my recipes",
   "signInErrorInvalidEmail": "Write a valid email address, like name@example.com.",
   "signInErrorTooManyCodes": "We can't send more codes right now. Try again later.",
   "signInErrorWrongCode": "The code isn't right or has expired. Check it, or ask for another.",
