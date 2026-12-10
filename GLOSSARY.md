@@ -40,7 +40,9 @@ recipe with it, and the earlier **version** is kept.\
 _Avoid_: comment, annotation; and "note" for the text sent with a recipe,
 which is the conversation's first message.
 
-**Servings**: How many people a recipe is for, a whole number.\
+**Servings**: How many people a recipe is for, a whole number. A recipe's
+page can show it for another number, with its quantities scaled, which is
+never saved (`?servings=`).\
 _Avoid_: portions, yield.
 
 **Ingredient** (ingrediente): What a recipe uses, with its quantity and unit
