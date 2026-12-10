@@ -444,12 +444,12 @@ each rule (`.claude/rules/web.md`).
   servings and time) are each as wide as half the row less the gap between
   two, whether there are two or one: two share the row in equal parts, and a
   lone one keeps that width and is centred, never stretched to the whole
-  width nor left at the left with an empty half beside. The owner, 11
+  width nor left at the left with an empty half beside. The owner, 10
   December 2026, issue #162.
 - **Values on one line.** In boxes side by side, the values stand on one
   line: a value is as tall as the tallest value in the row (the 48px of a
   number between "−" and "+") and centred in that height, so "40 min" sits
-  level with the number of servings, not above it. The owner, 11 December
+  level with the number of servings, not above it. The owner, 10 December
   2026, issue #162.
 - **Stepping a number.** A number a person can step up and down (a recipe's
   servings) sits between "−" before it and "+" after it, each a 48px target
