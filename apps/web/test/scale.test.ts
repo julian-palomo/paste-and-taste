@@ -85,6 +85,25 @@ describe("reading a quantity as a number", () => {
     expect(readAmount("1.250", "en")?.value).toBe(1.25);
   });
 
+  // A recipe's language is a BCP 47 tag, a region included: its first
+  // subtag, in lower case, decides the marks.
+  it("reads a tag with a region, or in capitals, by its language", () => {
+    expect(scaleQuantity("2", 4, 3, "es-ES")).toBe("1,5");
+    expect(scaleQuantity("2", 4, 3, "es-MX")).toBe("1,5");
+    expect(scaleQuantity("2", 4, 3, "ES")).toBe("1,5");
+    expect(scaleQuantity("1.000", 4, 6, "es-ES")).toBe("1500");
+    expect(scaleQuantity("2", 4, 3, "en-GB")).toBe("1.5");
+    expect(scaleQuantity("1,000", 4, 6, "en-GB")).toBe("1500");
+  });
+
+  // A number that starts with 0 is never a grouped thousand.
+  it("reads a number starting with 0 as a decimal, never a thousand", () => {
+    expect(readAmount("0.250", "es")?.value).toBe(0.25);
+    expect(readAmount("0,250", "en")?.value).toBe(0.25);
+    expect(scaleQuantity("0.250", 4, 6, "es")).toBe("0,375");
+    expect(scaleQuantity("0,250", 4, 6, "en")).toBe("0.375");
+  });
+
   it("scales a thousand written with its mark, and writes it with none", () => {
     expect(scaleQuantity("1.000", 4, 6, "es")).toBe("1500");
     expect(scaleQuantity("1,000", 4, 6, "en")).toBe("1500");

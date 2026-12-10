@@ -196,6 +196,19 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(fewer).toContain('aria-disabled="true"');
     });
 
+    // The issue's "At an end" is both ends: + at the top does nothing.
+    it("at the top, + is no link and says it is disabled", () => {
+      for (const [shownAt, of] of [
+        [99, recipe],
+        [120, { ...recipe, servings: 120 }],
+      ] as const) {
+        const more = control(page(shownAt, of), m.recipeServingsMore);
+        expect(more).toMatch(/^<span/);
+        expect(more).not.toContain("href=");
+        expect(more).toContain('aria-disabled="true"');
+      }
+    });
+
     it("says the way back to a recipe for 1 in the singular", () => {
       expect(page(2, { ...recipe, servings: 1 })).toContain(back(1));
     });

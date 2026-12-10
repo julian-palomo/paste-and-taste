@@ -24,12 +24,19 @@ const FRACTIONS: [number, string][] = [
 // Within a hundredth, an amount is a whole number, or one of FRACTIONS.
 const CLOSE = 0.01;
 
+// A recipe's language is a BCP 47 tag, a region included ("es-ES", "es-MX"):
+// its first subtag, in lower case, decides the marks.
+const isSpanish = (language: string) => language.split("-")[0]?.toLowerCase() === "es";
+
 // A whole number or a decimal, with the recipe's own marks: in a Spanish
 // recipe a point followed by exactly three digits is a thousands mark
 // ("1.000" is a thousand), in an English one the comma; any other point or
-// comma is a decimal mark (the owner, 10 Dec 2026).
+// comma is a decimal mark (the owner, 10 Dec 2026). A number that starts
+// with 0 is never a grouped thousand: "0.250" is a quarter.
 function readNumber(text: string, language: string): number | null {
-  const thousands = language === "es" ? /^\d{1,3}(?:\.\d{3})+$/ : /^\d{1,3}(?:,\d{3})+$/;
+  const thousands = isSpanish(language)
+    ? /^[1-9]\d{0,2}(?:\.\d{3})+$/
+    : /^[1-9]\d{0,2}(?:,\d{3})+$/;
   if (thousands.test(text)) return Number(text.replace(/[.,]/g, ""));
   if (/^\d+$/.test(text)) return Number(text);
   if (/^\d+[.,]\d+$/.test(text)) return Number(text.replace(",", "."));
@@ -71,7 +78,7 @@ function formatAmount(value: number, fraction: boolean, language: string): strin
     if (found) return units > 0 ? `${units} ${found[1]}` : found[1];
   }
   const decimal = String(Number(value.toPrecision(3)));
-  return language === "es" ? decimal.replace(".", ",") : decimal;
+  return isSpanish(language) ? decimal.replace(".", ",") : decimal;
 }
 
 // A range, "2-3" or "2–3": each end read on its own, the dash kept.
