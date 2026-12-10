@@ -39,6 +39,7 @@ export function RecipeView({
   const content = recipe.language;
   const own = recipe.servings;
   const { ingredients, unchanged } = scaledIngredients(recipe.ingredients, own, servings, content);
+  const lone = [own && servings, recipe.time].filter(Boolean).length === 1;
   const path = `/${lang}/recipes/${recipe.id}`;
   const hrefFor = (n: number) => (n === own ? path : `${path}?servings=${n}`);
   // A plain click only: one with a modifier, or another button, opens the
@@ -61,13 +62,14 @@ export function RecipeView({
         <h1 lang={content}>{recipe.title}</h1>
       </div>
       {(recipe.servings || recipe.time) && (
-        // Boxes side by side share the row; a lone box takes the whole
-        // width (DESIGN.md, section 10, "Boxes side by side").
-        <dl
-          className={`grid ${own && servings && recipe.time ? "grid-cols-2" : "grid-cols-1"} gap-4 text-center`}
-        >
+        // A box is half the row less the gap, alone or not: two columns of
+        // four, and a lone one starts at the second, centred (DESIGN.md,
+        // section 10, "Boxes side by side").
+        <dl className="grid grid-cols-4 gap-4 text-center">
           {own && servings && (
-            <div className="flex flex-col gap-1 rounded-card bg-accent-soft p-4">
+            <div
+              className={`${lone ? "col-start-2 " : ""}col-span-2 flex flex-col gap-1 rounded-card bg-accent-soft p-4`}
+            >
               <dt className="text-small text-text-muted">{messages.recipeServings}</dt>
               <dd className="flex items-center justify-center gap-1">
                 <Step
@@ -96,9 +98,11 @@ export function RecipeView({
             </div>
           )}
           {recipe.time && (
-            <div className="flex flex-col gap-1 rounded-card bg-accent-soft p-4">
+            <div
+              className={`${lone ? "col-start-2 " : ""}col-span-2 flex flex-col gap-1 rounded-card bg-accent-soft p-4`}
+            >
               <dt className="text-small text-text-muted">{messages.recipeTime}</dt>
-              <dd className="font-display text-xl font-bold">
+              <dd className="flex min-h-12 items-center justify-center font-display text-xl font-bold">
                 {messages.recipeMinutes.replace("{minutes}", String(recipe.time))}
               </dd>
             </div>

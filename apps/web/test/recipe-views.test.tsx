@@ -199,18 +199,39 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(fewer).toContain('aria-disabled="true"');
     });
 
-    // The owner, 11 Dec 2026: a lone box takes the whole width; two share it.
-    it("gives a lone box the whole width, and two boxes half each", () => {
-      const columns = (html: string) => /<dl class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
-      const both = columns(page(4));
-      const servingsOnly = columns(page(4, { ...recipe, time: null }));
-      const timeOnly = columns(page(null, { ...recipe, servings: null }));
+    // Every box has the width it has beside another, half the row less the
+    // gap, and a lone one is centred with that width (DESIGN.md, "Boxes side
+    // by side"): in a row of four columns, a box spans two, and a lone one
+    // starts at the second.
+    it("keeps a box half the row wide, and centres a lone one", () => {
+      const boxes = (html: string) =>
+        [...html.matchAll(/<div class="([^"]*rounded-card bg-accent-soft[^"]*)"/g)].map(
+          ([, classes = ""]) => classes.split(" "),
+        );
+      const row = (html: string) => /<dl class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
 
-      expect(both).toContain("grid-cols-2");
-      for (const lone of [servingsOnly, timeOnly]) {
-        expect(lone).toContain("grid-cols-1");
-        expect(lone).not.toContain("grid-cols-2");
+      const both = page(4);
+      expect(row(both)).toContain("grid-cols-4");
+      expect(boxes(both)).toHaveLength(2);
+      for (const box of boxes(both)) {
+        expect(box).toContain("col-span-2");
+        expect(box).not.toContain("col-start-2");
       }
+      for (const lone of [
+        page(4, { ...recipe, time: null }),
+        page(null, { ...recipe, servings: null }),
+      ]) {
+        expect(row(lone)).toContain("grid-cols-4");
+        expect(boxes(lone)).toHaveLength(1);
+        expect(boxes(lone)[0]).toEqual(expect.arrayContaining(["col-span-2", "col-start-2"]));
+      }
+    });
+
+    // The time's value is as tall as the servings' stepper and centred in it,
+    // so the two numbers stand on one line.
+    it("gives the time's value the stepper's height, centred", () => {
+      const time = /<dd class="([^"]*)">[^<]*40 min<\/dd>/.exec(page(4))?.[1]?.split(" ") ?? [];
+      expect(time).toEqual(expect.arrayContaining(["min-h-12", "items-center"]));
     });
 
     // The issue's "At an end" is both ends: + at the top does nothing.
