@@ -257,6 +257,13 @@ owner's key reads one.\
 _Avoid_: copy (a recipe a user keeps), snapshot (Neon's own), dump (the file
 `pg_dump` writes, before it is encrypted).
 
+**Browser test**: A test that runs the web app in a real browser,
+Playwright's Chromium, built as it deploys, against the real API code on a
+database the run throws away, for what a test on Node can't see: the focus,
+pointer events, navigation, a page with no JavaScript, the routes' wiring.
+`pnpm test:browser` runs them, and CI's `Browser tests`.\
+_Avoid_: e2e (said only in passing), UI test.
+
 **Building page**: Production's home while the app isn't open: what the app
 is, and that it is being built. No form, and nothing about a visitor kept.\
 _Avoid_: coming soon, landing page (the landing page is `DESIGN.md`'s Portada).

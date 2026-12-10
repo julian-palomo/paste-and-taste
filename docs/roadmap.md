@@ -103,7 +103,10 @@ needs, and a phase gets its issues when it is next.
    after a sign-in in the last day
    ([the record](adr/2026-12-02-deleting-an-account-needs-a-recent-sign-in.md));
    Since #129 the web app deletes it, from an account page the avatar opens,
-   after a confirmation that works with no JavaScript.
+   after a confirmation that works with no JavaScript. Since #159 browser
+   tests run the built web app in Chromium against the real API code, on
+   every pull request and before every deploy: signing in, a recipe's whole
+   life, the same with no JavaScript, and the form's rows and bars.
 5. **The real import.** Workflows in the background, the limit per user, and
    a daily ceiling on imports for the whole app.
    Web pages first, the cheapest source to read, then Instagram, then YouTube.

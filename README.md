@@ -87,9 +87,9 @@ flowchart TB
 | 1. The task | I write each task as a GitHub issue that says what "done" means, in checks anyone can run. | [`task.md`](.github/ISSUE_TEMPLATE/task.md): Goal, Out of scope, Done when, Plan review, What this practises. |
 | 2. The plan | A Claude Code session writes its plan on the issue before any code: each file, each test, each open choice. | `/implement-issue <N>`, in its own git worktree. |
 | 3. The plan's review | A reviewer AI checks that every "done" has its proof. Plans that touch login, data or deploys wait for me. | The `plan-reviewer` subagent; `Plan review: owner`. |
-| 4. Test first | Each test is written first and seen failing for the right reason. | Vitest; database tests on PGlite, a Postgres that runs inside the test. |
-| 5. Checks and docs | Everything CI runs passes, and every doc the change made untrue is fixed. | `/handoff`: `pnpm verify`. |
-| 6. The pull request | It goes to GitHub, where seven checks run again. | `/ship-pr`: Hook tests, Biome, knip, Contract, Typecheck, Tests, Backup dry run. |
+| 4. Test first | Each test is written first and seen failing for the right reason. | Vitest; database tests on PGlite, a Postgres that runs inside the test; browser tests in Playwright's Chromium, the built app against the real API code. |
+| 5. Checks and docs | Everything CI runs passes, and every doc the change made untrue is fixed. | `/handoff`: `pnpm verify`, and `pnpm test:browser` when the web app changes. |
+| 6. The pull request | It goes to GitHub, where eight checks run again. | `/ship-pr`: Hook tests, Biome, knip, Contract, Typecheck, Tests, Backup dry run, Browser tests. |
 | 7. The second review | Another Claude reviews it, runs it, and often breaks the code on purpose to see that the tests notice. | A review that starts with `Verdict:`, with the commands it ran. |
 | 8. I merge | Only I accept a change. | Agents never merge or push to `main`. |
 | 9. It deploys | Every merge goes to preview and is checked, then to production and is checked again. | GitHub Actions: a deploy and a smoke test per environment ([the guide](docs/deploying-the-api.md)). |

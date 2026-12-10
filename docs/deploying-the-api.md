@@ -10,7 +10,7 @@ goes red. Why it works this way is in the records for
 Each run is a chain of gates. Each job starts only when the one before it is
 green:
 
-1. **Checks**: the seven jobs CI runs on a pull request (`ci.yml`, called as a
+1. **Checks**: the eight jobs CI runs on a pull request (`ci.yml`, called as a
    reusable workflow).
 2. **Deploy to preview**: the API. `wrangler deploy --env preview`, then the
    smoke script against the preview Worker, which must also answer that it is
@@ -740,7 +740,7 @@ doesn't have creates it, with no branch rule.
 
    It is an environment of its own, so the deploy jobs never see the R2 token
    and the backup never sees the deploy token.
-6. **`Backup dry run`** in `main`'s required checks, next to the other six.
+6. **`Backup dry run`** in `main`'s required checks, next to the others.
    It runs `dump.sh` against made-up rows in a throwaway Postgres, with a
    throwaway key, on every pull request: no secret and no R2.
 7. **One run by hand** (below), then the restore drill (below), once.
@@ -836,7 +836,7 @@ how long the restore took, with no address or data.
 ## Reading a run
 
 The **Actions** tab, workflow **Deploy**. A run's graph has five boxes:
-`Checks` (open it to see the seven jobs), `Deploy to preview`,
+`Checks` (open it to see the eight jobs), `Deploy to preview`,
 `Deploy web to preview`, `Deploy to production` and
 `Deploy web to production`.
 

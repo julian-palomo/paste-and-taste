@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dev": "vite dev",
-    "smoke": "node scripts/smoke.ts"
+    "smoke": "node scripts/smoke.ts",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "catalog:",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "catalog:",
     "@paste-and-taste/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

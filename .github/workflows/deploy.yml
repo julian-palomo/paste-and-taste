@@ -25,7 +25,7 @@ concurrency:
 # branch rule (main only) is what keeps a branch's edited workflow from naming
 # it: never remove that rule in the repo's settings.
 jobs:
-  # The same seven jobs CI runs on a pull request. No secrets are passed.
+  # The same eight jobs CI runs on a pull request. No secrets are passed.
   checks:
     name: Checks
     uses: ./.github/workflows/ci.yml

@@ -22,3 +22,6 @@ prototypes/login/wrangler.deploy.jsonc
 # Personal Claude Code instructions and settings, never committed
 CLAUDE.local.md
 .claude/settings.local.json
+# The browser tests' results and traces (apps/web/playwright.config.ts).
+test-results
+playwright-report
