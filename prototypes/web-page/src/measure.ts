@@ -208,9 +208,9 @@ table(
     [
       "JSON-LD place",
       count(
-        withRecipe.flatMap((page) =>
-          page.recipes.flatMap((recipe) => (recipe.place ? [recipe.place] : [])),
-        ),
+        withRecipe.flatMap((page) => [
+          ...new Set(page.recipes.flatMap((recipe) => (recipe.place ? [recipe.place] : []))),
+        ]),
       ),
     ],
     [

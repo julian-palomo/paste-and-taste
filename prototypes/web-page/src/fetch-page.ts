@@ -1,5 +1,6 @@
 // One GET of a page, gentle and measured. Every request of the spike goes
-// through `pacedGet`, the page's and `robots.txt`'s alike.
+// through `getPage`, which waits for each pause, the page's and
+// `robots.txt`'s alike.
 
 import type { Fetched } from "./types.ts";
 
@@ -31,11 +32,10 @@ async function pace(host: string): Promise<void> {
 }
 
 /**
- * One request, after its pause. No cookie is ever sent: the headers name none,
- * and nothing keeps a `Set-Cookie` that comes back.
+ * One request. No cookie is ever sent: the headers name none, and nothing
+ * keeps a `Set-Cookie` that comes back.
  */
-async function pacedGet(url: URL, signal: AbortSignal): Promise<Response> {
-  await pace(url.host);
+function get(url: URL, signal: AbortSignal): Promise<Response> {
   return fetch(url, {
     redirect: "manual",
     signal,
@@ -95,19 +95,22 @@ export type Got = { fetched: Fetched; text: string | null; finalUrl: URL };
 
 /**
  * Follows redirects by hand, each `Location` checked again (http or https
- * only), up to 5. The time cap covers every hop and the whole body.
+ * only), up to 5. Each hop waits for its pause first, outside the clock: the
+ * time cap and the recorded time count the hops and the body, never the
+ * pauses, or a pause before a busy host would use up the cap.
  */
 export async function getPage(address: string, maxBytes = MAX_BYTES): Promise<Got> {
-  const started = Date.now();
-  const signal = AbortSignal.timeout(MAX_MS);
   const first = new URL(address);
   let current = first;
   let redirects = 0;
+  let spentMs = 0;
+  let hopStarted = 0;
+  const elapsed = () => spentMs + (hopStarted === 0 ? 0 : Date.now() - hopStarted);
   const fetched = (patch: Partial<Fetched>): Fetched => ({
     status: null,
     contentType: null,
     bytes: 0,
-    ms: Date.now() - started,
+    ms: elapsed(),
     redirects,
     crossHost: current.host !== first.host,
     capped: null,
@@ -118,10 +121,15 @@ export async function getPage(address: string, maxBytes = MAX_BYTES): Promise<Go
   });
   try {
     for (;;) {
-      const response = await pacedGet(current, signal);
+      await pace(current.host);
+      hopStarted = Date.now();
+      const signal = AbortSignal.timeout(Math.max(1, MAX_MS - spentMs));
+      const response = await get(current, signal);
       const location = response.headers.get("location");
       if (response.status >= 300 && response.status < 400 && location) {
         await response.body?.cancel();
+        spentMs = elapsed();
+        hopStarted = 0;
         if (redirects === MAX_REDIRECTS) {
           return {
             fetched: fetched({ status: response.status, error: "too many redirects" }),
