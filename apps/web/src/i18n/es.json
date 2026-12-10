@@ -92,6 +92,7 @@
   "signInCreatePasskey": "Crear una llave de acceso",
   "signInNotNow": "Ahora no",
   "signInPasskeyAdded": "Tu llave de acceso está lista. La próxima vez podrás entrar con ella.",
+  "signInGoToRecipes": "Ir a mis recetas",
   "signInErrorInvalidEmail": "Escribe un correo electrónico válido, como nombre@ejemplo.com.",
   "signInErrorTooManyCodes": "Ahora no podemos enviar más códigos. Vuelve a probar más tarde.",
   "signInErrorWrongCode": "El código no es correcto o ha caducado. Revísalo o pide otro.",

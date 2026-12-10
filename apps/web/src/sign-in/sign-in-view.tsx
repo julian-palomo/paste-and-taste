@@ -478,8 +478,9 @@ function SignedIn({
             {passkeyRegister}
             {shownError && <Alert text={errorText(messages, shownError)} />}
             <div className="flex justify-center">
-              {/* A link, since it only goes home, drawn as the text button. */}
-              <a href={`/${lang}`} className={textActionLink}>
+              {/* A link, since it only goes on to Mis recetas, drawn as the
+                  text button. */}
+              <a href={`/${lang}/recipes`} className={textActionLink}>
                 {messages.signInNotNow}
               </a>
             </div>
@@ -487,7 +488,13 @@ function SignedIn({
         </Card>
       )}
       {step === "passkey-added" && (
-        <p className="text-center text-body">{messages.signInPasskeyAdded}</p>
+        <>
+          <p className="text-center text-body">{messages.signInPasskeyAdded}</p>
+          {/* The step's one main action: on to Mis recetas. */}
+          <Button kind="main" href={`/${lang}/recipes`} wide>
+            {messages.signInGoToRecipes}
+          </Button>
+        </>
       )}
       {!offered && shownError && <Alert text={errorText(messages, shownError)} />}
       <div className="flex justify-center">

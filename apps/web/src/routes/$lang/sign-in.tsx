@@ -5,7 +5,7 @@ import { keepErrorOnServer } from "../../layout/keep-error-on-server.ts";
 import { WorkingProvider } from "../../pieces/working.tsx";
 import { initialOf } from "../../session/signed-in-user.ts";
 import { PasskeyFirst, PasskeyRegister, PasskeySignIn } from "../../sign-in/passkey.tsx";
-import { parseErrorKind, parseNext } from "../../sign-in/relay.ts";
+import { parseErrorKind, parseNext, signedInLanding } from "../../sign-in/relay.ts";
 import {
   changeAddressForm,
   getSignInPage,
@@ -33,12 +33,14 @@ export const Route = createFileRoute("/$lang/sign-in")({
     error: parseErrorKind(error),
     step: (["passkey", "passkey-added", "email"] as const).find((known) => known === step),
   }),
-  loaderDeps: ({ search }) => ({ next: search.next }),
-  loader: async ({ deps }) => {
+  loaderDeps: ({ search }) => search,
+  loader: async ({ params, deps }) => {
     const page = await getSignInPage();
     if (!page.shown) throw notFound();
-    // Already signed in, and sent here from a page: straight back to it.
-    if (page.session.kind === "signed-in" && deps.next) throw redirect({ href: deps.next });
+    // Already signed in: back to the page asked for, or on to Mis recetas,
+    // unless the page has something to show (signedInLanding).
+    const landing = signedInLanding({ lang: params.lang, session: page.session, ...deps });
+    if (landing) throw redirect({ href: landing });
     // Signed in, the header shows the avatar.
     const account =
       page.session.kind === "signed-in"

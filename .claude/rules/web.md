@@ -170,7 +170,13 @@ app's own cookies (`sign_in_pending`, `recipe_draft_*`), `relayed` and
 `redirect` to `/<lang>/sign-in?next=<path>` and `not-found` into `notFound()`.
 The sign-in keeps `next` in the address through its steps, takes it only when
 it is a path of this site (`parseNext`), and goes there after a code or a
-passkey (`afterSignIn`). The form works with no JavaScript: it posts to
+passkey (`afterSignIn`); with none, a passkey goes to "Mis recetas" and a code
+to the passkey offer, whose "Ahora no" goes there too. The sign-in page,
+opened signed in, decides by `signedInLanding` (`src/sign-in/relay.ts`), the
+table of every case: back to `next`; else it stays around the offer, after a
+new passkey, or with an `?error=`, which a redirect would hide; else on to
+"Mis recetas", the offer's step included when the account already has a
+passkey. The form works with no JavaScript: it posts to
 `saveRecipeForm`, which checks the API's own rules first (`checkRecipe`, since
 the API's 400 names no field), and on an error answers a 303 back with
 `?error=&field=` and what was typed in `recipe_draft_0` to `_2` (`HttpOnly`,
@@ -276,8 +282,11 @@ function the API mounts `/login` and `/recipes` by, never a list of their own;
 disagree. That export is the only API code the server bundles: never import
 `@paste-and-taste/api/app` outside tests, which would bundle the whole API.
 
-**The home depends on the environment.** `homeOf` (`src/home/home-of.ts`)
-picks it: the API's health in development and preview, the building page in
+**The home depends on the environment.** Where the login runs, someone
+signed in is redirected to `/<lang>/recipes` (`homePage`, `src/home/home.ts`,
+which reads the session as the recipes do); signed out, or when the API
+can't say, and anywhere the login doesn't run, which reads no session,
+`homeOf` (`src/home/home-of.ts`) picks it: the API's health in development and preview, the building page in
 production, which reads no health and has no form, input or script of its own.
 The health also has its own page in every environment, `/<lang>/health`, and
 that is what the deploy's smoke reads (`scripts/check-web.ts`), whatever the
@@ -439,7 +448,8 @@ types name an option of Cloudflare's own). It waits
 for the page to be ready before acting on what only the script answers
 (`hydrated`, and `rowsReady` in the form), or it passes by luck. Each test
 signs in an address of its own through the harness (`account`), so none reads
-another's data; only the sign-in's own test asks for a code through the pages.
+another's data; only `browser/sign-in.spec.ts` asks for a code through the
+pages.
 A page that asks any host but this machine fails its test (`onlyLocalhost`).
 Nothing in `src/`, the Worker or `wrangler.jsonc` exists for a test. A browser
 test is written after its code, so it is seen failing by breaking that code
