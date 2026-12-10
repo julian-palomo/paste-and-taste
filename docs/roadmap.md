@@ -72,7 +72,9 @@ needs, and a phase gets its issues when it is next.
    the day it does. Since
    #154 a sign-in email that fails or bounces alerts the owner, from Resend's
    webhook, by an email through Cloudflare
-   ([the record](adr/2026-12-08-alerts-on-failed-sign-in-emails.md)).
+   ([the record](adr/2026-12-08-alerts-on-failed-sign-in-emails.md)). Since
+   #163 a sign-in with no page asked for lands on "Mis recetas", and so does
+   the home for someone signed in.
    The first table, a user's recipes, holds each recipe's copy owner; who
    else may see a recipe comes with sending and sharing, in their own issue
    ([the record](adr/2026-11-24-friends-groups-and-copies.md)).

@@ -626,6 +626,15 @@ signed-in page and passkey offer follow the rules (issues #132 and #148),
 the working state included. The recipe screens follow them as round 15 drew
 them (issue #134):
 
+- **Where a sign-in lands** (the owner, 10 December 2026, issue #163): with
+  no page asked for, on "Mis recetas". By passkey, straight there. By code,
+  through the passkey offer, whose "Ahora no" goes there, unless the account
+  already has a passkey, which skips it. The home takes someone signed in
+  there too, where the login runs. The signed-in page, "Has entrado", shows
+  only around the offer, after a new passkey, and with an error, such as a
+  failed "Cerrar sesión", which a redirect would hide. After a new passkey it
+  holds its line, the main button "Ir a mis recetas" and "Cerrar sesión" as
+  text.
 - **Signed-in app screens** (the recipes and the account) have no header:
   the avatar, the initial on a soft tint, sits at the top right beside the
   page's first row, and the bottom navigation, floating over the page
