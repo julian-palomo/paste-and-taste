@@ -70,6 +70,7 @@ export async function seedRecipe(
   recipe: {
     title: string;
     servings?: number;
+    time?: number;
     ingredients: (string | { quantity: string; name: string })[];
     steps: string[];
   },
@@ -80,7 +81,7 @@ export async function seedRecipe(
       title: recipe.title,
       language: "es",
       servings: recipe.servings ?? null,
-      time: null,
+      time: recipe.time ?? null,
       source: null,
       icon: null,
       ingredients: recipe.ingredients.map((ingredient) =>

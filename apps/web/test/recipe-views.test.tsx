@@ -135,7 +135,10 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       servingsShown(searchServings(search), own);
     const page = (
       servings: number | null,
-      of: Omit<typeof recipe, "servings"> & { servings: number | null } = recipe,
+      of: Omit<typeof recipe, "servings" | "time"> & {
+        servings: number | null;
+        time: number | null;
+      } = recipe,
     ) =>
       renderToString(
         <RecipeView
@@ -194,6 +197,20 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       expect(fewer).toMatch(/^<span/);
       expect(fewer).not.toContain("href=");
       expect(fewer).toContain('aria-disabled="true"');
+    });
+
+    // The owner, 11 Dec 2026: a lone box takes the whole width; two share it.
+    it("gives a lone box the whole width, and two boxes half each", () => {
+      const columns = (html: string) => /<dl class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+      const both = columns(page(4));
+      const servingsOnly = columns(page(4, { ...recipe, time: null }));
+      const timeOnly = columns(page(null, { ...recipe, servings: null }));
+
+      expect(both).toContain("grid-cols-2");
+      for (const lone of [servingsOnly, timeOnly]) {
+        expect(lone).toContain("grid-cols-1");
+        expect(lone).not.toContain("grid-cols-2");
+      }
     });
 
     // The issue's "At an end" is both ends: + at the top does nothing.

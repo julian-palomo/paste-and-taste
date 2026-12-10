@@ -440,6 +440,10 @@ each rule (`.claude/rules/web.md`).
   moves while it is typed, and is what the browser fills in (the owner, 3
   December 2026). The label stays at the left either way, a short code's too
   (issue #152).
+- **Boxes side by side.** Facts shown as soft boxes in a row (a recipe's
+  servings and time) share the row in equal parts; when only one is there,
+  it takes the whole width, never half of it with an empty half beside. The
+  owner, 11 December 2026, issue #162.
 - **Stepping a number.** A number a person can step up and down (a recipe's
   servings) sits between "−" before it and "+" after it, each a 48px target
   in the accent colour, bold, with no fill, no border and no underline: a
@@ -653,8 +657,9 @@ them (issue #134):
   tomato, "Ponte el delantal y escribe tu primera receta." and the main
   button "Añadir una receta".
 - **A recipe:** "Mis recetas" back at the top; the icon large and centred,
-  the title under it; "Raciones" and "Tiempo" in two soft boxes, time in
-  minutes ("50 min"); in "Raciones", the number between "−" and "+"
+  the title under it; "Raciones" and "Tiempo" in soft boxes side by side,
+  half and half, or one at the whole width when the recipe has only one
+  ("Boxes side by side"), time in minutes ("50 min"); in "Raciones", the number between "−" and "+"
   ("Stepping a number"), from 1 to 99 or to the recipe's own when larger,
   held in the address as `?servings=6`; at another number, "Volver a 4
   raciones" under the boxes and the quantities scaled: a whole number, a

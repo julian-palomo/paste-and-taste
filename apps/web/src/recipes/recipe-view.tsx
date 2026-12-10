@@ -61,7 +61,11 @@ export function RecipeView({
         <h1 lang={content}>{recipe.title}</h1>
       </div>
       {(recipe.servings || recipe.time) && (
-        <dl className="grid grid-cols-2 gap-4 text-center">
+        // Boxes side by side share the row; a lone box takes the whole
+        // width (DESIGN.md, section 10, "Boxes side by side").
+        <dl
+          className={`grid ${own && servings && recipe.time ? "grid-cols-2" : "grid-cols-1"} gap-4 text-center`}
+        >
           {own && servings && (
             <div className="flex flex-col gap-1 rounded-card bg-accent-soft p-4">
               <dt className="text-small text-text-muted">{messages.recipeServings}</dt>
