@@ -63,21 +63,31 @@ export async function codeFor(email: string): Promise<string> {
 }
 
 // A recipe made through the API's own POST /recipes, with the account's
-// session, so a test starts from it instead of typing it.
+// session, so a test starts from it instead of typing it. An ingredient is a
+// name, or a name with its quantity.
 export async function seedRecipe(
   account: Account,
-  recipe: { title: string; ingredients: string[]; steps: string[] },
+  recipe: {
+    title: string;
+    servings?: number;
+    ingredients: (string | { quantity: string; name: string })[];
+    steps: string[];
+  },
 ): Promise<string> {
   const client = createApiClient({ baseUrl: API });
   const created = await client.post("/recipes", {
     body: {
       title: recipe.title,
       language: "es",
-      servings: null,
+      servings: recipe.servings ?? null,
       time: null,
       source: null,
       icon: null,
-      ingredients: recipe.ingredients.map((name) => ({ name, quantity: null, unit: null })),
+      ingredients: recipe.ingredients.map((ingredient) =>
+        typeof ingredient === "string"
+          ? { name: ingredient, quantity: null, unit: null }
+          : { ...ingredient, unit: null },
+      ),
       steps: recipe.steps,
     },
     headers: { cookie: account.cookie },

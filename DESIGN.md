@@ -440,6 +440,19 @@ each rule (`.claude/rules/web.md`).
   moves while it is typed, and is what the browser fills in (the owner, 3
   December 2026). The label stays at the left either way, a short code's too
   (issue #152).
+- **Stepping a number.** A number a person can step up and down (a recipe's
+  servings) sits between "−" before it and "+" after it, each a 48px target
+  in the accent colour, bold, with no fill, no border and no underline: a
+  text action without the underline, which under a lone glyph reads as a
+  stray line. Each has a name for a screen reader ("Una ración menos", "Una
+  ración más"). At an end, that control does nothing and says so to a screen
+  reader (`aria-disabled`) and to the eye by its shape, a dashed circle,
+  not by its colour alone. The number keeps its width with one or two
+  digits. It lives in the address, so the controls are links that work
+  with no JavaScript; with it a tap changes the number in place and replaces
+  the address, so "back" leaves the page. When the number isn't the
+  starting one, a text action under it goes back to it ("Volver a 4
+  raciones"). The owner, 10 December 2026, issue #162.
 - **A destructive action is confirmed the same way everywhere**, deleting a
   recipe or the account. With JavaScript, a sheet rises from the bottom over
   the page; without it, a page of its own with the same content. Both send
@@ -641,7 +654,16 @@ them (issue #134):
   button "Añadir una receta".
 - **A recipe:** "Mis recetas" back at the top; the icon large and centred,
   the title under it; "Raciones" and "Tiempo" in two soft boxes, time in
-  minutes ("50 min"); the ingredients in a card, quantity and unit bold;
+  minutes ("50 min"); in "Raciones", the number between "−" and "+"
+  ("Stepping a number"), from 1 to 99 or to the recipe's own when larger,
+  held in the address as `?servings=6`; at another number, "Volver a 4
+  raciones" under the boxes and the quantities scaled: a whole number, a
+  fraction when written as one (`1 1/2` for 6 from 4 is `2 1/4`), else a
+  decimal of three figures with the recipe's own decimal mark; a quantity
+  that isn't a number ("un puñado") left as written, with one muted line
+  under the ingredients, "Las cantidades sin número no cambian."; nothing
+  saved, units and steps untouched (issue #162); the ingredients in a card,
+  quantity and unit bold;
   the steps with numbered circles; "De dónde viene"; then "Editar" and
   "Borrar receta", text actions, the second in the danger colour so it reads
   as destructive before its question.

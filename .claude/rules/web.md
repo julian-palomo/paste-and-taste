@@ -209,6 +209,14 @@ carries it. With JavaScript the line above it follows the tile picked.
 "Cancelar" at its left. A recipe keeps its own language:
 a new one takes the page's, an edited one sends back its own from a hidden
 field, and its content carries its `lang`, which may not be the interface's.
+A recipe's page can show it for another number of servings: `?servings=`,
+read by the route's `validateSearch` (`searchServings`) and checked against
+the recipe (`servingsShown`), with the quantities scaled by
+`src/recipes/scale.ts`, pure and tested on Node. "−", "+" and the way back
+are links to the page with that number, the recipe's own being the page with
+no search; with JavaScript a plain click navigates in place, replacing the
+entry, with no loader call (`browser/servings.spec.ts` holds it). Nothing is
+saved.
 A recipe's page links to `/<id>/delete`, which only reads the recipe: the
 delete is that page's form, posted to `deleteRecipeForm`, never a link, which
 preloading or a crawler could follow. With JavaScript the link opens the same

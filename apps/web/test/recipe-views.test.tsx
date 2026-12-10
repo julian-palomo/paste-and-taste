@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { pageHead } from "../src/head.ts";
 import { type Language, messagesFor } from "../src/i18n/i18n.ts";
 import { type Working, WorkingContext } from "../src/pieces/working.tsx";
 import { RecipeDeleteView } from "../src/recipes/recipe-delete-view.tsx";
@@ -8,6 +9,7 @@ import { readRecipeForm } from "../src/recipes/recipe-form.ts";
 import { RecipeFormView } from "../src/recipes/recipe-form-view.tsx";
 import { RecipeListView } from "../src/recipes/recipe-list-view.tsx";
 import { RecipeView } from "../src/recipes/recipe-view.tsx";
+import { searchServings, servingsShown } from "../src/recipes/scale.ts";
 
 const ID = "7c0c1f9e-2d0a-4e5b-9f1a-0b2c3d4e5f60";
 const DELETE = "/_serverFn/delete-recipe";
@@ -126,6 +128,97 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
     });
   });
 
+  // A recipe for 4, shown for another number (issue #162): the number comes
+  // from ?servings=, read by searchServings and checked by servingsShown.
+  describe("a recipe for another number of servings", () => {
+    const shown = (search: unknown, own: number | null = 4) =>
+      servingsShown(searchServings(search), own);
+    const page = (
+      servings: number | null,
+      of: Omit<typeof recipe, "servings"> & { servings: number | null } = recipe,
+    ) =>
+      renderToString(
+        <RecipeView
+          lang={lang}
+          messages={m}
+          recipe={of}
+          servings={servings}
+          deleteAction={DELETE}
+        />,
+      );
+    const handful = {
+      ...recipe,
+      ingredients: [...recipe.ingredients, { quantity: "un puñado", unit: null, name: "perejil" }],
+    };
+    const back = (n: number) =>
+      escaped(n === 1 ? m.recipeServingsBackOne : m.recipeServingsBack.replace("{n}", String(n)));
+    // A control's opening tag, found by its name for a screen reader.
+    const control = (html: string, name: string) =>
+      new RegExp(
+        `(<(?:a|span)[^>]*>)<span aria-hidden="true">[^<]*</span><span class="sr-only">${escapeRegExp(escaped(name))}</span>`,
+      ).exec(html)?.[1] ?? "";
+    const path = `/${lang}/recipes/${ID}`;
+
+    it("at ?servings=6 shows the scaled quantities, the way back and the muted line", () => {
+      const html = page(shown(6), handful);
+
+      expect(html).toContain("<strong>750 g</strong>");
+      expect(html).toContain("<strong>6</strong>");
+      expect(html).toContain("<strong>un puñado</strong>");
+      expect(html).toMatch(new RegExp(`<a[^>]*href="${path}"[^>]*>${escapeRegExp(back(4))}</a>`));
+      expect(html).toContain(escaped(m.recipeQuantitiesUnchanged));
+    });
+
+    it("shows no muted line when every quantity is a number", () => {
+      expect(page(shown(6))).not.toContain(escaped(m.recipeQuantitiesUnchanged));
+    });
+
+    it("at its own number, 0, abc or no number, shows the recipe as written with no way back", () => {
+      for (const search of [4, 0, "abc", undefined]) {
+        const html = page(shown(search), handful);
+        expect(html).toContain("<strong>500 g</strong>");
+        expect(html).not.toContain(back(4));
+        expect(html).not.toContain(escaped(m.recipeQuantitiesUnchanged));
+      }
+    });
+
+    it("links − and + to one fewer and one more, and to the bare page at its own number", () => {
+      const atFive = page(5);
+      expect(control(atFive, m.recipeServingsFewer)).toContain(`href="${path}"`);
+      expect(control(atFive, m.recipeServingsMore)).toContain(`href="${path}?servings=6"`);
+      expect(control(page(3), m.recipeServingsMore)).toContain(`href="${path}"`);
+    });
+
+    it("at 1, − is no link and says it is disabled", () => {
+      const fewer = control(page(1), m.recipeServingsFewer);
+      expect(fewer).toMatch(/^<span/);
+      expect(fewer).not.toContain("href=");
+      expect(fewer).toContain('aria-disabled="true"');
+    });
+
+    it("says the way back to a recipe for 1 in the singular", () => {
+      expect(page(2, { ...recipe, servings: 1 })).toContain(back(1));
+    });
+
+    it("shows no control, no way back and no muted line for a recipe with no servings", () => {
+      const none = { ...handful, servings: null };
+      const html = page(shown(6, null), none);
+      expect(html).not.toContain(escaped(m.recipeServings));
+      expect(html).toContain("<strong>500 g</strong>");
+      expect(html).not.toContain(escaped(m.recipeQuantitiesUnchanged));
+      expect(control(html, m.recipeServingsMore)).toBe("");
+    });
+
+    it("names the page with no search in its <head>", () => {
+      const head = pageHead(lang, "https://example.com", {
+        path: `/recipes/${ID}`,
+        title: recipe.title,
+        description: m.recipeDescription,
+      });
+      for (const link of head.links) expect(link.href).not.toContain("?");
+    });
+  });
+
   describe("a recipe", () => {
     const html = renderToString(
       <RecipeView lang={lang} messages={m} recipe={recipe} deleteAction={DELETE} />,
@@ -137,7 +230,8 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
     it("shows its icon large, its title, servings and time in minutes, ingredients and numbered steps", () => {
       expect(page).toMatch(/<img[^>]*src="[^"]*plate[^"]*"[^>]*alt=""/);
       expect(page).toMatch(/<h1[^>]*lang="es"[^>]*>Tortilla de patatas<\/h1>/);
-      expect(page).toMatch(/<dd[^>]*>4<\/dd>/);
+      // The number between "−" and "+" (issue #162).
+      expect(page).toMatch(/<dd[^>]*>.*<span aria-live="polite"[^>]*>4<\/span>.*<\/dd>/);
       expect(page).toMatch(/<dd[^>]*>40 min<\/dd>/);
       // Quantity and unit bold, the name beside.
       expect(page).toMatch(/<strong>500 g<\/strong> patatas/);
