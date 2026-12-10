@@ -58,3 +58,16 @@ test("lands on Mis recetas after signing in with no page asked for", async ({ pa
   await expect(page).toHaveURL(/\/es\/recipes$/);
   await expect(page.getByRole("heading", { name: "Mis recetas" })).toBeVisible();
 });
+
+// Signed in, an error on the sign-in page, such as a failed sign-out, keeps
+// the page and shows it: a redirect to Mis recetas would hide it.
+test("keeps an error on the signed-in page instead of moving on", async ({ page, account }) => {
+  expect(account.email).toBeTruthy();
+  await page.goto("/es/sign-in?error=unreachable");
+
+  await expect(page).toHaveURL(/\/es\/sign-in\?error=unreachable$/);
+  await expect(page.getByRole("heading", { name: "Has entrado" })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Ahora no podemos dejarte entrar. Vuelve a probar en unos minutos.",
+  );
+});
