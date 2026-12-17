@@ -69,6 +69,12 @@
   padding-right: calc(1rem + env(safe-area-inset-right));
 }
 
+/* The room under what sits at the bottom of a screen with no floating bar,
+   clear of the home indicator: a cooking screen's actions. */
+@utility pb-page {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
 /* The spinner's ring: the track is the text colour, faded, and the head the
    text colour itself, so it follows each button kind's own colour. */
 @utility spinner {

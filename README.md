@@ -31,7 +31,11 @@ also how I'm learning: every task names the concept it practises.
 - **Your recipes:** list, open, add by hand, edit and delete them, on phone
   screens with a bottom navigation. Time and servings are numbers, and each
   recipe has an icon, a food drawing on its own tile: one you choose, or one
-  guessed from its main ingredient.
+  guessed from its main ingredient. A recipe can be shown for another number
+  of servings, its quantities scaled.
+- **Cook a recipe step by step:** one step per screen in large type, dark,
+  with the ingredients one tap away and the screen kept on where the browser
+  can; it works with no JavaScript too.
 - **Delete your account** with everything in it, from the account page your
   initial at the top right opens, after a question; a session older than a
   day signs in again first.

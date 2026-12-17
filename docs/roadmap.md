@@ -17,7 +17,7 @@ needs, and a phase gets its issues when it is next.
 | 4   | The first recipe, end to end  | Done        | [#46](https://github.com/julian-palomo/paste-and-taste/issues/46), [#73](https://github.com/julian-palomo/paste-and-taste/issues/73), [#98](https://github.com/julian-palomo/paste-and-taste/issues/98), [#85](https://github.com/julian-palomo/paste-and-taste/issues/85), [#96](https://github.com/julian-palomo/paste-and-taste/issues/96) |
 | 5   | The real import               | Not started |                                                                        |
 | 6   | The native app                | Not started |                                                                        |
-| 7   | What makes the product        | Not started |                                                                        |
+| 7   | What makes the product        | In progress | [#162](https://github.com/julian-palomo/paste-and-taste/issues/162), [#168](https://github.com/julian-palomo/paste-and-taste/issues/168) |
 
 ## The phases
 
@@ -120,4 +120,7 @@ needs, and a phase gets its issues when it is next.
    recipe, and rating. Exporting recipes to a file and a file import from
    other apps come here too: the owner wants them once the app works, so
    that users of other recipe apps can move to it. The formats are not
-   decided ([the spike's report](research/recipe-export-and-import.md), #118).
+   decided ([the spike's report](research/recipe-export-and-import.md), #118). Since
+   #162 a recipe's page shows it for another number of servings, and since
+   #168 it can be cooked step by step: one step per screen, in large type,
+   dark, with the screen kept on. Reading it aloud is next.

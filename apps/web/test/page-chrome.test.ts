@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chromeOf, scrollPaddingOf } from "../src/layout/page-chrome.ts";
+import { chromeOf, schemeOf, scrollPaddingOf } from "../src/layout/page-chrome.ts";
 
 // The root reads the deepest page's loader data: `account` for the avatar,
 // and `app` for a signed-in app screen and its bottom navigation.
@@ -25,6 +25,15 @@ describe("chromeOf", () => {
       app: { navigation: false, saveBar: true },
     });
     expect(chromeOf([{ loaderData: { app: { navigation: false, saveBar: "yes" } } }])).toEqual({
+      app: { navigation: false },
+    });
+  });
+
+  it("reads a cooking screen", () => {
+    expect(chromeOf([{ loaderData: { app: { navigation: false, cooking: true } } }])).toEqual({
+      app: { navigation: false, cooking: true },
+    });
+    expect(chromeOf([{ loaderData: { app: { navigation: false, cooking: "yes" } } }])).toEqual({
       app: { navigation: false },
     });
   });
@@ -59,5 +68,21 @@ describe("scrollPaddingOf", () => {
     ["a page that isn't an app screen", undefined],
   ])("reserves none on %s", (_, app) => {
     expect(scrollPaddingOf(app)).toBeUndefined();
+  });
+});
+
+// A cooking screen is dark whatever the device's mode: the root writes this on
+// <html>, and tokens.css gives it the dark values.
+describe("schemeOf", () => {
+  it("is dark on a cooking screen", () => {
+    expect(schemeOf({ navigation: false, cooking: true })).toBe("dark");
+  });
+
+  it.each([
+    [undefined],
+    [{ navigation: "recipes" as const }],
+    [{ navigation: false as const, saveBar: true as const }],
+  ])("is the device's anywhere else: %j", (app) => {
+    expect(schemeOf(app)).toBeUndefined();
   });
 });

@@ -85,6 +85,14 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
             <p className="text-center text-body">{messages.showcaseCardBody}</p>
           </Sheet>
         </State>
+        <State name={messages.showcaseSheetShows}>
+          <Sheet
+            trigger={{ href: "#", text: messages.showcaseIngredients, kind: "text" }}
+            label={messages.showcaseIngredients}
+          >
+            <p className="text-center text-body">{messages.showcaseCardBody}</p>
+          </Sheet>
+        </State>
         <State name={messages.showcaseText}>
           <Button kind="text" type="button">
             {messages.showcaseBack}
@@ -244,6 +252,17 @@ export function ShowcaseView({ messages }: { messages: Messages }) {
           </State>
           <State name={messages.showcaseDisabled}>
             <Checkbox label={messages.showcaseRemember} name="disabled" value="yes" disabled />
+          </State>
+          <State name={messages.showcaseBoldLabel}>
+            <Checkbox
+              label={
+                <>
+                  <strong>4</strong> {messages.showcaseEggs}
+                </>
+              }
+              name="eggs"
+              value="yes"
+            />
           </State>
           <Button kind="main" type="submit">
             {messages.showcaseSend}

@@ -164,6 +164,33 @@ describe.each(["en", "es"] as const)("a signed-in app screen in %s", (lang) => {
   });
 });
 
+// A cooking screen: no avatar whatever its loader gives, no bottom navigation,
+// and a <main> its screen fills to the bottom, which carries the safe area.
+describe("a cooking screen", () => {
+  const html = renderToString(
+    <Layout
+      lang="es"
+      path="/es/recipes/r1/cook"
+      account={{ initial: "C" }}
+      app={{ navigation: false, cooking: true }}
+    >
+      <h1>Página</h1>
+    </Layout>,
+  );
+
+  it("has no avatar and no bottom navigation", () => {
+    expect(html).not.toContain('href="/es/account"');
+    expect(html).not.toContain(">C</a>");
+    expect(html).not.toContain("<nav");
+  });
+
+  it("lets its screen fill the column", () => {
+    const main = /<main class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    expect(main).toEqual(expect.arrayContaining(["flex", "flex-col"]));
+    expect(main).not.toContain("pb-8");
+  });
+});
+
 it("a page that isn't an app screen has no bottom navigation", () => {
   const html = renderToString(
     <Layout lang="es" path="/es/sign-in" account={{ initial: "C" }}>

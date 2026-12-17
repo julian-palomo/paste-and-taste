@@ -154,6 +154,29 @@ it("the dark set declares exactly the colours the light set does", () => {
   expect([...modes.dark.keys()].sort()).toEqual([...modes.light.keys()].sort());
 });
 
+// A cooking screen is dark in both modes (<html data-scheme="dark">): the same
+// dark values as the device's dark mode, never a colour of its own.
+describe("the dark scheme a screen can ask for", () => {
+  const forced = block(':root[data-scheme="dark"]');
+
+  it("has exactly the dark mode's colours", () => {
+    expect(colorsIn(forced)).toEqual(modes.dark);
+  });
+
+  it("darkens the browser's own surfaces too", () => {
+    expect(forced).toMatch(/color-scheme:\s*dark;/);
+  });
+});
+
+// The step of the cooking mode, read at arm's length (DESIGN.md, section 10).
+it("has the step's two sizes", () => {
+  const theme = block("@theme static");
+  expect(theme).toMatch(/--text-step:\s*1\.875rem;/);
+  expect(theme).toMatch(/--text-step--line-height:\s*1\.25;/);
+  expect(theme).toMatch(/--text-step-long:\s*1\.5rem;/);
+  expect(theme).toMatch(/--text-step-long--line-height:\s*1\.25;/);
+});
+
 // A misspelt family silently falls back to the system's typeface.
 it.each(["sans", "display"])("--font-%s names first a family fonts.css declares", (role) => {
   const fonts = readFileSync(new URL("../src/styles/fonts.css", import.meta.url), "utf8");

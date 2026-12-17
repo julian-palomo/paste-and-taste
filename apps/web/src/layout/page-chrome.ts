@@ -4,9 +4,15 @@ import type { Avatar } from "../session/signed-in-user.ts";
 // avatar's initial. `app` marks a signed-in app screen, the recipes and the
 // account: no header bar, and the bottom navigation with "Mis recetas"
 // current, nothing current, or none at all (the form, the delete page);
-// `saveBar` marks the form, whose own bar floats where the navigation would. A
-// page with neither keeps the header: the sign-in, the privacy page, the home.
-export type AppScreen = { navigation: "recipes" | "none" | false; saveBar?: true };
+// `saveBar` marks the form, whose own bar floats where the navigation would;
+// `cooking` marks a cooking screen: no avatar, dark in both modes, and filled
+// to the bottom by its own screen. A page with neither keeps the header: the
+// sign-in, the privacy page, the home.
+export type AppScreen = {
+  navigation: "recipes" | "none" | false;
+  saveBar?: true;
+  cooking?: true;
+};
 export type PageChrome = { account?: Avatar; app?: AppScreen };
 
 const NAVIGATION = ["recipes", "none", false] as const;
@@ -31,8 +37,9 @@ export function chromeOf(matches: readonly { loaderData?: unknown }[]): PageChro
     if (typeof app === "object" && app !== null && "navigation" in app) {
       const navigation = NAVIGATION.find((known) => known === app.navigation);
       if (navigation !== undefined) {
-        chrome.app =
-          "saveBar" in app && app.saveBar === true ? { navigation, saveBar: true } : { navigation };
+        chrome.app = { navigation };
+        if ("saveBar" in app && app.saveBar === true) chrome.app.saveBar = true;
+        if ("cooking" in app && app.cooking === true) chrome.app.cooking = true;
       }
     }
     return chrome;
@@ -54,4 +61,11 @@ export function hasBar(app: AppScreen): boolean {
 // with no bar, such as the delete page, needs none.
 export function scrollPaddingOf(app: AppScreen | undefined): string | undefined {
   return app && hasBar(app) ? "scroll-pb-under-bar" : undefined;
+}
+
+// The scheme a screen asks for on <html>, whatever the device's mode: dark on
+// a cooking screen (tokens.css, :root[data-scheme="dark"]), and none
+// elsewhere, which follows the device.
+export function schemeOf(app: AppScreen | undefined): "dark" | undefined {
+  return app?.cooking ? "dark" : undefined;
 }

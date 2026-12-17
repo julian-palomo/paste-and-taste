@@ -51,6 +51,13 @@ when the source gives them.
 **Step** (paso): One instruction of a recipe, in its order.\
 _Avoid_: instruction (as the name for one), direction.
 
+**Cooking mode** (modo cocinar): A recipe followed one step per screen, in
+large type, with the ingredients one tap away and the screen kept on, from
+"Cocinar paso a paso" on its page. The button the app shows is "Cocinar paso
+a paso", and the mode's screens are "Antes de empezar", a step, and "¡A
+probar!".\
+_Avoid_: cook view, kitchen mode, step mode.
+
 **Time** (tiempo): How long a recipe takes, in whole minutes.\
 _Avoid_: duration, cook time (for the whole).
 
@@ -209,8 +216,10 @@ The button piece draws it as its `text` kind.\
 _Avoid_: link button, secondary button (the piece's filled kind, which a step
 doesn't show).
 
-**Sheet**: What rises from the bottom over a page to confirm a destructive
-action, with JavaScript; without it, the same content is a page of its own.\
+**Sheet**: What rises from the bottom over a page, with JavaScript, to
+confirm a destructive action or to show something without leaving the page,
+such as a cooking step's ingredients; without it, the same content is a page
+of its own.\
 _Avoid_: modal, dialog, popup.
 
 **Passkey autofill**: The browser offering a user's passkey among the email
