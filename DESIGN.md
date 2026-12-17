@@ -44,6 +44,13 @@ step by step).
   the fourth tab. Its word is open; it is drawn as "Mi gente".
 - **Decided:** the cooking screen shows one step at a time, like stories. It
   is drawn dark.
+- **Decided** by the owner on 17 December 2026, on the screens of round 16
+  (issue #168): the cooking screens are dark whatever the device's mode, from
+  the dark column's values, never a colour of their own; the next step is a
+  button, "Siguiente", not a tap on the screen's sides; a first screen,
+  "Antes de empezar", gathers the ingredients before the steps; reading aloud
+  waits for its own issue. Built as the cooking mode ("Cocinar" under the
+  screens built so far).
 - **Liked by the owner:** after the last step, a tasting screen, "¡A probar!":
   how it went, a note, and saving the result as a variant.
 
@@ -114,7 +121,9 @@ colour is the accent of each mode, `#3B7A1E` and `#A9C79A`, which reaches 3:1
 on both surfaces, and on the dark main button's fill (3.16:1). The dark column applies when the device
 asks for dark (`prefers-color-scheme`).
 
-- **Decided:** the app has a dark mode, with the dark column above.
+- **Decided:** the app has a dark mode, with the dark column above. It
+  follows the device, except on the cooking screens, which take it in both
+  modes (section 2).
 - **Decided** on 27 November 2026, with the dark column (issue #121): the main
   button has colours of its own. In light they are the accent's, white text
   and the text colour on hover, as before. In dark it is filled with a deep
@@ -181,6 +190,10 @@ asks for dark (`prefers-color-scheme`).
 - **Decided** by the owner on 4 December 2026 (issue #152): a field's label
   floated on its border is 14px, a token of its own (`text-label`); at rest
   inside the field it is the text size.
+- **Decided** with the cooking screens on 17 December 2026 (issue #168): a
+  cooking step is Outfit 600 at 30px with a 1.25 line height, and 24px over
+  160 characters, two tokens of their own (`text-step`, `text-step-long`;
+  "Large type at arm's length", section 10).
 - **Decided:** both are served by the app itself, from the Latin files of the
   Fontsource variable packages, and drawn only if they are ready for the
   first paint, so the text never changes once shown
@@ -471,6 +484,21 @@ each rule (`.claude/rules/web.md`).
   modal? es por alguna razón?", 2 December 2026). Built so far: the page,
   for a recipe and for the account; the sheet, for the account (#129), a
   native `<dialog>` that rises from the bottom edge (`animate-rise`).
+- **A sheet also shows something without leaving the page**, opened by a text
+  action: with JavaScript it rises over the page, with a text action,
+  "Cerrar", that Esc also does, and the page stays as it was under it; with
+  no JavaScript the same content is a page of its own, whose "Cerrar" goes
+  back. Built so far: a cooking step's ingredients (issue #168).
+- **Large type at arm's length.** A screen read from a step away while the
+  hands are busy (a cooking step) fills the visible screen: its first row
+  holds one text action at the left, "Salir"; its text sits in the middle of
+  the room left, from the left, in Outfit 600 at 30px with a 1.25 line height
+  (`text-step`), or 24px over 160 characters (`text-step-long`); its actions
+  sit at the bottom, clear of the device's safe area, in the same place on
+  every screen, the main button last. A text too long for the room scrolls,
+  and the actions never cover its last line. "Salir", the step and its label
+  read from the left, and so do the ingredients' checkbox rows, against the
+  centred rows elsewhere: the owner's screens, issue #168.
 - **Settings and information live on the account page** on signed-in
   screens, as rows: the language, the privacy page. No signed-in screen has
   a footer of such links (the owner, 3 December 2026, issue #134). The
@@ -685,7 +713,10 @@ them (issue #134):
   decimal of three figures with the recipe's own decimal mark; a quantity
   that isn't a number ("un puñado") left as written, with one muted line
   under the ingredients, "Las cantidades sin número no cambian."; nothing
-  saved, units and steps untouched (issue #162); the ingredients in a card,
+  saved, units and steps untouched (issue #162); under the boxes and the way
+  back, the page's one main button, "Cocinar paso a paso", to the cooking
+  mode for the servings shown, when the recipe has steps (issue #168); the
+  ingredients in a card,
   quantity and unit bold;
   the steps with numbered circles; "De dónde viene"; then "Editar" and
   "Borrar receta", text actions, the second in the danger colour so it reads
@@ -694,6 +725,26 @@ them (issue #134):
   JavaScript: the icon, "¿Borrar esta receta?", the title, the warning, the
   red "Borrar receta" as wide as the column, and "Cancelar", which takes the
   focus in the sheet. While it deletes, it says "Borrando…".
+- **Cocinar,** the cooking mode, at `/recipes/<id>/cook`, dark in both modes,
+  with no avatar and no bottom navigation ("Large type at arm's length";
+  issue #168). The address is the whole state, `?step=N` or `?step=end`, with
+  the servings chosen on the recipe's page as `&servings=`, and every
+  quantity follows them. With JavaScript a tap changes the screen in place
+  and replaces the address, so "back" leaves the mode in one go; the screen
+  is kept on where the browser can (the Screen Wake Lock API), and nothing is
+  shown where it can't. Four screens:
+  - **Antes de empezar:** the heading, "Tortilla de patatas, para 4
+    raciones" under it, the ingredients in a card as checkbox rows, the
+    quantity bold, a line between rows (the ticks are kept nowhere), and
+    "Empezar". A recipe with no ingredients starts at step 1.
+  - **A step:** a row of segments, one per step, the steps so far in the
+    accent and the rest in the middle green; "Paso 2 de 6", small and bold;
+    the step in the recipe's language; "Anterior" and "Ingredientes" as text
+    actions, and "Siguiente", or "Terminar" on the last step.
+  - **Ingredientes:** the sheet over the step, "Para 4 raciones" and the list,
+    or its own page with no JavaScript.
+  - **¡A probar!:** every segment full, the wooden spoon, "Ya está hecha.
+    Ahora viene lo bueno.", "Anterior" and "Volver a la receta".
 - **The form:** the heading centred; "Título"; the icon, a line with the one
   the recipe will have and "Cambiar", which opens every icon as a tile, the
   dashed "Automático" first (with JavaScript the line follows the tile

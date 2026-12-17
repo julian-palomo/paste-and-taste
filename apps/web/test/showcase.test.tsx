@@ -34,12 +34,15 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(html).toContain(messages.showcaseDangerText);
     // Danger as text, and the sheet's trigger, drawn the same.
     expect(count(html, /<a href="[^"]*"[^>]*text-danger/)).toBe(2);
-    // The sheet: its trigger, and the dialog that holds its content.
+    // The sheets: the one that confirms, with its trigger drawn as danger text,
+    // and the one that shows something, with a text trigger; each dialog holds
+    // its content.
     expect(html).toContain(messages.showcaseSheet);
+    expect(html).toContain(messages.showcaseSheetShows);
     // The main button in a floating bar, beside a text action.
     expect(html).toContain(messages.showcaseInBar);
     expect(count(html, /<button[^>]*class="[^"]*\bh-touch\b[^"]*\bbg-main-button/)).toBe(1);
-    expect(count(html, /<dialog /)).toBe(1);
+    expect(count(html, /<dialog /)).toBe(2);
     expect(count(html, /<button type="submit"/)).toBe(1);
     expect(count(html, /<button[^>]*\sdisabled=""/)).toBe(3);
     expect(html).toContain(messages.showcaseText);
@@ -58,8 +61,10 @@ describe.each(["en", "es"] as const)("the showcase page in %s", (lang) => {
     expect(count(html, /aria-labelledby=/)).toBe(4);
     expect(count(html, /aria-invalid="true"/)).toBe(1);
     expect(html).toContain(messages.showcaseEmailError);
-    // Checkboxes: unticked, ticked, disabled.
-    expect(count(html, /<input[^>]*type="checkbox"/)).toBe(3);
+    // Checkboxes: unticked, ticked, disabled, and one with a bold part.
+    expect(count(html, /<input[^>]*type="checkbox"/)).toBe(4);
+    // One with a bold part in its label, as a cooking screen's ingredient has.
+    expect(html).toMatch(/<strong>4<\/strong> /);
     expect(count(html, /<input[^>]*type="checkbox"[^>]*\schecked=""/)).toBe(1);
     expect(count(html, /<input[^>]*type="checkbox"[^>]*\sdisabled=""/)).toBe(1);
     expect(html).toContain(messages.showcaseRemember);

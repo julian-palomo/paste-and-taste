@@ -3,6 +3,7 @@ import type { Language, Messages } from "../i18n/i18n.ts";
 import { Button } from "../pieces/button.tsx";
 import { Card } from "../pieces/card.tsx";
 import { Sheet } from "../pieces/sheet.tsx";
+import { cookHref } from "./cook-screens.ts";
 import { RecipeDeleteQuestion } from "./recipe-delete-view.tsx";
 import { RecipeIcon } from "./recipe-icon-view.tsx";
 import type { Recipe } from "./recipes.ts";
@@ -117,6 +118,12 @@ export function RecipeView({
               : messages.recipeServingsBack.replace("{n}", String(own))}
           </Button>
         </div>
+      )}
+      {recipe.steps.length > 0 && (
+        // The page's one main button: the cooking mode, for the servings shown.
+        <Button kind="main" wide href={cookHref(lang, recipe.id, "before", servings, own)}>
+          {messages.recipeCook}
+        </Button>
       )}
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-xl font-bold">{messages.recipeIngredients}</h2>

@@ -13,6 +13,8 @@
 // contrast) the drawn box loses its fill and the tick keeps its own colour,
 // so a ticked box can look unticked; there the browser draws its own
 // checkbox in the system's colours, and the tick is hidden.
+import type { ReactNode } from "react";
+
 export function Checkbox({
   label,
   name,
@@ -20,7 +22,8 @@ export function Checkbox({
   defaultChecked,
   disabled,
 }: {
-  label: string;
+  // Text, or text with its own markup, such as a bold quantity.
+  label: ReactNode;
   name: string;
   value?: string;
   defaultChecked?: boolean;

@@ -157,8 +157,9 @@ code went out return with open sign-up.
 `apps/api/wrangler.jsonc`.
 
 **Recipes, in `src/recipes/`.** The list, a recipe, one form for a new
-recipe and an edited one, and the page that asks before a delete, at
-`/<lang>/recipes`, `/new`, `/<id>`, `/<id>/edit` and `/<id>/delete`, answer
+recipe and an edited one, the page that asks before a delete, and the
+cooking mode, at `/<lang>/recipes`, `/new`, `/<id>`, `/<id>/edit`,
+`/<id>/delete` and `/<id>/cook`, answer
 only where the API mounts `/recipes`, development and preview
 (`recipesShown`); every page and server function there checks it, and a GET
 function answers 404 elsewhere with `setResponseStatus`. What the sign-in and
@@ -223,6 +224,24 @@ are links to the page with that number, the recipe's own being the page with
 no search; with JavaScript a plain click navigates in place, replacing the
 entry, with no loader call (`browser/servings.spec.ts` holds it). Nothing is
 saved.
+The cooking mode, `/<id>/cook`, shows a recipe one step per screen
+(`src/recipes/cook-view.tsx`), from the page's main button "Cocinar paso a
+paso". The address is the whole state: `?step=N`, `?step=end` and the
+recipe's `?servings=`, read by `cookSearch` and turned into a screen by
+`cookScreen`, which also gives every action's address (`cookActions`), all
+pure in `src/recipes/cook-screens.ts`. Its loader is the recipe page's, and
+not found for a recipe with no steps; signed out, the sign-in comes back to
+the same address, search included. With JavaScript a plain click navigates
+in place, replacing the entry, so "back" leaves the mode in one go, with no
+loader call (`browser/cook.spec.ts` holds it); the screen's step and its
+"Paso N de M" are a polite live region, and when the action pressed is gone
+from the new screen the focus moves to its `<h1>`, whose size is set by its
+parent (`*:text-step`), since the `<h1>` carries no class. "Ingredientes" is
+a `Sheet` over the step, and with no JavaScript `/<id>/cook/ingredients`,
+not found where a step has no "Ingredientes" (`cookIngredientsPage`). The
+route keeps the screen on with `keepScreenOn` (`src/recipes/screen-on.ts`,
+the Screen Wake Lock API with the browser's objects passed in, tested on
+Node), asked again each time the page is visible and let go on leaving.
 A recipe's page links to `/<id>/delete`, which only reads the recipe: the
 delete is that page's form, posted to `deleteRecipeForm`, never a link, which
 preloading or a crawler could follow. With JavaScript the link opens the same
@@ -260,7 +279,11 @@ screen rules); the sign-in keeps its own privacy link.
 loaders return `app: { navigation }` and, where the avatar shows, `account`,
 the initial of the address (`src/session/signed-in-user.ts`), read beside
 the page's own call. The root finds both with `chromeOf`
-(`src/layout/page-chrome.ts`) and passes them to `Layout`. An app screen has
+(`src/layout/page-chrome.ts`) and passes them to `Layout`. A cooking screen
+returns `app: { navigation: false, cooking: true }`: `Layout` draws no
+avatar there, whatever `account` holds, and lets the screen fill `<main>`
+to the bottom, its actions keeping the safe area (`pb-page`); the root
+writes `data-scheme="dark"` on `<html>` (`schemeOf`). An app screen has
 no header: the avatar sits at the top right, beside the page's first row, and
 the bottom navigation (`src/layout/bottom-navigation.tsx`) holds "Mis
 recetas" and "Añadir", with `"recipes"` current on the list, `"none"` on a
@@ -327,8 +350,10 @@ once the label floats, `row` for
 a field in a fieldset's row, named by its label and the row's legend, and its
 error, `FieldError`, centred on one line or two, which a feature's own field,
 such as the recipe form's text area, uses too; `app.css` keeps an autofilled
-field's own colours), the checkbox, the card, and the sheet that confirms a destructive
-action, one file each. A piece is plain React with no router
+field's own colours), the checkbox (its label text, or text with its own
+markup such as a bold quantity), the card, and the sheet that confirms a
+destructive action, or shows something without leaving the page from a
+text action's trigger, one file each. A piece is plain React with no router
 and no server function, takes its texts as props, and is styled only from the
 tokens. Anything only one feature uses stays in that feature's folder; a
 piece moves to `src/pieces/` when a second feature needs it. A screen
@@ -377,7 +402,9 @@ palette, fonts, radii, easings and animations are removed there, so
 `bg-red-500` and `animate-spin` don't exist. Every colour has a light value in
 `@theme static` and a dark one in the `prefers-color-scheme: dark` block after it, so
 no component knows which mode is on; `test/tokens.test.ts` fails when the two
-sets name different tokens. A new role is a new token in that file,
+sets name different tokens. A screen dark in both modes, a cooking screen,
+gets the same dark values from `:root[data-scheme="dark"]`, a copy of that
+block with `color-scheme: dark`, which the test keeps equal to it. A new role is a new token in that file,
 under Tailwind's namespace for it: a duration is `--transition-duration-*`,
 or `duration-*` silently produces nothing. `src/styles/app.css` imports
 Tailwind, the tokens and the fonts, and styles what has no class (`body`, `h1`, focus);

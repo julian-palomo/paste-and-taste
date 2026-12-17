@@ -33,7 +33,8 @@ export function Layout({
   const other: Language = lang === "en" ? "es" : "en";
   // The initial on a soft tint, a touch target, named for screen readers by
   // where it goes.
-  const avatar = account && (
+  // A cooking screen has none, whatever its loader gives: only "Salir".
+  const avatar = account && !app?.cooking && (
     <a
       href={`/${lang}/account`}
       aria-label={messages.accountHeading}
@@ -52,9 +53,7 @@ export function Layout({
               <div className="pointer-events-auto">{avatar}</div>
             </div>
           )}
-          <main className={`w-full flex-1 px-page pt-5 ${hasBar(app) ? "pb-under-bar" : "pb-8"}`}>
-            {children}
-          </main>
+          <main className={`w-full flex-1 px-page pt-5 ${mainBottom(app)}`}>{children}</main>
           {navigation !== false && (
             <BottomNavigation lang={lang} messages={messages} current={navigation} />
           )}
@@ -87,4 +86,12 @@ export function Layout({
       </div>
     </PageContext>
   );
+}
+
+// The room under an app screen's content: its floating bar's, or a margin; a
+// cooking screen fills <main> to the bottom, and its actions keep the safe
+// area themselves (pb-page).
+function mainBottom(app: AppScreen): string {
+  if (app.cooking) return "flex flex-col";
+  return hasBar(app) ? "pb-under-bar" : "pb-8";
 }

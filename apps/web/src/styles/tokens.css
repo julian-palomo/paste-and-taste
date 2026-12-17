@@ -59,6 +59,12 @@
   --text-small--line-height: 1.4;
   --text-label: 0.875rem;
   --text-label--line-height: 1.4;
+  /* A cooking step, read at arm's length (DESIGN.md, section 10, "Large type
+     at arm's length"): 30px, and 24px for a step of more than 160 characters. */
+  --text-step: 1.875rem;
+  --text-step--line-height: 1.25;
+  --text-step-long: 1.5rem;
+  --text-step-long--line-height: 1.25;
 
   --radius-*: initial;
   /* Buttons, inputs, tags and filters are pills; Tailwind's rounded-full is this value. */
@@ -255,6 +261,42 @@
     --color-tile-lilac: #2e2838;
     --color-shadow-float: #0000008c;
   }
+}
+
+/*
+ * The same dark values, for a screen that is dark whatever the device's mode:
+ * the cooking screens (<html data-scheme="dark">, src/layout/page-chrome.ts,
+ * schemeOf). Keep it equal to the block above: test/tokens.test.ts fails when
+ * the two differ.
+ */
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --color-surface: #131711;
+  --color-surface-raised: #1c2219;
+  --color-text: #e9efe3;
+  --color-text-muted: #aab5a0;
+  --color-accent: #a9c79a;
+  --color-on-accent: #131711;
+  --color-accent-soft: #232d1e;
+  --color-accent-middle: #36452e;
+  --color-on-accent-soft: #a9c79a;
+  --color-chip: #303c2a;
+  --color-border: #2b3326;
+  --color-border-control: #879280;
+  --color-danger: #f2a093;
+  --color-focus: #a9c79a;
+  --color-main-button: #456f37;
+  --color-on-main-button: #f4f8ef;
+  --color-main-button-hover: #4a7639;
+  --color-danger-button: #b3463a;
+  --color-on-danger-button: #f4f8ef;
+  --color-danger-button-hover: #bb4d40;
+  --color-tile-green: #232d1e;
+  --color-tile-peach: #3a2a22;
+  --color-tile-butter: #37321e;
+  --color-tile-blue: #222c36;
+  --color-tile-lilac: #2e2838;
+  --color-shadow-float: #0000008c;
 }
 
 /* Everything that moves reads the durations above, so zeroing them stops it all. */

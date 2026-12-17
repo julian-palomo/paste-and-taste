@@ -268,6 +268,18 @@ describe.each(["en", "es"] as const)("in %s", (lang: Language) => {
       });
       for (const link of head.links) expect(link.href).not.toContain("?");
     });
+
+    // The page's one main button opens the cooking mode for the servings
+    // shown; a recipe with no steps has nothing to cook step by step.
+    it("offers to cook step by step, for the servings shown, when it has steps", () => {
+      const cook = (html: string) =>
+        new RegExp(`<a href="([^"]*)"[^>]*>${escaped(m.recipeCook)}</a>`)
+          .exec(html)?.[1]
+          ?.replaceAll("&amp;", "&");
+      expect(cook(page(4))).toBe(`/${lang}/recipes/${ID}/cook`);
+      expect(cook(page(6))).toBe(`/${lang}/recipes/${ID}/cook?servings=6`);
+      expect(page(4, { ...recipe, steps: [] })).not.toContain(escaped(m.recipeCook));
+    });
   });
 
   describe("a recipe", () => {
