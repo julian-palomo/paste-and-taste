@@ -1,9 +1,24 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   cookiesFromSetCookie,
   isAllowedRequest,
   SCREENS,
 } from "../scripts/readme-screenshots/screens.ts";
+
+// The README and the folder are outside apps/web: apps/web/turbo.json makes
+// them inputs of these tests, so a change to either runs them again.
+const README = readFileSync(new URL("../../../README.md", import.meta.url), "utf8");
+const FOLDER = new URL("../../../docs/screenshots/", import.meta.url);
+
+// Every <img> of the README that shows a screenshot, as its file and its alt.
+const galleryImages = () =>
+  [...README.matchAll(/<img\s[^>]*>/g)]
+    .map(([tag]) => ({
+      src: /\ssrc="docs\/screenshots\/([^"]+)"/.exec(tag)?.[1],
+      alt: /\salt="([^"]*)"/.exec(tag)?.[1],
+    }))
+    .filter((image) => image.src !== undefined);
 
 describe("isAllowedRequest", () => {
   it.each([
@@ -87,5 +102,17 @@ describe("SCREENS", () => {
 
     expect(paths).toContain(`/es/recipes/${ids.recipe}`);
     expect(paths).toContain(`/es/recipes/${ids.recipe}/edit`);
+  });
+});
+
+describe("the README's gallery", () => {
+  it("shows every screen, in order, each with its alt text", () => {
+    expect(galleryImages()).toEqual(
+      SCREENS.map((screen) => ({ src: screen.file, alt: screen.alt })),
+    );
+  });
+
+  it("has in docs/screenshots/ the screens' files and nothing else", () => {
+    expect(readdirSync(FOLDER).sort()).toEqual(SCREENS.map((screen) => screen.file).sort());
   });
 });

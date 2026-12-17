@@ -20,7 +20,19 @@ also how I'm learning: every task names the concept it practises.
 > shows a holding page. What's below runs in development and on a preview
 > deployment, with sign-up by invitation.
 
-<!-- Screenshots: the recipes on a wide screen, and the sign-in on a phone. -->
+<table>
+  <tr>
+    <td><img src="docs/screenshots/01-sign-in.png" width="240" alt="The sign-in screen on a phone: an email field, a button that sends a code, and signing in with a passkey."></td>
+    <td><img src="docs/screenshots/02-my-recipes.png" width="240" alt="Mis recetas on a phone: five made-up recipes, each with its food drawing, and the bottom navigation."></td>
+    <td><img src="docs/screenshots/03-recipe.png" width="240" alt="A made-up recipe on a phone: its drawing, its servings and time, its ingredients and its steps."></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/04-recipe-form.png" width="240" alt="The form for editing a recipe on a phone: its title, its icon, servings and time, where it came from, and its ingredients."></td>
+    <td><img src="docs/screenshots/05-account.png" width="240" alt="The account page on a phone: the made-up address, the language, privacy, signing out and deleting the account."></td>
+  </tr>
+</table>
+
+<sub>Made-up data, taken by `pnpm -C apps/web readme-screenshots`.</sub>
 
 ## What works today
 
@@ -169,6 +181,7 @@ pnpm verify               # everything CI runs
 | `pnpm -C apps/api db:generate` | A migration from the schema |
 | `pnpm -C apps/api smoke <address> [environment]` | Checks a running API |
 | `pnpm -C apps/web smoke <address> <environment>` | Checks a running web app |
+| `pnpm -C apps/web readme-screenshots` | Takes the screenshots above again, with made-up data |
 | `bash .claude/hooks/tests/run.sh` | Tests for the Claude Code hooks |
 
 ## Docs
