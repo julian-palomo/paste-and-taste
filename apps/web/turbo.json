@@ -3,7 +3,12 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/design/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/design/**",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/docs/screenshots/**"
+      ]
     }
   }
 }

@@ -8,6 +8,7 @@
     "test": "vitest run",
     "dev": "vite dev",
     "smoke": "node scripts/smoke.ts",
+    "readme-screenshots": "node scripts/readme-screenshots.ts",
     "test:browser": "playwright test"
   },
   "dependencies": {
